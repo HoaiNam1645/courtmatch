@@ -891,3 +891,62 @@ Xử lý Tự động cho Tranh chấp
   - Gom theo loại và tôn trọng tuỳ chọn thông báo của người dùng; các bước làm thay đổi tiền (quyết định hoàn tiền, hoàn tiền xác nhận, hoa hồng khôi phục, sân tạm ngưng) là loại bắt buộc không tắt được. Có test đủ ma trận bước × người nhận và E2E kiểm tra chuông thông báo.
 
 Ma trận độ ưu tiên theo Tác nhân: Sprint 3
+
+Sửa sau soát nghiệp vụ theo vai trò (báo cáo docs/soat-nghiep-vu-theo-vai-tro-2026-11-28.md, quyết định chốt 29/11/2026)
+Nguyên tắc: mỗi mục ghi rõ ai bị ảnh hưởng, họ được báo gì, họ thấy gì; test theo hành trình xuyên vai trò.
+
+S1. Chủ sân biết ngay khi có yêu cầu đặt sân mới
+  - Tạo booking: thông báo cho chủ sân (loại booking_request, bắt buộc không tắt được kênh trong ứng dụng) nêu mã, sân con, giờ chơi, người đặt, đối tác (nếu có), voucher (nếu có), hạn duyệt; mở /owner/booking-requests.
+  - Còn 10 phút tới hạn duyệt mà chưa xử lý: nhắc một lần (chống trùng như 2.3.59).
+  - Yêu cầu tự hết hạn vì chủ sân không duyệt, và booking hết hạn vì người chơi không báo đã trả: báo cho chủ sân (khung giờ đã mở lại).
+  - Trang Tổng quan chủ sân hiển thị số việc cần xử lý: yêu cầu chờ duyệt (và sắp hết hạn), thanh toán chờ xác nhận, báo cáo chờ giải trình, khoản hoàn chờ thực hiện; bấm vào mở đúng màn.
+S2. Hạn chủ sân duyệt tính theo giờ mở cửa
+  - 30 phút nhưng chỉ đếm trong giờ mở cửa của sân theo giờ Việt Nam (đặt lúc sân đóng cửa thì bắt đầu đếm từ giờ mở cửa kế tiếp); luôn kết thúc chậm nhất 15 phút trước giờ chơi; nếu thời điểm đó đã qua thì không nhận đặt (báo rõ "khung giờ quá gần, vui lòng gọi sân").
+  - Người chơi thấy hạn duyệt cụ thể ở chi tiết booking và thông báo; chủ sân thấy đếm ngược như hiện tại.
+S3. Trả tiền mặt tại sân
+  - Khi chủ sân duyệt, người chơi chọn "Chuyển khoản" (giữ hạn 30 phút báo đã trả như hiện tại) hoặc "Trả tiền mặt tại sân": booking giữ chỗ tới giờ chơi, không bị hết hạn vì chưa báo đã trả.
+  - Chủ sân bấm "Đã thu tiền" khi khách tới (từ giờ chơi trở đi hoặc sớm hơn nếu khách trả trước); hết giờ chơi chưa xác nhận thì tự hoàn thành, gắn nhãn "chưa xác nhận thu tiền" và vẫn tính hoa hồng (B1).
+  - Người chơi và chủ sân đều thấy rõ phương thức đã chọn; nhắc giờ chơi (2.3.59) áp dụng cho booking tiền mặt đã giữ chỗ.
+S4. Huỷ booking đã trả tiền
+  - Mốc theo giờ chơi (cấu hình được): huỷ trước ≥24 giờ hoàn 100%, từ 2 đến dưới 24 giờ hoàn 50% (làm tròn xuống bội số 1.000đ), dưới 2 giờ không huỷ được. Booking chưa trả tiền (chờ duyệt, chờ thanh toán, tiền mặt chưa thu) huỷ được tới 2 giờ trước giờ chơi, không có khoản hoàn.
+  - Hộp xác nhận huỷ hiện trước số tiền được hoàn và lý do mốc; số tiền tính lại ở server.
+  - Có hoàn: tạo refunds trạng thái awaiting_owner_refund gắn booking, dùng lại luồng 2.3.108 (chủ sân báo đã hoàn kèm chứng từ, người chơi xác nhận/khiếu nại, tự xác nhận sau 7 ngày) và 2.3.109 (hoa hồng giảm theo phần chủ sân thực giữ khi khoản hoàn được xác nhận; hoàn 100% thì hoa hồng waived).
+  - Thông báo: chủ sân (người chơi huỷ, phải hoàn bao nhiêu, mở chi tiết booking), người chơi (xác nhận huỷ và số được hoàn). Thanh toán đang chờ của booking bị huỷ chuyển cancelled thay vì để tự thành expired.
+S5. Đối tác B được gắn vào booking
+  - Khi A tạo booking có đối tác: B nhận thông báo (loại booking_partner_invite) nêu người mời, sân, giờ chơi; B thấy booking ở Lịch đặt với nhãn "Được mời chơi cùng" và mở chi tiết (chỉ xem: không huỷ, không thanh toán, không thấy thông tin thanh toán).
+  - B bấm "Tham gia" hoặc "Không tham gia" (kèm lý do tuỳ chọn); A được báo; B không tham gia thì gỡ B khỏi booking (booking giữ nguyên). Trạng thái phản hồi của B hiện cho A và chủ sân.
+  - B nhận cùng các thông báo vòng đời mà A nhận khi B đã tham gia hoặc chưa trả lời: chủ sân duyệt/từ chối, booking huỷ/hết hạn, nhắc giờ chơi 24h/2h. Sau khi hoàn thành B có gợi ý ghi trận từ booking này.
+  - Chủ sân thấy tên đối tác và trạng thái phản hồi trên yêu cầu đặt sân và chi tiết booking.
+S6. Chủ sân thấy voucher và khoản Courtly bù
+  - Yêu cầu đặt sân, chi tiết booking, chi tiết thanh toán của chủ sân hiện: giá sân, voucher (mã, tên), giảm giá, số người chơi trả, "Courtly bù cho bạn X đ (trừ vào công nợ hoa hồng)".
+S7. Các thông báo còn thiếu
+  - Booking hoàn thành: người đặt (và B đã tham gia) nhận gợi ý ghi kết quả trận và đánh giá sân kèm hạn 7 ngày.
+  - Trận bị báo sai: người tạo trận nhận thông báo kèm lý do, mở trận để sửa tỷ số; trận tự huỷ sau 7 ngày: báo cho mọi người trong trận. Kết quả trận được chốt (xác nhận hoặc tự xác nhận): báo mọi người trong trận kèm thay đổi Elo.
+  - Nhận đánh giá đối tác: người được đánh giá nhận thông báo (số sao, mở trang đánh giá của mình).
+  - Đánh giá sân mới: chủ sân nhận thông báo, mở /owner/reviews.
+  - Sân mới hoặc gửi duyệt lại: admin có quyền duyệt sân nhận thông báo. Admin duyệt/từ chối sân: chủ sân nhận thông báo (kèm lý do khi từ chối).
+  - Chủ sân gửi báo cáo đã trả công nợ: admin có quyền finance.commission.manage nhận thông báo. Admin chốt kỳ công nợ: chủ sân nhận thông báo (số tiền, hạn). Hoa hồng còn 3 ngày tới hạn và khi vừa quá hạn: nhắc chủ sân một lần mỗi mốc.
+  - Người chơi bị khoá có booking đang xử lý: chủ sân nhận thông báo kèm danh sách booking; màn đăng nhập của người bị khoá hiện lý do và cách liên hệ.
+  - Thông báo "người chơi huỷ" cho chủ sân mở đúng chi tiết booking.
+S8. Người chơi báo cáo người chơi khác và đánh giá đối tác
+  - Từ hồ sơ công khai/đánh giá của một người chơi: nút "Báo cáo" (lý do trong danh mục: xúc phạm, gian lận kết quả, không đến chơi, quấy rối, khác có mô tả). Từ đánh giá đối tác mình nhận được: nút "Báo cáo đánh giá".
+  - Lưu reports (target_type user hoặc partner_review, pending); mỗi người chỉ một báo cáo đang chờ cho cùng đối tượng; không báo cáo chính mình. Admin xử lý ở màn 2.3.36 và 2.3.37 đã có; người báo cáo được báo khi có kết luận.
+S9. Chặn ghi trận với người không liên quan
+  - Trận ghi từ booking: người chơi khác trong trận phải là đối tác đã kết nối của người tạo hoặc đối tác B của booking đó. Trận nhập thủ công giữ quy tắc B3 (không tính Elo).
+  - Người bị ghi vào trận có thể bấm "Tôi không tham gia trận này": rút khỏi trận, trận huỷ, người tạo được báo.
+S10. Voucher dễ khám phá
+  - Trang "Ưu đãi của tôi" (/uu-dai): Dùng được ngay; Sắp mở khoá (thanh tiến độ từng điều kiện: Elo, số trận có booking, số tuần hoạt động, dùng số hiện tại từ API); Đã dùng/hết lượt. Lối vào: trang chủ, hồ sơ, checkout ("Xem tất cả ưu đãi và điều kiện").
+  - Trang chủ: mục "Ưu đãi" lấy voucher thật (thay dữ liệu tĩnh), khách chưa đăng nhập thấy voucher và lời nhắc đăng nhập để biết mình đủ điều kiện chưa.
+  - Thông báo voucher_available khi admin phát hành voucher (gửi người đủ điều kiện) và khi người chơi vừa đủ điều kiện một voucher đang phát hành (sau khi trận/booking làm thay đổi điều kiện); mỗi voucher một lần cho mỗi người.
+  - Seeder có voucher mẫu (dùng được, chưa đủ điều kiện, hết lượt).
+S11. Giao diện và dữ liệu
+  - Trang chi tiết sân không tràn ngang trên điện thoại; hiện đúng số sân con và giờ mở cửa hôm nay. Các màn chủ sân "Báo cáo của khách", "Đánh giá của khách" không tràn ngang.
+  - Bỏ mã chức năng (2.x.y) và thuật ngữ kỹ thuật khỏi mọi màn hình người dùng.
+  - Thông điệp người dùng nhìn thấy có dấu: lỗi trả về từ backend, danh mục lý do, lịch sử trạng thái booking, thông báo.
+  - Hồ sơ hiển thị Elo khởi điểm 1000 cho người mới; "Mức độ hoàn thiện" nhắc khu vực chơi và lịch rảnh.
+  - Seeder: điểm và số đánh giá của sân lấy từ đánh giá thật; lịch sử booking mẫu không còn nhắc SePay.
+  - Sau đăng nhập quay lại trang đang xem; màn yêu cầu đăng nhập ghi đúng ngữ cảnh và có thanh điều hướng; không gọi API cần đăng nhập khi chưa đăng nhập.
+  - Chủ sân đổi mật khẩu lần đầu không còn lỗi 403.
+S12. Hiệu năng và kiểm thử
+  - Đối soát Elo hằng đêm tính trong bộ nhớ (nạp một lần), chạy dưới 1 phút với ~6.000 trận.
+  - Sửa E2E công nợ để không phụ thuộc công nợ có sẵn; sửa E2E dùng loại báo cáo đã bỏ.
