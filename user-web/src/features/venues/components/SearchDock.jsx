@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Clock3, Map, MapPin, Search, Settings2, Star, Tag, X } from 'lucide-react'
-import { quickFilters } from '../../../app/config'
+import { DEFAULT_VENUE_FILTERS, quickFilters } from '../../../app/config'
 import { classNames } from '../../../shared/utils'
 import { VenueFilterPanel } from './VenueFilterPanel'
 

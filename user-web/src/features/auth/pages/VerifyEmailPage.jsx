@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronRight, MailCheck } from 'lucide-react'
 import { ApiError } from '../../../api/client'
 import { resendVerification as resendVerificationApi, verifyEmail as verifyEmailApi } from '../../../api/auth'
-import { clearPendingVerification, readPendingVerification, saveCachedUser, savePendingVerification } from '../../../shared/session'
+import { clearPendingVerification, maskRecoveryDestination, readPendingVerification, saveCachedUser, savePendingVerification } from '../../../shared/session'
 import { formatError } from '../../../shared/formatError'
 
 function secondsUntil(timestamp) {
