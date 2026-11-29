@@ -55,6 +55,12 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.listForOwner(currentUserId(jwt), status));
     }
 
+    /** S3 - nguoi choi chon tra tien mat tai san: booking giu cho toi gio choi. */
+    @PostMapping("/{paymentId}/pay-at-venue")
+    public ResponseEntity<PaymentDetailResponse> payAtVenue(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID paymentId) {
+        return ResponseEntity.ok(paymentService.payAtVenue(currentUserId(jwt), paymentId));
+    }
+
     /** Nguoi choi bao da thanh toan cho owner. */
     @PostMapping("/{paymentId}/report-paid")
     public ResponseEntity<PaymentDetailResponse> reportPaid(@AuthenticationPrincipal Jwt jwt,

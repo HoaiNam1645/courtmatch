@@ -34,6 +34,16 @@ public class PaymentNotifier {
                 "/owner/payments", paymentData(payment));
     }
 
+    /** S3 - nguoi choi chon tra tien mat tai san: booking giu cho toi gio choi, chu san thu tien khi khach toi. */
+    public void payAtVenue(Payment payment) {
+        var booking = payment.getBooking();
+        notifications.send(payment.getRecipientOwner().getId(), NotificationType.PAYMENT_STATUS, "Khách sẽ trả tiền mặt tại sân",
+                "%s chọn trả %s tiền mặt tại sân cho booking %s tại %s lúc %s. Chỗ được giữ tới giờ chơi; bấm \"Đã thu tiền\" khi nhận tiền."
+                        .formatted(booking.getUser().getFullName(), money(payment.getAmount()), booking.getBookingCode(),
+                                booking.getVenue().getName(), BookingNotifier.when(booking)),
+                "/owner/payments?status=awaiting_payment", paymentData(payment));
+    }
+
     /** Chu san tu choi bao cao thanh toan: nguoi choi can bao lai hoac lien he chu san. */
     public void ownerRejected(Payment payment, String reason) {
         var booking = payment.getBooking();

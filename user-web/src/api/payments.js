@@ -51,3 +51,13 @@ export async function reportPayment(paymentId, { method, proofUrl = '' }) {
     body: { method, proofUrl: proofUrl.trim() || null },
   }))
 }
+
+/** S3 — chọn trả tiền mặt tại sân: bỏ hạn báo đã thanh toán, booking giữ chỗ tới giờ chơi. */
+export async function payAtVenue(paymentId) {
+  return toUiPayment(await request(`/api/v1/payments/${encodeURIComponent(paymentId)}/pay-at-venue`, { method: 'POST' }))
+}
+
+/** Booking đang giữ chỗ cho khách trả tiền mặt tại sân (chưa thu). */
+export function isHeldForCash(payment) {
+  return Boolean(payment) && payment.status === 'awaiting_payment' && payment.method === 'cash' && !payment.expiredAt
+}

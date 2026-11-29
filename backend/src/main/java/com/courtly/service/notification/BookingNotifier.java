@@ -50,7 +50,7 @@ public class BookingNotifier {
     /** 2.3.53 - chu san chap nhan yeu cau dat san: nguoi choi can thanh toan truc tiep. */
     public void accepted(Booking booking, int paymentWindowMinutes) {
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_CONFIRMED, "Chủ sân đã chấp nhận đặt sân",
-                "Booking %s tại %s lúc %s đã được chủ sân chấp nhận. Vui lòng thanh toán trực tiếp cho chủ sân trong %d phút."
+                "Booking %s tại %s lúc %s đã được chủ sân chấp nhận. Chuyển khoản cho chủ sân trong %d phút, hoặc chọn trả tiền mặt tại sân để giữ chỗ."
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), when(booking), paymentWindowMinutes),
                 "/bookings/" + booking.getId(), extra(booking));
     }

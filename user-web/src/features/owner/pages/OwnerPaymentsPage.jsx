@@ -1,3 +1,4 @@
+import { isHeldForCash } from '../../../api/payments'
 import { useState } from 'react'
 import { CheckCircle2, ExternalLink, Info } from 'lucide-react'
 import { PAYMENT_METHOD_LABEL, paymentStatusMeta } from '../../../api/ownerBookings'
@@ -31,12 +32,13 @@ function PaymentCard({ item, onOpen }) {
           <div>Tài khoản nhận: {item.bankName} · {item.bankAccountNo} · {item.bankAccountName} · nội dung <span className="font-semibold text-stone-700">{item.referenceContent}</span></div>
         )}
         {item.status === 'awaiting_payment' && item.expiredAt && <div>Hạn thanh toán: {formatDateTime(item.expiredAt)}</div>}
+        {isHeldForCash(item) && <div className="font-semibold text-amber-800" data-testid="payment-cash-held">Khách giữ chỗ, sẽ trả tiền mặt tại sân. Bấm xác nhận khi đã thu tiền.</div>}
         {item.payerReportedAt && <div>Người chơi báo đã trả: {formatDateTime(item.payerReportedAt)}</div>}
         {item.confirmedAt && <div>Chủ sân xác nhận thu: {formatDateTime(item.confirmedAt)}</div>}
         {item.rejectionReason && <div className="text-red-700">Chưa nhận được tiền: {item.rejectionReason}</div>}
         {proof && <div><a className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline" href={proof} target="_blank" rel="noreferrer noopener" data-testid="payment-proof">Xem bằng chứng chuyển khoản<ExternalLink className="size-3" /></a></div>}
       </dl>
-      <button type="button" className={classNames('mt-3 inline-flex h-9 items-center rounded-lg px-3 text-xs font-semibold', item.status === 'payer_reported' ? 'bg-emerald-700 text-white' : 'border border-emerald-200 text-emerald-800')} aria-label={`Xem chi tiết thanh toán ${item.bookingCode}`} onClick={() => onOpen(item.paymentId)}>{item.status === 'payer_reported' ? 'Xác nhận thanh toán' : 'Xem chi tiết'}</button>
+      <button type="button" className={classNames('mt-3 inline-flex h-9 items-center rounded-lg px-3 text-xs font-semibold', item.status === 'payer_reported' || isHeldForCash(item) ? 'bg-emerald-700 text-white' : 'border border-emerald-200 text-emerald-800')} aria-label={`Xem chi tiết thanh toán ${item.bookingCode}`} onClick={() => onOpen(item.paymentId)}>{item.status === 'payer_reported' ? 'Xác nhận thanh toán' : isHeldForCash(item) ? 'Xác nhận đã thu tiền mặt' : 'Xem chi tiết'}</button>
     </li>
   )
 }

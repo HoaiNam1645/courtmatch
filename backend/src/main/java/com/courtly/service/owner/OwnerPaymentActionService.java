@@ -83,7 +83,7 @@ public class OwnerPaymentActionService {
                 payment.getBankName(), payment.getBankAccountNo(), payment.getBankAccountName(),
                 payment.getReferenceContent(), payment.getProofUrl(), payment.getPayerReportedAt(),
                 payment.getConfirmedAt(), payment.getRejectedAt(), payment.getRejectionReason(),
-                payment.getExpiredAt(), activelyExpired, reported && !expired, reported,
+                payment.getExpiredAt(), activelyExpired, (reported && !expired) || PaymentService.isHeldForCash(payment), reported,
                 new OwnerPaymentDetailResponse.Booking(booking.getId(), booking.getBookingCode(),
                         booking.getStatus().getValue(), booking.getVenue().getId(), booking.getVenue().getName(),
                         booking.getUser().getFullName(), booking.getUser().getPhone(), booking.getTotalAmount(),

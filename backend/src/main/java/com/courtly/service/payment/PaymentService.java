@@ -35,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentService {
 
     public static final int PAYMENT_WINDOW_MINUTES = 30;
+    public static final String CASH = "cash";
 
     private final com.courtly.service.notification.BookingNotifier bookingNotifier;
     private final com.courtly.service.notification.PaymentNotifier paymentNotifier;
@@ -127,14 +128,58 @@ public class PaymentService {
         return toResponse(payment, now);
     }
 
+    /**
+     * S3 - nguoi choi chon tra tien mat tai san: bo han bao da thanh toan, booking giu cho toi gio choi.
+     * Chu san xac nhan da thu khi khach toi; het gio choi chua xac nhan thi booking tu hoan thanh va van tinh hoa hong (B1).
+     * Doi y muon chuyen khoan thi van bao da thanh toan duoc nhu binh thuong.
+     */
+    @Transactional
+    public PaymentDetailResponse payAtVenue(UUID userId, UUID paymentId) {
+        Payment payment = requireVisiblePayment(userId, paymentId);
+        if (!payment.getBooking().getUser().getId().equals(userId)) {
+            throw ApiException.notFound("Khong tim thay giao dich thanh toan.");
+        }
+        Instant now = Instant.now();
+        if (payment.getStatus() != PaymentStatus.AWAITING_PAYMENT && payment.getStatus() != PaymentStatus.REJECTED) {
+            throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
+                    "Chỉ chọn trả tiền mặt được khi booking đang chờ thanh toán.", Map.of());
+        }
+        if (payment.getExpiredAt() != null && !payment.getExpiredAt().isAfter(now)) {
+            throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID, "Giao dịch đã quá hạn thanh toán.", Map.of());
+        }
+        if (isHeldForCash(payment)) {
+            return toResponse(payment, now);
+        }
+        PaymentStatus previous = payment.getStatus();
+        payment.setMethod(CASH);
+        payment.setExpiredAt(null);
+        payment.setStatus(PaymentStatus.AWAITING_PAYMENT);
+        payment.setRejectedBy(null);
+        payment.setRejectedAt(null);
+        payment.setRejectionReason(null);
+        payment.getBooking().setPaymentExpiresAt(null);
+        addHistory(payment, previous, PaymentStatus.AWAITING_PAYMENT, "Nguoi choi chon tra tien mat tai san",
+                payment.getBooking().getUser(), now);
+        paymentNotifier.payAtVenue(payment);
+        return toResponse(payment, now);
+    }
+
+    /** S3 - booking dang giu cho cho khach tra tien mat tai san (chua thu). */
+    public static boolean isHeldForCash(Payment payment) {
+        return payment.getStatus() == PaymentStatus.AWAITING_PAYMENT && CASH.equals(payment.getMethod())
+                && payment.getExpiredAt() == null;
+    }
+
     /** Owner confirms receipt; this is the only payment action that confirms the booking. */
     @Transactional
     public PaymentDetailResponse confirmReceived(UUID ownerId, UUID paymentId) {
         Payment payment = requireOwnerPayment(ownerId, paymentId);
-        if (payment.getStatus() != PaymentStatus.PAYER_REPORTED) {
+        boolean heldForCash = isHeldForCash(payment);
+        if (payment.getStatus() != PaymentStatus.PAYER_REPORTED && !heldForCash) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Chi xac nhan duoc khi nguoi choi da bao thanh toan.", Map.of());
+                    "Chi xac nhan duoc khi nguoi choi da bao thanh toan hoac chon tra tien mat tai san.", Map.of());
         }
+        PaymentStatus previousStatus = payment.getStatus();
 
         User owner = requireUser(ownerId);
         Instant now = Instant.now();
@@ -145,8 +190,8 @@ public class PaymentService {
         payment.setStatus(PaymentStatus.CONFIRMED);
         payment.setConfirmedBy(owner);
         payment.setConfirmedAt(now);
-        addHistory(payment, PaymentStatus.PAYER_REPORTED, PaymentStatus.CONFIRMED,
-                "Chu san xac nhan da thu tien", owner, now);
+        addHistory(payment, previousStatus, PaymentStatus.CONFIRMED,
+                heldForCash ? "Chu san xac nhan da thu tien mat tai san" : "Chu san xac nhan da thu tien", owner, now);
 
         Booking booking = payment.getBooking();
         if (booking.getStatus() == BookingStatus.COMPLETED) {

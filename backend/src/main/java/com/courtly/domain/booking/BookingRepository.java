@@ -164,7 +164,11 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     /** Booking da xac nhan co gio choi som nhat nam trong (from, to]: dung de nhac lich choi (2.3.59). */
     @Query("""
             SELECT b FROM Booking b
-            WHERE b.status = com.courtly.common.enums.BookingStatus.CONFIRMED
+            WHERE (b.status = com.courtly.common.enums.BookingStatus.CONFIRMED
+                   OR (b.status = com.courtly.common.enums.BookingStatus.AWAITING_PAYMENT
+                       AND EXISTS (SELECT p.id FROM Payment p WHERE p.booking = b
+                                   AND p.status = com.courtly.common.enums.PaymentStatus.AWAITING_PAYMENT
+                                   AND p.method = 'cash' AND p.expiredAt IS NULL)))
               AND (SELECT min(i.startTime) FROM BookingItem i WHERE i.booking = b) > :from
               AND (SELECT min(i.startTime) FROM BookingItem i WHERE i.booking = b) <= :to
             """)
@@ -198,7 +202,9 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
               AND EXISTS (
                   SELECT p.id FROM Payment p
                   WHERE p.booking = b
-                    AND p.status = com.courtly.common.enums.PaymentStatus.PAYER_REPORTED)
+                    AND (p.status = com.courtly.common.enums.PaymentStatus.PAYER_REPORTED
+                         OR (p.status = com.courtly.common.enums.PaymentStatus.AWAITING_PAYMENT
+                             AND p.method = 'cash' AND p.expiredAt IS NULL)))
               AND NOT EXISTS (
                   SELECT i.id FROM BookingItem i
                   WHERE i.booking = b AND i.endTime > :now

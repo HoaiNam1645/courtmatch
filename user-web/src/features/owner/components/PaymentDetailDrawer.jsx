@@ -1,3 +1,4 @@
+import { isHeldForCash } from '../../../api/payments'
 import { useEffect, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
 import { ApiError } from '../../../api/client'
@@ -99,6 +100,7 @@ function PaymentDetailDrawer({ paymentId, onClose, onChanged }) {
                 {data.payerReportedAt && <div>Người chơi báo đã trả: {formatDateTime(data.payerReportedAt)}</div>}
                 {data.confirmedAt && <div>Bạn xác nhận đã thu: {formatDateTime(data.confirmedAt)}</div>}
                 {data.expiredAt && data.status !== 'confirmed' && <div>Hạn thanh toán: {formatDateTime(data.expiredAt)}</div>}
+                {isHeldForCash(data) && <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" data-testid="payment-drawer-cash-held">Khách đã giữ chỗ và sẽ trả tiền mặt tại sân. Chỉ bấm xác nhận sau khi đã nhận đủ tiền.</div>}
                 {proof && <div><a className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline" href={proof} target="_blank" rel="noreferrer noopener" data-testid="payment-drawer-proof">Xem bằng chứng chuyển khoản<ExternalLink className="size-3" /></a></div>}
                 {data.rejectionReason && <div className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800" data-testid="payment-drawer-reason">Lý do từ chối: {data.rejectionReason}</div>}
               </dl>

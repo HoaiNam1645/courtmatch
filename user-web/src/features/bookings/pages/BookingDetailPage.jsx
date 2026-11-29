@@ -6,6 +6,7 @@ import { AppHeader, BottomNav } from '../../../app/AppLayout'
 import { useBookingDetail } from '../../../hooks/useBookingDetail'
 import { useBookingPayment } from '../../../hooks/useBookingPayment'
 import { classNames, formatCurrency, formatShortDeadline } from '../../../shared/utils'
+import { isHeldForCash } from '../../../api/payments'
 import { PageBackLink, ProfileEmptyState, ProfileSectionTitle } from '../../profile/components/ProfileUi'
 import { BookingEmptyState } from '../components/BookingEmptyState'
 
@@ -135,11 +136,15 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
           <aside className="grid gap-6 lg:sticky lg:top-20">
             <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]"><ProfileSectionTitle icon={CreditCard} eyebrow="Thanh toán" title="Chi tiết chi phí" /><div className="mt-5 grid gap-3 text-sm font-medium text-stone-500"><p className="flex justify-between"><span>Tiền sân</span><span className="font-semibold text-emerald-950">{formatCurrency(booking.price)}</span></p>{booking.discountAmount > 0 && <p className="flex justify-between" data-testid="detail-discount"><span>Voucher {booking.voucherCode}</span><span className="font-semibold text-emerald-700">-{formatCurrency(booking.discountAmount)}</span></p>}<p className="flex justify-between border-t border-emerald-100 pt-3"><span className="font-semibold text-emerald-950">Tổng cộng</span><span className="text-lg font-semibold text-emerald-700" data-testid="detail-payable">{formatCurrency(booking.payableAmount)}</span></p>{booking.discountAmount > 0 && <p className="text-xs font-medium text-stone-500">Courtly chịu phần giảm của voucher; chủ sân vẫn nhận đủ giá sân.</p>}</div>{booking.status === 'pending_owner_confirmation' && (
               <div className="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-100"><p className="text-xs font-semibold text-amber-800">Chờ chủ sân duyệt</p><p className="mt-1 text-xs font-medium leading-5 text-amber-700">Chủ sân đang kiểm tra lịch. Thông tin thanh toán sẽ xuất hiện sau khi yêu cầu được chấp nhận.</p>{booking.expiresAt && <p className="mt-2 text-xs font-semibold leading-5 text-amber-800" data-testid="owner-deadline">Hạn chủ sân phản hồi: {formatShortDeadline(booking.expiresAt)}. Quá hạn, yêu cầu tự hủy và bạn sẽ được báo.</p>}</div>
-            )}{booking.status === 'awaiting_payment' && booking.expiresAt && (
-              <div className="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-100">
-                <p className="text-xs font-semibold text-amber-800">Chờ thanh toán</p>
+            )}{booking.status === 'awaiting_payment' && (
+              <div className="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-100" data-testid="detail-awaiting-payment">
+                <p className="text-xs font-semibold text-amber-800">{isHeldForCash(paymentLookup.payment) ? 'Đã giữ chỗ, trả tiền mặt tại sân' : 'Chờ thanh toán'}</p>
                 <p className="mt-1 text-xs font-medium leading-5 text-amber-700">
-                  Thanh toán trực tiếp cho chủ sân trước {new Date(booking.expiresAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}.
+                  {isHeldForCash(paymentLookup.payment)
+                    ? `Trả ${formatCurrency(booking.payableAmount)} cho chủ sân khi tới sân. Chủ sân sẽ xác nhận đã thu trên hệ thống.`
+                    : booking.expiresAt
+                      ? `Chuyển khoản cho chủ sân trước ${formatShortDeadline(booking.expiresAt)}, hoặc chọn trả tiền mặt tại sân để giữ chỗ.`
+                      : 'Đang chờ chủ sân xác nhận khoản thanh toán.'}
                 </p>
                 {paymentLookup.status === 'success' && paymentLookup.payment && (
                   <a className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white" href={`/payments/${paymentLookup.payment.id}`}>

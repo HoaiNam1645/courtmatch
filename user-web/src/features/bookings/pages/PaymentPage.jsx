@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, ClipboardCheck, Clock3, Copy, CircleX, CreditCard, Landmark, ReceiptText, RefreshCw, ShieldCheck } from 'lucide-react'
-import { reportPayment as reportPaymentApi } from '../../../api/payments'
+import { isHeldForCash, payAtVenue as payAtVenueApi, reportPayment as reportPaymentApi } from '../../../api/payments'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
 import { useBookingDetail } from '../../../hooks/useBookingDetail'
 import { usePayment } from '../../../hooks/usePayment'
@@ -35,7 +35,8 @@ function PaymentPage({ paymentId, user, onLogout }) {
   const [copied, setCopied] = useState('')
   const [reporting, setReporting] = useState(false)
   const [reportError, setReportError] = useState('')
-  const [method, setMethod] = useState(payment?.method ?? 'owner_bank_transfer')
+  // Chưa chọn thì mặc định theo trạng thái: đang giữ chỗ trả tiền mặt thì hiện tiền mặt, còn lại là chuyển khoản.
+  const [chosenMethod, setMethod] = useState(null)
   const [proofUrl, setProofUrl] = useState('')
   // Server trả secondsRemaining mỗi lần hỏi lại; giữa hai lần hỏi thì tự đếm xuống
   // cho mượt, nhưng mốc hết hạn luôn là của server chứ không phải đồng hồ máy.
@@ -98,6 +99,19 @@ function PaymentPage({ paymentId, user, onLogout }) {
     }
   }
 
+  async function handlePayAtVenue() {
+    if (reporting) return
+    setReporting(true)
+    setReportError('')
+    try {
+      setPayment(await payAtVenueApi(payment.id))
+    } catch (error) {
+      setReportError(error?.message ?? 'Không gửi được lựa chọn, vui lòng thử lại.')
+    } finally {
+      setReporting(false)
+    }
+  }
+
   async function copyValue(key, value) {
     try {
       await window.navigator.clipboard.writeText(value)
@@ -111,6 +125,8 @@ function PaymentPage({ paymentId, user, onLogout }) {
   const statusMeta = paymentStatusMeta[payment.status] ?? paymentStatusMeta.awaiting_payment
   const StatusIcon = statusMeta.icon
   const isPending = payment.status === 'awaiting_payment' || payment.status === 'rejected'
+  const heldForCash = isHeldForCash(payment)
+  const method = chosenMethod ?? (heldForCash ? 'cash' : 'owner_bank_transfer')
   const countdown = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`
   const venueName = booking?.venue?.name ?? ''
 
@@ -132,18 +148,42 @@ function PaymentPage({ paymentId, user, onLogout }) {
           <div className="grid gap-6">
             {isPending ? (
               <section className="overflow-hidden rounded-2xl border border-emerald-100 bg-white shadow-[0_18px_46px_rgba(24,65,44,0.10)]">
-                <div className="border-b border-emerald-100 bg-emerald-950 px-5 py-4 text-white sm:px-6"><div className="flex items-center justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-lime-300">Thanh toán trực tiếp cho chủ sân</p><p className="mt-1 text-sm font-medium text-emerald-100">Chọn tiền mặt hoặc chuyển khoản rồi báo đã thanh toán</p></div><span className="rounded-lg bg-white/10 px-3 py-2 font-mono text-lg font-bold text-lime-300">{countdown}</span></div></div>
+                <div className="border-b border-emerald-100 bg-emerald-950 px-5 py-4 text-white sm:px-6"><div className="flex items-center justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-lime-300">Thanh toán trực tiếp cho chủ sân</p><p className="mt-1 text-sm font-medium text-emerald-100">{heldForCash ? 'Đã giữ chỗ, trả tiền mặt khi tới sân' : 'Chuyển khoản rồi báo đã chuyển, hoặc chọn trả tiền mặt tại sân'}</p></div>{!heldForCash && <span className="rounded-lg bg-white/10 px-3 py-2 font-mono text-lg font-bold text-lime-300" data-testid="payment-countdown">{countdown}</span>}</div></div>
                 <div className="grid gap-7 p-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:p-7">
                   <div className="grid content-start gap-3">
                     <button type="button" className={classNames('rounded-xl border p-4 text-left', method === 'owner_bank_transfer' ? 'border-emerald-500 bg-emerald-50' : 'border-stone-200')} onClick={() => setMethod('owner_bank_transfer')}><Landmark className="size-5 text-emerald-700" /><p className="mt-2 text-sm font-semibold">Chuyển khoản</p><p className="mt-1 text-xs font-medium text-stone-500">Chuyển vào tài khoản chủ sân.</p></button>
                     <button type="button" className={classNames('rounded-xl border p-4 text-left', method === 'cash' ? 'border-emerald-500 bg-emerald-50' : 'border-stone-200')} onClick={() => setMethod('cash')}><CreditCard className="size-5 text-emerald-700" /><p className="mt-2 text-sm font-semibold">Tiền mặt</p><p className="mt-1 text-xs font-medium text-stone-500">Thanh toán trực tiếp tại sân.</p></button>
                   </div>
-                  <div className="flex flex-col justify-center"><span className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><Landmark className="size-6" /></span><h2 className="mt-4 text-xl font-semibold">{method === 'cash' ? 'Thanh toán tiền mặt' : 'Chuyển khoản ngân hàng'}</h2><p className="mt-2 text-sm font-medium leading-6 text-stone-500">Courtly không nhận hoặc giữ khoản tiền này. Chủ sân sẽ xác nhận sau khi thực tế nhận được tiền.</p>{method === 'owner_bank_transfer' && <div className="mt-5 grid gap-3">{[
-                    ['Ngân hàng', payment.bankName, 'bank'],
-                    ['Số tài khoản', payment.bankAccountNo, 'account'],
-                    ['Tên tài khoản', payment.bankAccountName, 'name'],
-                    ['Nội dung', payment.referenceContent, 'content'],
-                  ].map(([label, value, key]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg bg-stone-50 px-4 py-3 ring-1 ring-stone-100"><div><p className="text-[11px] font-medium text-stone-400">{label}</p><p className="mt-1 text-sm font-bold text-emerald-950">{value || 'Chưa cập nhật'}</p></div>{key !== 'bank' && key !== 'name' && value && <button type="button" className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-100" onClick={() => copyValue(key, String(value))} aria-label={`Sao chép ${label}`}>{copied === key ? <ClipboardCheck className="size-4" /> : <Copy className="size-4" />}</button>}</div>)}</div>}<label className="mt-5 block"><span className="text-xs font-semibold text-stone-600">Link ảnh bằng chứng (không bắt buộc)</span><input className="mt-2 h-11 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-emerald-500" value={proofUrl} onChange={(event) => setProofUrl(event.target.value)} placeholder="https://..." /></label>{reportError && <p className="mt-3 text-xs font-semibold text-red-600">{reportError}</p>}<button type="button" disabled={reporting} className="mt-4 h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-50" onClick={handleReportPaid}>{reporting ? 'Đang gửi...' : 'Tôi đã thanh toán'}</button></div>
+                  <div className="flex flex-col justify-center">
+                    <span className="grid size-12 place-items-center rounded-xl bg-emerald-50 text-emerald-700">{method === 'cash' ? <CreditCard className="size-6" /> : <Landmark className="size-6" />}</span>
+                    <h2 className="mt-4 text-xl font-semibold">{method === 'cash' ? 'Trả tiền mặt tại sân' : 'Chuyển khoản ngân hàng'}</h2>
+                    <p className="mt-2 text-sm font-medium leading-6 text-stone-500">Courtly không nhận hoặc giữ khoản tiền này. Chủ sân sẽ xác nhận sau khi thực tế nhận được tiền.</p>
+                    {method === 'cash' && (heldForCash ? (
+                      <div className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm font-medium leading-6 text-emerald-900 ring-1 ring-emerald-100" data-testid="cash-held">
+                        <p className="font-semibold">Bạn đã chọn trả tiền mặt tại sân.</p>
+                        <p className="mt-1">Chỗ được giữ tới giờ chơi. Khi tới sân, trả {formatCurrency(payment.amount)} cho chủ sân; chủ sân sẽ xác nhận đã thu trên hệ thống. Muốn chuyển khoản thay vì tiền mặt thì chọn "Chuyển khoản".</p>
+                      </div>
+                    ) : (
+                      <div className="mt-5 grid gap-3">
+                        <p className="rounded-xl bg-amber-50 p-4 text-sm font-medium leading-6 text-amber-900 ring-1 ring-amber-100">Chỗ sẽ được giữ tới giờ chơi, không còn hạn {String(Math.floor(secondsLeft / 60))} phút. Bạn trả {formatCurrency(payment.amount)} tiền mặt khi tới sân. Nếu không tới mà không hủy trước, chủ sân vẫn giữ sân cho bạn.</p>
+                        {reportError && <p className="text-xs font-semibold text-red-600">{reportError}</p>}
+                        <button type="button" disabled={reporting} className="h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-50" data-testid="pay-at-venue" onClick={handlePayAtVenue}>{reporting ? 'Đang gửi...' : 'Giữ chỗ, trả tiền mặt tại sân'}</button>
+                      </div>
+                    ))}
+                    {method === 'owner_bank_transfer' && (
+                      <>
+                        <div className="mt-5 grid gap-3">{[
+                          ['Ngân hàng', payment.bankName, 'bank'],
+                          ['Số tài khoản', payment.bankAccountNo, 'account'],
+                          ['Tên tài khoản', payment.bankAccountName, 'name'],
+                          ['Nội dung', payment.referenceContent, 'content'],
+                        ].map(([label, value, key]) => <div key={key} className="flex items-center justify-between gap-3 rounded-lg bg-stone-50 px-4 py-3 ring-1 ring-stone-100"><div className="min-w-0"><p className="text-[11px] font-medium text-stone-400">{label}</p><p className="mt-1 break-all text-sm font-bold text-emerald-950">{value || 'Chưa cập nhật'}</p></div>{key !== 'bank' && key !== 'name' && value && <button type="button" className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-100" onClick={() => copyValue(key, String(value))} aria-label={`Sao chép ${label}`}>{copied === key ? <ClipboardCheck className="size-4" /> : <Copy className="size-4" />}</button>}</div>)}</div>
+                        <label className="mt-5 block"><span className="text-xs font-semibold text-stone-600">Link ảnh bằng chứng (không bắt buộc)</span><input className="mt-2 h-11 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none focus:border-emerald-500" value={proofUrl} onChange={(event) => setProofUrl(event.target.value)} placeholder="https://..." /></label>
+                        {reportError && <p className="mt-3 text-xs font-semibold text-red-600">{reportError}</p>}
+                        <button type="button" disabled={reporting} className="mt-4 h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-50" onClick={handleReportPaid}>{reporting ? 'Đang gửi...' : 'Tôi đã chuyển khoản'}</button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </section>
             ) : (
