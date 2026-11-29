@@ -69,6 +69,7 @@ public class MatchService {
     private final MatchScoreValidator scoreValidator;
     private final PlayerPerformanceService performanceService;
     private final PartnerReviewRepository partnerReviewRepository;
+    private final com.courtly.domain.matching.PlayerConnectionRepository connectionRepository;
 
     @Transactional(readOnly = true)
     public PageResponse<MatchHistoryResponse> getHistory(UUID userId, String state,
@@ -110,6 +111,40 @@ public class MatchService {
     @Transactional(readOnly = true)
     public PageResponse<MatchPlayerOptionResponse> searchParticipants(UUID userId, String query,
                                                                       int page, int size) {
+        return searchParticipants(userId, query, null, page, size);
+    }
+
+    /**
+     * S9 - co bookingId (tran ghi tu booking, tinh Elo): chi goi y nguoi dat, doi tac B cua booking (chua tu choi) va doi tac
+     * da ket noi cua nguoi tao, dung quy tac khi luu tran. Khong co bookingId: tim moi nguoi choi nhu cu (tran thu cong).
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<MatchPlayerOptionResponse> searchParticipants(UUID userId, String query, UUID bookingId,
+                                                                      int page, int size) {
+        if (bookingId != null) {
+            Booking booking = requireCompletedOwnBooking(userId, bookingId);
+            java.util.Map<UUID, User> known = new java.util.LinkedHashMap<>();
+            if (!booking.getUser().getId().equals(userId)) {
+                known.put(booking.getUser().getId(), booking.getUser());
+            }
+            if (booking.getPartner() != null && !booking.getPartner().getId().equals(userId)
+                    && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED) {
+                known.put(booking.getPartner().getId(), booking.getPartner());
+            }
+            connectionRepository.findByUserAndStatus(userId, com.courtly.common.enums.ConnectionStatus.ACTIVE, PageRequest.of(0, 200))
+                    .forEach(connection -> known.putIfAbsent(connection.getPartner().getId(), connection.getPartner()));
+            String needle = query == null ? "" : java.text.Normalizer.normalize(query.trim().toLowerCase(), java.text.Normalizer.Form.NFD)
+                    .replaceAll("\\p{M}", "");
+            List<MatchPlayerOptionResponse> all = known.values().stream()
+                    .filter(user -> user.getStatus() == com.courtly.common.enums.UserStatus.ACTIVE)
+                    .filter(user -> needle.isEmpty() || java.text.Normalizer.normalize(user.getFullName().toLowerCase(), java.text.Normalizer.Form.NFD)
+                            .replaceAll("\\p{M}", "").contains(needle))
+                    .map(user -> new MatchPlayerOptionResponse(user.getId(), user.getFullName(), user.getAvatarUrl()))
+                    .toList();
+            int from = Math.min(page * size, all.size());
+            List<MatchPlayerOptionResponse> slice = all.subList(from, Math.min(from + size, all.size()));
+            return new PageResponse<>(slice, page, size, all.size(), (int) Math.ceil(all.size() / (double) size));
+        }
         String keyword = query == null || query.isBlank() ? "%" : "%" + query.trim() + "%";
         Page<User> users = userRepository.searchActivePlayers(userId, keyword, PageRequest.of(page, size));
         return PageResponse.from(users, users.getContent().stream()
@@ -138,6 +173,7 @@ public class MatchService {
                 throw ApiException.conflict(ErrorCode.MATCH_ALREADY_RECORDED,
                         "Booking nay da duoc ghi nhan thanh tran dau.", Map.of());
             }
+            requireKnownPlayers(booking, userId, players.keySet());
             venue = booking.getVenue();
             scheduledAt = booking.getItems().stream()
                     .map(BookingItem::getStartTime)
@@ -261,6 +297,24 @@ public class MatchService {
         return toResponse(match, userId);
     }
 
+    /**
+     * S9 - nguoi bi ghi vao tran (khong phai nguoi tao) bao minh khong tham gia: tran huy, khong tinh thanh tich,
+     * nhung nguoi con lai duoc bao. Tran da chot hoac da huy thi khong rut duoc.
+     */
+    @Transactional
+    public void withdraw(UUID userId, UUID matchId) {
+        Match match = requireParticipantMatch(userId, matchId);
+        if (match.getCreatedBy() != null && match.getCreatedBy().getId().equals(userId)) {
+            invalidState("Nguoi tao tran hay dung chuc nang huy tran.");
+        }
+        if (match.getStatus() == MatchStatus.COMPLETED || match.getStatus() == MatchStatus.CANCELLED) {
+            invalidState("Tran da chot hoac da huy nen khong rut khoi tran duoc.");
+        }
+        match.setStatus(MatchStatus.CANCELLED);
+        matchRepository.save(match);
+        matchNotifier.withdrawn(match, participant(match, userId).getUser());
+    }
+
     @Transactional
     public void cancel(UUID userId, UUID matchId) {
         Match match = requireParticipantMatch(userId, matchId);
@@ -301,6 +355,30 @@ public class MatchService {
         matches.forEach(match -> match.setStatus(MatchStatus.CANCELLED));
         matchRepository.saveAll(matches);
         matches.forEach(matchNotifier::expiredDispute);
+    }
+
+    /**
+     * S9 - tran ghi tu booking duoc tinh Elo nen chi ghi voi nguoi lien quan: nguoi dat, doi tac B cua booking (chua tu choi)
+     * hoac doi tac da ket noi cua nguoi tao. Chan viec gan nguoi la vao tran de cay Elo.
+     */
+    private void requireKnownPlayers(Booking booking, UUID creatorId, java.util.Set<UUID> playerIds) {
+        java.util.List<String> strangers = new java.util.ArrayList<>();
+        for (UUID playerId : playerIds) {
+            boolean known = playerId.equals(creatorId)
+                    || playerId.equals(booking.getUser().getId())
+                    || booking.getPartner() != null && booking.getPartner().getId().equals(playerId)
+                            && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED
+                    || connectionRepository.existsByUserIdAndPartnerIdAndStatus(creatorId, playerId,
+                            com.courtly.common.enums.ConnectionStatus.ACTIVE);
+            if (!known) {
+                strangers.add(playerId.toString());
+            }
+        }
+        if (!strangers.isEmpty()) {
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
+                    "Trận ghi từ booking chỉ gồm người chơi cùng trong booking hoặc đối tác đã kết nối với bạn.",
+                    Map.of("players", "Người chơi chưa kết nối: " + String.join(", ", strangers)));
+        }
     }
 
     private Booking requireCompletedOwnBooking(UUID userId, UUID bookingId) {
@@ -468,7 +546,9 @@ public class MatchService {
                 creator
                         && match.getStatus() != MatchStatus.COMPLETED && match.getStatus() != MatchStatus.CANCELLED,
                 pending && current.getResultConfirmedAt() == null,
-                pending);
+                pending,
+                // S9 - nguoi bi ghi vao tran (khong phai nguoi tao) rut duoc khi tran chua chot va chua huy.
+                !creator && match.getStatus() != MatchStatus.COMPLETED && match.getStatus() != MatchStatus.CANCELLED);
     }
 
     private static List<MatchResponse.Player> playersOf(

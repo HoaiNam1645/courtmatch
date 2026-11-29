@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { CalendarDays, CheckCircle2, LoaderCircle, RotateCcw, ShieldCheck, Users } from 'lucide-react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
-import { createMatch } from '../../../api/matches'
+import { createMatch, fetchMatchParticipants } from '../../../api/matches'
+import { useApiResource } from '../../../hooks/useApiResource'
 import { useMatchSetup } from '../../../hooks/useMatchSetup'
 import { PageBackLink, ProfileEmptyState, ProfileSectionTitle } from '../../profile/components/ProfileUi'
 import { classNames } from '../../../shared/utils'
@@ -30,19 +31,24 @@ function NewMatchPage({ user, onLogout }) {
   const effectiveBookingId = setup.suggestions.some((item) => item.bookingId === bookingId)
     ? bookingId : setup.suggestions[0]?.bookingId ?? ''
   const effectiveVenueId = venueId || setup.venues[0]?.id || ''
+  // S9: trận từ booking (tính Elo) chỉ chọn được người trong booking và đối tác đã kết nối.
+  const bookingPlayers = useApiResource(
+    () => (source === 'booking' && effectiveBookingId ? fetchMatchParticipants({ bookingId: effectiveBookingId }) : Promise.resolve(null)),
+    [source, effectiveBookingId])
+  const players = source === 'booking' ? (bookingPlayers.data?.players ?? []) : setup.players
 
   // B5: booking đặt từ kết quả ghép cặp gợi ý sẵn người chơi cùng làm đối thủ.
   const partnerId = source === 'booking' ? selectedSuggestionPartner(setup, effectiveBookingId) : ''
-  const effectiveTeam1Partner = team1Partner || setup.players.find((player) => player.id !== partnerId)?.id || ''
-  const effectiveTeam2First = team2First || partnerId || setup.players[1]?.id || setup.players[0]?.id || ''
-  const effectiveTeam2Second = team2Second || setup.players[2]?.id || setup.players[1]?.id || setup.players[0]?.id || ''
+  const effectiveTeam1Partner = team1Partner || players.find((player) => player.id !== partnerId)?.id || ''
+  const effectiveTeam2First = team2First || partnerId || players[1]?.id || players[0]?.id || ''
+  const effectiveTeam2Second = team2Second || players[2]?.id || players[1]?.id || players[0]?.id || ''
 
   const selectedSuggestion = useMemo(
     () => setup.suggestions.find((item) => item.bookingId === effectiveBookingId),
     [setup.suggestions, effectiveBookingId],
   )
   const minimumOpponentCount = matchType === 'single' ? 1 : 3
-  const hasEnoughPlayers = setup.players.length >= minimumOpponentCount
+  const hasEnoughPlayers = players.length >= minimumOpponentCount
 
   if (!user) return <ProfileEmptyState />
 
@@ -79,9 +85,24 @@ function NewMatchPage({ user, onLogout }) {
 
         {setup.status === 'loading' && <StatePanel icon={LoaderCircle} spin title="Đang tải dữ liệu" description="Courtly đang lấy booking, sân và người chơi từ hệ thống." />}
         {setup.status === 'error' && <StatePanel icon={RotateCcw} title="Không tải được dữ liệu" description={setup.error} action="Thử lại" onAction={setup.reload} />}
-        {setup.status === 'success' && !hasEnoughPlayers && <StatePanel icon={Users} title="Chưa đủ người chơi" description={matchType === 'single' ? 'Cần ít nhất một người chơi khác để tạo trận đơn.' : 'Cần ít nhất ba người chơi khác để tạo trận đôi.'} />}
+        {setup.status === 'success' && source === 'booking' && bookingPlayers.status === 'loading' && <StatePanel icon={LoaderCircle} spin title="Đang tải người chơi" description="Đang tải đối tác có thể ghi cùng trận này." />}
+        {setup.status === 'success' && players.length === 0 && !(source === 'booking' && bookingPlayers.status === 'loading') && (
+          <div data-testid="not-enough-players">
+            <StatePanel icon={Users} title="Chưa đủ người chơi"
+              description={source === 'booking'
+                ? `Trận ghi từ booking được tính Elo nên chỉ gồm người chơi cùng trong booking và đối tác đã kết nối với bạn. Hãy kết nối đối tác trước, hoặc ghi trận thủ công (không tính Elo).`
+                : matchType === 'single' ? 'Cần ít nhất một người chơi khác để tạo trận đơn.' : 'Cần ít nhất ba người chơi khác để tạo trận đôi.'} />
+            {source === 'booking' && (
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <a href="/partners" className="inline-flex h-11 items-center rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white">Tìm và kết nối đối tác</a>
+                <button type="button" className="h-11 rounded-lg border border-emerald-200 px-5 text-sm font-semibold text-emerald-800" data-testid="switch-manual" onClick={() => setSource('manual')}>Ghi trận thủ công</button>
+                {matchType !== 'single' && <button type="button" className="h-11 rounded-lg border border-emerald-200 px-5 text-sm font-semibold text-emerald-800" onClick={() => setMatchType('single')}>Ghi trận đơn</button>}
+              </div>
+            )}
+          </div>
+        )}
 
-        {setup.status === 'success' && hasEnoughPlayers && (
+        {setup.status === 'success' && players.length > 0 && (
           <form onSubmit={submitMatch} className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px]">
             <div className="grid gap-6">
               <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)]">
@@ -97,7 +118,8 @@ function NewMatchPage({ user, onLogout }) {
               <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)]">
                 <ProfileSectionTitle icon={Users} eyebrow="Người tham gia" title="Chia đội thi đấu" />
                 <div className="mt-5 grid grid-cols-3 gap-2">{Object.entries(matchTypeLabels).map(([id, label]) => <button type="button" key={id} onClick={() => setMatchType(id)} className={classNames('min-h-11 rounded-lg border px-2 text-xs font-semibold', matchType === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400' : 'border-stone-200 text-stone-500')}>{label}</button>)}</div>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={setup.players} />}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber"><PlayerSelect value={effectiveTeam2First} onChange={setTeam2First} options={setup.players} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam2Second} onChange={setTeam2Second} options={setup.players} />}</TeamEditor></div>
+                {!hasEnoughPlayers && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-100" data-testid="match-type-short">{matchType === 'single' ? 'Cần ít nhất một người chơi khác.' : `Trận đôi cần ${minimumOpponentCount} người chơi khác, hiện chỉ có ${players.length}${source === 'booking' ? ' (người trong booking và đối tác đã kết nối)' : ''}. Hãy chọn Đánh đơn.`}</p>}
+                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={players} />}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber"><PlayerSelect value={effectiveTeam2First} onChange={setTeam2First} options={players} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam2Second} onChange={setTeam2Second} options={players} />}</TeamEditor></div>
               </section>
 
             </div>
@@ -106,7 +128,7 @@ function NewMatchPage({ user, onLogout }) {
               <ProfileSectionTitle icon={ShieldCheck} eyebrow="Xác nhận dữ liệu" title="Trước khi gửi" />
               <div className="mt-5 grid gap-3 text-xs font-medium leading-5 text-stone-500"><p className="rounded-lg bg-emerald-50 p-3 text-emerald-800">Sau khi tạo, bạn sẽ chuyển sang trang chi tiết để nhập tỷ số.</p><p>Chỉ người tạo được ghi kết quả; mọi người tham gia đều có thể xem và phản hồi sau đó.</p><p>Trận chưa có kết quả không được tính vào Elo hoặc thống kê hiệu suất.</p><p data-testid="manual-not-rated">Trận nhập thủ công (không gắn với booking trên Courtly) chỉ để lưu lịch sử, không được tính vào Elo, thống kê hiệu suất hoặc điều kiện nhận voucher. Hãy đặt sân qua Courtly để trận được tính.</p></div>
               {submitState.message && <p className={classNames('mt-4 rounded-lg p-3 text-xs font-medium', submitState.status === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-700')}>{submitState.message}</p>}
-              <button disabled={submitState.status === 'submitting' || (source === 'booking' && !effectiveBookingId)} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-lime-300 text-sm font-semibold text-emerald-950 disabled:cursor-not-allowed disabled:opacity-60">{submitState.status === 'submitting' ? <LoaderCircle className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}Tạo trận đấu</button>
+              <button disabled={submitState.status === 'submitting' || !hasEnoughPlayers || (source === 'booking' && !effectiveBookingId)} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-lime-300 text-sm font-semibold text-emerald-950 disabled:cursor-not-allowed disabled:opacity-60">{submitState.status === 'submitting' ? <LoaderCircle className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}Tạo trận đấu</button>
             </aside>
           </form>
         )}

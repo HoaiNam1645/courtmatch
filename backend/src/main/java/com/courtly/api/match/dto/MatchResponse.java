@@ -25,7 +25,8 @@ public record MatchResponse(
         boolean currentUserCanEdit,
         boolean currentUserCanCancel,
         boolean currentUserCanConfirm,
-        boolean currentUserCanDispute) {
+        boolean currentUserCanDispute,
+        boolean currentUserCanWithdraw) {
 
     public record Venue(UUID id, String name, String address) {
     }

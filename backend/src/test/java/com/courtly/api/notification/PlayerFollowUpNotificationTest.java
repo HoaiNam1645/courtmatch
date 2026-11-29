@@ -31,6 +31,7 @@ class PlayerFollowUpNotificationTest extends NotificationFlowTestBase {
     @Autowired private MatchService matchService;
     @Autowired private MatchRepository matchRepository;
     @Autowired private EntityManager entityManager;
+    @Autowired private com.courtly.domain.matching.PlayerConnectionRepository connectionRepository;
 
     private User opponent;
     private String opponentToken;
@@ -39,6 +40,15 @@ class PlayerFollowUpNotificationTest extends NotificationFlowTestBase {
     void setUpOpponent() throws Exception {
         opponent = persistUser("flow-opp", Role.PLAYER);
         opponentToken = loginAs(opponent);
+        // S9: tran ghi tu booking chi gom doi tac da ket noi.
+        for (User[] pair : new User[][] {{player, opponent}, {opponent, player}}) {
+            com.courtly.domain.matching.PlayerConnection connection = new com.courtly.domain.matching.PlayerConnection();
+            connection.setId(UUID.randomUUID());
+            connection.setUser(pair[0]);
+            connection.setPartner(pair[1]);
+            connection.setStatus(com.courtly.common.enums.ConnectionStatus.ACTIVE);
+            connectionRepository.saveAndFlush(connection);
+        }
     }
 
     /** Booking da tra tien, gio choi da qua, job hoan thanh chay xong. */

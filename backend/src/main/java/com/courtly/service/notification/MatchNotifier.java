@@ -48,6 +48,15 @@ public class MatchNotifier {
                 "/matches", data(match)));
     }
 
+    /** S9 - mot nguoi bao khong tham gia tran: tran huy, bao nhung nguoi con lai. */
+    public void withdrawn(Match match, User actor) {
+        forEachOther(match, actor, player -> notifications.send(player.getUser().getId(), NotificationType.MATCH_SCHEDULED,
+                "Người chơi không tham gia trận",
+                "%s cho biết không tham gia trận %s %s nên trận đã hủy và không tính vào thành tích."
+                        .formatted(actor.getFullName(), typeLabel(match.getMatchType()), where(match)),
+                "/matches", data(match)));
+    }
+
     /** S7 - mot nguoi bao sai ket qua: bao nguoi tao tran (va nguoi con lai) kem ly do de sua ty so. */
     public void disputed(Match match, User actor, String reason) {
         forEachOther(match, actor, player -> notifications.send(player.getUser().getId(), NotificationType.MATCH_SCHEDULED,

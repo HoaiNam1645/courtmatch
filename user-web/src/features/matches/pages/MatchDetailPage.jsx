@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, Clock3, CircleAlert, LoaderCircle, RotateCcw, ShieldCheck, Trash2, Users } from 'lucide-react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
-import { cancelMatch, confirmMatch, disputeMatch, recordMatchResult } from '../../../api/matches'
+import { cancelMatch, confirmMatch, disputeMatch, recordMatchResult, withdrawFromMatch } from '../../../api/matches'
 import { useMatchDetail } from '../../../hooks/useMatchDetail'
 import { BookingEmptyState } from '../../bookings/components/BookingEmptyState'
 import { PageBackLink, ProfileEmptyState, ProfileSectionTitle } from '../../profile/components/ProfileUi'
@@ -76,6 +76,7 @@ function MatchDetailPage({ matchId, user, onLogout }) {
               {match.currentUserCanConfirm && <button disabled={action === 'submitting'} onClick={() => run(() => confirmMatch(match.id), 'Bạn đã xác nhận kết quả.')} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 text-sm font-semibold text-white disabled:opacity-60"><CheckCircle2 className="size-4" />Kết quả chính xác</button>}
               {match.currentUserCanDispute && <><textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} placeholder="Mô tả điểm chưa chính xác" className="mt-3 min-h-24 w-full rounded-lg border border-stone-200 p-3 text-sm" /><button disabled={action === 'submitting' || !reason.trim()} onClick={() => run(() => disputeMatch(match.id, reason.trim()), 'Đã báo sai; trận tạm ngừng tính thống kê.')} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-red-200 text-sm font-semibold text-red-600 disabled:opacity-50"><CircleAlert className="size-4" />Báo kết quả sai</button></>}
               {!match.currentUserCanConfirm && !match.currentUserCanDispute && <p className="mt-4 rounded-lg bg-stone-50 p-4 text-xs text-stone-500">{match.status === 'completed' ? 'Kết quả đã đủ xác nhận và đã vào thống kê.' : match.status === 'cancelled' ? 'Trận đấu đã bị huỷ.' : 'Bạn đã phản hồi; đang chờ người chơi còn lại.'}</p>}
+              {match.currentUserCanWithdraw && <button disabled={action === 'submitting'} data-testid="match-withdraw" onClick={() => { if (window.confirm('Bạn không tham gia trận này? Trận sẽ bị hủy và không tính thành tích.')) run(() => withdrawFromMatch(match.id), 'Đã báo bạn không tham gia, trận đã hủy.') }} className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-stone-200 text-xs font-semibold text-stone-600">Tôi không tham gia trận này</button>}
               {match.currentUserCanCancel && <button disabled={action === 'submitting'} onClick={() => run(() => cancelMatch(match.id), 'Đã huỷ trận đấu.')} className="mt-4 flex h-10 w-full items-center justify-center gap-2 text-xs font-semibold text-stone-500"><Trash2 className="size-4" />Huỷ trận</button>}
             </section>
           </aside>

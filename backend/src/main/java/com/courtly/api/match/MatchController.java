@@ -52,9 +52,10 @@ public class MatchController {
     public ResponseEntity<PageResponse<MatchPlayerOptionResponse>> participants(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) @Size(max = 100) String q,
+            @RequestParam(required = false) UUID bookingId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return ResponseEntity.ok(matchService.searchParticipants(currentUserId(jwt), q, page, size));
+        return ResponseEntity.ok(matchService.searchParticipants(currentUserId(jwt), q, bookingId, page, size));
     }
 
     @GetMapping("/{matchId}")
@@ -83,6 +84,13 @@ public class MatchController {
     public ResponseEntity<MatchResponse> confirm(@AuthenticationPrincipal Jwt jwt,
                                                  @PathVariable UUID matchId) {
         return ResponseEntity.ok(matchService.confirm(currentUserId(jwt), matchId));
+    }
+
+    /** S9 - nguoi bi ghi vao tran bao minh khong tham gia: tran huy. */
+    @PostMapping("/{matchId}/withdraw")
+    public ResponseEntity<Void> withdraw(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID matchId) {
+        matchService.withdraw(currentUserId(jwt), matchId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{matchId}/dispute")

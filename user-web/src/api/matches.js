@@ -30,9 +30,11 @@ export async function fetchMatchHistory({ state = 'all', page = 0, size = 10 } =
   }
 }
 
-export async function fetchMatchParticipants({ q = '', page = 0, size = 50 } = {}) {
+export async function fetchMatchParticipants({ q = '', page = 0, size = 50, bookingId = '' } = {}) {
   const search = new URLSearchParams({ page: String(page), size: String(size) })
   if (q.trim()) search.set('q', q.trim())
+  // S9: trận ghi từ booking chỉ gợi ý người trong booking và đối tác đã kết nối (đúng quy tắc khi lưu).
+  if (bookingId) search.set('bookingId', bookingId)
   const data = await request(`/api/v1/matches/participants?${search.toString()}`)
   return { players: data.content, totalElements: data.totalElements }
 }
@@ -65,4 +67,9 @@ export function disputeMatch(matchId, reason) {
 
 export function cancelMatch(matchId) {
   return request(`/api/v1/matches/${encodeURIComponent(matchId)}`, { method: 'DELETE' })
+}
+
+/** S9 — người bị ghi vào trận báo mình không tham gia: trận hủy, người tạo được báo. */
+export async function withdrawFromMatch(matchId) {
+  return request(`/api/v1/matches/${encodeURIComponent(matchId)}/withdraw`, { method: 'POST' })
 }
