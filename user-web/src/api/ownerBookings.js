@@ -64,6 +64,8 @@ export async function fetchBookingDetail(bookingId) {
     status: data.status,
     venueName: data.venueName,
     playerName: data.playerName,
+    partnerName: data.partnerName ?? '',
+    partnerStatus: data.partnerStatus ?? null,
     playerPhone: data.playerPhone ?? '',
     slots: data.slots,
     totalAmount: Number(data.totalAmount ?? 0),

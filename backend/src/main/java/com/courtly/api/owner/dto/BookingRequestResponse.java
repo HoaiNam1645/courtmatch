@@ -30,7 +30,7 @@ public record BookingRequestResponse(List<Item> content, int page, int size, lon
                        List<CourtSlot> slots, BigDecimal totalAmount, String note,
                        Instant respondBy, long secondsRemaining, boolean expiringSoon, Instant createdAt,
                        Instant ownerRespondedAt, String ownerRespondedByName, Instant paymentExpiresAt,
-                       String rejectionReason) {
+                       String rejectionReason, String partnerName, String partnerStatus) {
     }
 
     public record CourtSlot(String courtName, Instant startTime, Instant endTime) {

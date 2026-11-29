@@ -166,6 +166,8 @@ public class OwnerBookingRequestService {
                 booking.getOwnerRespondedAt(),
                 booking.getOwnerRespondedBy() == null ? null : booking.getOwnerRespondedBy().getFullName(),
                 booking.getStatus() == BookingStatus.AWAITING_PAYMENT ? booking.getPaymentExpiresAt() : null,
-                booking.getRejectionReason());
+                booking.getRejectionReason(),
+                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
+                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue());
     }
 }

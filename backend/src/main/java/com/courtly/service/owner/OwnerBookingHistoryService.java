@@ -128,7 +128,9 @@ public class OwnerBookingHistoryService {
                         .sorted(Comparator.comparing(BookingStatusHistory::getCreatedAt))
                         .map(OwnerBookingHistoryService::toStep)
                         .toList(),
-                booking.getCreatedAt());
+                booking.getCreatedAt(),
+                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
+                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue());
     }
 
     /** Da ghi nhan thi hien snapshot; booking da xac nhan nhung chua choi xong thi hien uoc tinh. */

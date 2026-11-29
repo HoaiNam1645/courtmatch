@@ -301,7 +301,10 @@ public class MatchService {
     private Booking requireCompletedOwnBooking(UUID userId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> ApiException.notFound("Khong tim thay booking."));
-        if (!booking.getUser().getId().equals(userId)) {
+        // S5 - doi tac B da tham gia cung ghi tran tu booking duoc.
+        boolean acceptedPartner = booking.getPartner() != null && booking.getPartner().getId().equals(userId)
+                && booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED;
+        if (!booking.getUser().getId().equals(userId) && !acceptedPartner) {
             throw ApiException.notFound("Khong tim thay booking.");
         }
         if (booking.getStatus() != BookingStatus.COMPLETED) {

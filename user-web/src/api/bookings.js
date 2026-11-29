@@ -31,7 +31,16 @@ function toUiBooking(booking) {
     discountAmount: Number(booking.discountAmount ?? 0),
     payableAmount: Number(booking.payableAmount ?? booking.totalAmount ?? 0),
     voucherCode: booking.voucherCode ?? null,
-    partner: booking.partner ? { id: booking.partner.id, fullName: booking.partner.fullName } : null,
+    // S5: đối tác B và trạng thái trả lời (invited, accepted, declined); viewerRole cho biết người xem là người đặt hay B.
+    partner: booking.partner ? {
+      id: booking.partner.id,
+      fullName: booking.partner.fullName,
+      status: booking.partner.status ?? 'accepted',
+      respondedAt: booking.partner.respondedAt ?? null,
+      declineReason: booking.partner.declineReason ?? '',
+    } : null,
+    viewerRole: booking.viewerRole ?? 'booker',
+    bookerName: booking.bookerName ?? '',
     note: booking.note ?? '',
     expiresAt: booking.expiresAt ?? null,
     confirmedAt: booking.confirmedAt ?? null,
@@ -123,6 +132,10 @@ function toUiSummary(booking) {
     review: booking.review ? { id: booking.review.id, rating: Number(booking.review.rating), comment: booking.review.comment ?? '', status: booking.review.status, locked: Boolean(booking.review.locked) } : null,
     canReview: Boolean(booking.canReview),
     reviewDeadline: booking.reviewDeadline ?? null,
+    viewerRole: booking.viewerRole ?? 'booker',
+    bookerName: booking.bookerName ?? '',
+    partnerName: booking.partnerName ?? '',
+    partnerStatus: booking.partnerStatus ?? null,
   }
 }
 
@@ -166,4 +179,18 @@ export async function cancelBooking(bookingId, reason) {
     body: { reason },
   })
   return toUiBooking(data)
+}
+
+/** S5 — đối tác B trả lời lời mời chơi cùng. */
+export async function respondAsPartner(bookingId, { join, reason = '' }) {
+  return toUiBooking(await request(`/api/v1/bookings/${encodeURIComponent(bookingId)}/partner-response`, {
+    method: 'POST',
+    body: { join, reason: reason.trim() || null },
+  }))
+}
+
+export const PARTNER_STATUS_LABEL = {
+  invited: 'Chờ trả lời',
+  accepted: 'Sẽ chơi cùng',
+  declined: 'Không tham gia',
 }

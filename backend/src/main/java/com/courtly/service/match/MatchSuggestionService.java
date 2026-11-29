@@ -31,12 +31,16 @@ public class MatchSuggestionService {
         Page<Booking> bookings = bookingRepository.findMatchSuggestions(userId,
                 Instant.now().minus(SUGGESTION_DAYS, ChronoUnit.DAYS), PageRequest.of(page, size));
         List<MatchSuggestionResponse> content = bookings.getContent().stream()
-                .map(MatchSuggestionService::toSuggestion)
+                .map(booking -> toSuggestion(booking, userId))
                 .toList();
         return PageResponse.from(bookings, content);
     }
 
-    private static MatchSuggestionResponse toSuggestion(Booking booking) {
+    /** Nguoi choi cung goi y cho nguoi xem: voi nguoi dat la doi tac B da tham gia, voi B la nguoi dat (S5). */
+    private static MatchSuggestionResponse toSuggestion(Booking booking, UUID viewerId) {
+        com.courtly.domain.account.User mate = booking.getUser().getId().equals(viewerId)
+                ? (booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.DECLINED ? null : booking.getPartner())
+                : booking.getUser();
         BookingItem first = booking.getItems().stream()
                 .min(Comparator.comparing(BookingItem::getStartTime))
                 .orElse(null);
@@ -47,7 +51,7 @@ public class MatchSuggestionService {
                 first == null ? booking.getCompletedAt() : first.getStartTime(),
                 first == null ? 0 : Math.toIntExact(Duration.between(
                         first.getStartTime(), first.getEndTime()).toMinutes()),
-                booking.getPartner() == null ? null : booking.getPartner().getId(),
-                booking.getPartner() == null ? null : booking.getPartner().getFullName());
+                mate == null ? null : mate.getId(),
+                mate == null ? null : mate.getFullName());
     }
 }

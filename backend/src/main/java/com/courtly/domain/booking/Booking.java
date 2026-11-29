@@ -60,6 +60,16 @@ public class Booking extends AuditedEntity {
     @jakarta.persistence.JoinColumn(name = "partner_user_id")
     private com.courtly.domain.account.User partner;
 
+    /** S5 - B tra loi loi moi choi cung: invited, accepted hoac declined; null khi khong co doi tac. */
+    @Column(name = "partner_status", length = 20)
+    private com.courtly.common.enums.BookingPartnerStatus partnerStatus;
+
+    @Column(name = "partner_responded_at")
+    private Instant partnerRespondedAt;
+
+    @Column(name = "partner_decline_reason", length = 300)
+    private String partnerDeclineReason;
+
     /** So tien nguoi choi phai tra sau khi tru voucher. */
     public BigDecimal getPayableAmount() {
         return totalAmount.subtract(discountAmount);

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, CircleAlert, CreditCard, History, FileText, MapPin, Navigation, Phone } from 'lucide-react'
-import { cancelBooking as cancelBookingApi } from '../../../api/bookings'
+import { cancelBooking as cancelBookingApi, PARTNER_STATUS_LABEL, respondAsPartner as respondAsPartnerApi } from '../../../api/bookings'
 import { DISPUTE_STATUS_LABEL } from '../../../api/bookingDisputes'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
 import { useBookingDetail } from '../../../hooks/useBookingDetail'
@@ -50,9 +50,75 @@ function cancelRefundSummary(cancellation) {
   return `Bạn sẽ được hoàn ${formatCurrency(cancellation.refundAmount)} (${cancellation.refundPercent}% số đã trả). Chủ sân hoàn trực tiếp cho bạn; bạn xác nhận khi nhận được tiền.`
 }
 
+const ACTIVE_STATUSES = ['pending_owner_confirmation', 'awaiting_payment', 'confirmed']
+
+/**
+ * S5: khối "Chơi cùng". Người đặt thấy đối tác và trạng thái trả lời; đối tác B thấy lời mời và trả lời tham gia hay không.
+ */
+function PartnerSection({ booking, onChanged }) {
+  const [declining, setDeclining] = useState(false)
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const { partner } = booking
+  const isPartner = booking.viewerRole === 'partner'
+  const canRespond = isPartner && ACTIVE_STATUSES.includes(booking.status) && new Date(booking.startTime) > new Date()
+  const mate = isPartner ? booking.bookerName : partner.fullName
+
+  async function respond(join) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const updated = await respondAsPartnerApi(booking.id, { join, reason: join ? '' : reason })
+      if (join) onChanged(updated)
+      else window.location.href = '/bookings'
+    } catch (failure) {
+      setError(failure?.message ?? 'Không gửi được trả lời, vui lòng thử lại.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]" data-testid="detail-partner">
+      <ProfileSectionTitle icon={FileText} eyebrow="Chơi cùng" title={isPartner ? `${booking.bookerName} mời bạn chơi cùng` : partner.fullName} />
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium text-stone-600">
+        <span className={classNames('rounded-full px-2.5 py-1 text-xs font-bold', partner.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : partner.status === 'declined' ? 'bg-stone-200 text-stone-600' : 'bg-amber-100 text-amber-800')} data-testid="partner-status">{PARTNER_STATUS_LABEL[partner.status] ?? partner.status}</span>
+        {!isPartner && partner.status === 'invited' && <span>Đang chờ {partner.fullName} trả lời.</span>}
+        {!isPartner && partner.status === 'declined' && <span>{partner.fullName} không tham gia{partner.declineReason ? `: ${partner.declineReason}` : '.'}</span>}
+        {isPartner && partner.status === 'accepted' && <span>Bạn đã nhận lời chơi cùng.</span>}
+      </p>
+      {canRespond && partner.status === 'invited' && !declining && (
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" disabled={busy} className="h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-60" data-testid="partner-join" onClick={() => respond(true)}>Tham gia</button>
+          <button type="button" disabled={busy} className="h-11 rounded-lg border border-stone-200 px-5 text-sm font-semibold text-stone-600" data-testid="partner-decline-open" onClick={() => setDeclining(true)}>Không tham gia</button>
+        </div>
+      )}
+      {canRespond && partner.status === 'accepted' && !declining && (
+        <button type="button" className="mt-4 h-10 rounded-lg border border-stone-200 px-4 text-xs font-semibold text-stone-600" data-testid="partner-decline-open" onClick={() => setDeclining(true)}>Không tham gia nữa</button>
+      )}
+      {declining && (
+        <div className="mt-4 grid gap-3">
+          <label className="block text-sm font-semibold text-stone-700">Lý do (không bắt buộc)
+            <textarea className="mt-2 w-full rounded-lg border border-stone-200 p-3 text-sm outline-none focus:border-emerald-500" rows={2} maxLength={300} value={reason} onChange={(event) => setReason(event.target.value)} data-testid="partner-decline-reason" />
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" disabled={busy} className="h-11 rounded-lg bg-red-600 px-5 text-sm font-semibold text-white disabled:opacity-60" data-testid="partner-decline" onClick={() => respond(false)}>Xác nhận không tham gia</button>
+            <button type="button" className="h-11 rounded-lg border border-stone-200 px-5 text-sm font-semibold text-stone-600" onClick={() => setDeclining(false)}>Quay lại</button>
+          </div>
+        </div>
+      )}
+      {error && <p className="mt-3 text-xs font-semibold text-red-600" role="alert">{error}</p>}
+      {booking.status === 'completed' && (isPartner ? partner.status === 'accepted' : partner.status !== 'declined') && <a className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white" href={`/matches/new?booking=${booking.id}`} data-testid="detail-record-match">Ghi kết quả trận với {mate}</a>}
+      {booking.status !== 'completed' && partner.status !== 'declined' && <p className="mt-3 text-sm font-medium text-stone-500">Sau khi chơi xong, hai bạn có thể ghi kết quả trận cùng nhau.</p>}
+    </section>
+  )
+}
+
 function BookingDetailPage({ bookingId, user, onLogout }) {
   const { status, booking, error, notFound, setBooking, reload } = useBookingDetail(bookingId)
-  const paymentLookup = useBookingPayment(bookingId, booking?.status === 'awaiting_payment')
+  // S5: đối tác B chỉ xem, không thanh toán thay người đặt.
+  const paymentLookup = useBookingPayment(bookingId, booking?.status === 'awaiting_payment' && booking?.viewerRole !== 'partner')
   const [showCancelModal, setShowCancelModal] = useState(false)
   const [cancelReason, setCancelReason] = useState('Thay đổi kế hoạch cá nhân')
   const [cancelling, setCancelling] = useState(false)
@@ -137,13 +203,7 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
               <div className="p-5"><h2 className="text-xl font-semibold">{venue.name}</h2><p className="mt-2 flex gap-2 text-sm font-medium leading-6 text-stone-500"><MapPin className="mt-0.5 size-4 shrink-0 text-emerald-600" />{venue.address}</p><div className="mt-5 grid gap-3 sm:grid-cols-3">{[[court.name, 'Sân con'], [formatBookingDate(booking.startTime), 'Ngày chơi'], [`${formatBookingTime(booking.startTime)} - ${formatBookingTime(booking.endTime)}`, `${booking.durationMinutes} phút`]].map(([value, label]) => <div key={label} className="rounded-lg bg-emerald-50/70 p-3 ring-1 ring-emerald-100"><p className="text-xs font-medium text-stone-400">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}</div><div className="mt-5 flex flex-wrap gap-3"><a className="flex h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white" href={directionsHref} target="_blank" rel="noreferrer"><Navigation className="size-4" />Chỉ đường</a><a className="flex h-10 items-center gap-2 rounded-lg border border-emerald-100 px-4 text-xs font-semibold text-emerald-700" href={`tel:${venue.phone}`}><Phone className="size-4" />Gọi sân</a></div></div>
             </section>
 
-            {booking.partner && (
-              <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]" data-testid="detail-partner">
-                <ProfileSectionTitle icon={FileText} eyebrow="Chơi cùng" title={booking.partner.fullName} />
-                {booking.status === 'completed' && <a className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white" href={`/matches/new?booking=${booking.id}`} data-testid="detail-record-match">Ghi kết quả trận với {booking.partner.fullName}</a>}
-                {booking.status !== 'completed' && <p className="mt-3 text-sm font-medium text-stone-500">Sau khi chơi xong, bạn có thể ghi kết quả trận cùng người chơi này.</p>}
-              </section>
-            )}
+            {booking.partner && <PartnerSection booking={booking} onChanged={setBooking} />}
 
             {booking.note && <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]"><ProfileSectionTitle icon={FileText} eyebrow="Ghi chú" title="Yêu cầu với sân" /><p className="mt-4 text-sm font-medium leading-6 text-stone-600">{booking.note}</p></section>}
           </div>
@@ -151,7 +211,7 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
           <aside className="grid gap-6 lg:sticky lg:top-20">
             <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]"><ProfileSectionTitle icon={CreditCard} eyebrow="Thanh toán" title="Chi tiết chi phí" /><div className="mt-5 grid gap-3 text-sm font-medium text-stone-500"><p className="flex justify-between"><span>Tiền sân</span><span className="font-semibold text-emerald-950">{formatCurrency(booking.price)}</span></p>{booking.discountAmount > 0 && <p className="flex justify-between" data-testid="detail-discount"><span>Voucher {booking.voucherCode}</span><span className="font-semibold text-emerald-700">-{formatCurrency(booking.discountAmount)}</span></p>}<p className="flex justify-between border-t border-emerald-100 pt-3"><span className="font-semibold text-emerald-950">Tổng cộng</span><span className="text-lg font-semibold text-emerald-700" data-testid="detail-payable">{formatCurrency(booking.payableAmount)}</span></p>{booking.discountAmount > 0 && <p className="text-xs font-medium text-stone-500">Courtly chịu phần giảm của voucher; chủ sân vẫn nhận đủ giá sân.</p>}</div>{booking.status === 'pending_owner_confirmation' && (
               <div className="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-100"><p className="text-xs font-semibold text-amber-800">Chờ chủ sân duyệt</p><p className="mt-1 text-xs font-medium leading-5 text-amber-700">Chủ sân đang kiểm tra lịch. Thông tin thanh toán sẽ xuất hiện sau khi yêu cầu được chấp nhận.</p>{booking.expiresAt && <p className="mt-2 text-xs font-semibold leading-5 text-amber-800" data-testid="owner-deadline">Hạn chủ sân phản hồi: {formatShortDeadline(booking.expiresAt)}. Quá hạn, yêu cầu tự hủy và bạn sẽ được báo.</p>}</div>
-            )}{booking.status === 'awaiting_payment' && (
+            )}{booking.status === 'awaiting_payment' && booking.viewerRole !== 'partner' && (
               <div className="mt-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-100" data-testid="detail-awaiting-payment">
                 <p className="text-xs font-semibold text-amber-800">{isHeldForCash(paymentLookup.payment) ? 'Đã giữ chỗ, trả tiền mặt tại sân' : 'Chờ thanh toán'}</p>
                 <p className="mt-1 text-xs font-medium leading-5 text-amber-700">
@@ -203,7 +263,7 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
               </section>
             )}
             {booking.status === 'cancelled' && <section className="rounded-xl border border-red-100 bg-red-50 p-5"><p className="text-sm font-semibold text-red-700">Booking đã hủy</p><p className="mt-2 text-xs font-medium leading-5 text-red-600">Lý do: {booking.cancellationReason}</p></section>}
-            {booking.status === 'cancelled' && <RefundPanel bookingId={booking.id} role="player" onOpen={(url) => window.open(url, '_blank', 'noopener')} />}
+            {booking.status === 'cancelled' && booking.viewerRole !== 'partner' && <RefundPanel bookingId={booking.id} role="player" onOpen={(url) => window.open(url, '_blank', 'noopener')} />}
           </aside>
         </div>
       </section>

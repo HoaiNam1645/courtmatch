@@ -47,12 +47,49 @@ public class BookingNotifier {
                 content.toString(), "/owner/booking-requests", extra(booking));
     }
 
+    /** S5 - A gan B lam doi tac: B duoc moi, xem booking va tra loi tham gia hay khong. */
+    public void partnerInvited(Booking booking) {
+        if (booking.getPartner() == null) {
+            return;
+        }
+        notifications.send(booking.getPartner().getId(), NotificationType.BOOKING_PARTNER, "Bạn được mời chơi cùng",
+                "%s đặt %s, %s lúc %s và mời bạn chơi cùng. Đang chờ chủ sân duyệt. Hãy cho %s biết bạn có tham gia không."
+                        .formatted(booking.getUser().getFullName(), booking.getVenue().getName(), courtName(booking), when(booking),
+                                booking.getUser().getFullName()),
+                "/bookings/" + booking.getId(), extra(booking));
+    }
+
+    /** S5 - B tra loi: bao nguoi dat. */
+    public void partnerResponded(Booking booking) {
+        boolean joined = booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED;
+        String reason = booking.getPartnerDeclineReason() == null ? "" : " Lý do: " + booking.getPartnerDeclineReason() + ".";
+        notifications.send(booking.getUser().getId(), NotificationType.BOOKING_PARTNER,
+                joined ? "Đối tác sẽ chơi cùng bạn" : "Đối tác không tham gia",
+                joined
+                        ? "%s xác nhận sẽ chơi cùng bạn ở booking %s tại %s lúc %s.".formatted(booking.getPartner().getFullName(),
+                                booking.getBookingCode(), booking.getVenue().getName(), when(booking))
+                        : "%s không tham gia booking %s tại %s lúc %s.%s Booking của bạn vẫn giữ nguyên.".formatted(
+                                booking.getPartner().getFullName(), booking.getBookingCode(), booking.getVenue().getName(), when(booking), reason),
+                "/bookings/" + booking.getId(), extra(booking));
+    }
+
+    /** S5 - B (chua tu choi) cung biet cac moc cua booking minh duoc moi. */
+    private void toPartner(Booking booking, String type, String title, String content) {
+        if (booking.getPartner() == null || booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.DECLINED) {
+            return;
+        }
+        notifications.send(booking.getPartner().getId(), type, title, content, "/bookings/" + booking.getId(), extra(booking));
+    }
+
     /** 2.3.53 - chu san chap nhan yeu cau dat san: nguoi choi can thanh toan truc tiep. */
     public void accepted(Booking booking, int paymentWindowMinutes) {
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_CONFIRMED, "Chủ sân đã chấp nhận đặt sân",
                 "Booking %s tại %s lúc %s đã được chủ sân chấp nhận. Chuyển khoản cho chủ sân trong %d phút, hoặc chọn trả tiền mặt tại sân để giữ chỗ."
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), when(booking), paymentWindowMinutes),
                 "/bookings/" + booking.getId(), extra(booking));
+        toPartner(booking, NotificationType.BOOKING_CONFIRMED, "Chủ sân đã nhận booking bạn được mời",
+                "Chủ sân đã chấp nhận booking %s của %s tại %s lúc %s.".formatted(booking.getBookingCode(),
+                        booking.getUser().getFullName(), booking.getVenue().getName(), when(booking)));
     }
 
     /** 2.3.53 - chu san tu choi yeu cau dat san. */
@@ -61,6 +98,9 @@ public class BookingNotifier {
                 "Booking %s tại %s lúc %s bị chủ sân từ chối. Lý do: %s."
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), when(booking), reason),
                 "/bookings/" + booking.getId(), extra(booking));
+        toPartner(booking, NotificationType.BOOKING_CANCELLED, "Booking bạn được mời đã bị từ chối",
+                "Chủ sân từ chối booking %s của %s tại %s lúc %s.".formatted(booking.getBookingCode(),
+                        booking.getUser().getFullName(), booking.getVenue().getName(), when(booking)));
     }
 
     /** 2.3.53 - chu san xac nhan da thu tien: booking duoc xac nhan. */
@@ -69,6 +109,9 @@ public class BookingNotifier {
                 "Chủ sân đã xác nhận nhận tiền cho booking %s tại %s lúc %s. Hẹn gặp bạn tại sân!"
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), when(booking)),
                 "/bookings/" + booking.getId(), extra(booking));
+        toPartner(booking, NotificationType.BOOKING_CONFIRMED, "Lịch chơi đã được chốt",
+                "Booking %s của %s tại %s lúc %s đã được chủ sân xác nhận. Hẹn gặp bạn tại sân!".formatted(booking.getBookingCode(),
+                        booking.getUser().getFullName(), booking.getVenue().getName(), when(booking)));
     }
 
     /** 2.3.54 - nguoi choi huy dat san: bao cho chu san de giai phong lich va khong cho doi vo ich. */
@@ -84,6 +127,9 @@ public class BookingNotifier {
                 "%s đã hủy booking %s tại %s lúc %s.%s%s".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
                         booking.getVenue().getName(), when(booking), reason, refund),
                 "/owner/bookings?booking=" + booking.getId(), extra(booking));
+        toPartner(booking, NotificationType.BOOKING_CANCELLED, "Booking bạn được mời đã bị hủy",
+                "%s đã hủy booking %s tại %s lúc %s.".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
+                        booking.getVenue().getName(), when(booking)));
     }
 
     private static String money(java.math.BigDecimal amount) {
@@ -110,6 +156,9 @@ public class BookingNotifier {
                         .formatted(booking.getBookingCode(), booking.getUser().getFullName(), booking.getVenue().getName(),
                                 courtName(booking), when(booking), ownerWhy),
                 "/owner/bookings?booking=" + booking.getId(), extra(booking));
+        toPartner(booking, NotificationType.BOOKING_CANCELLED, "Booking bạn được mời đã hết hạn",
+                "Booking %s của %s tại %s lúc %s đã bị hủy do hết hạn.".formatted(booking.getBookingCode(),
+                        booking.getUser().getFullName(), booking.getVenue().getName(), when(booking)));
     }
 
     /** S1 - nhac chu san khi yeu cau sap het han duyet; ReminderService goi va chong gui trung. */

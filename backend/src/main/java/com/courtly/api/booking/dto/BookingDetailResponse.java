@@ -34,7 +34,9 @@ public record BookingDetailResponse(UUID id,
                                     Instant reportDeadline,
                                     boolean canRequestRefund,
                                     Dispute dispute,
-                                    Cancellation cancellation) {
+                                    Cancellation cancellation,
+                                    String viewerRole,
+                                    String bookerName) {
 
     /**
      * S4 - huy duoc khong va duoc hoan bao nhieu neu huy ngay luc nay (chi tra cho nguoi dat).
@@ -52,7 +54,10 @@ public record BookingDetailResponse(UUID id,
     }
 
     /** Nguoi choi cung do nguoi dat chon khi dat san tu ket qua ghep cap (B5). */
-    public record Partner(UUID id, String fullName) {
+    /**
+     * Doi tac choi cung (B5) va trang thai tra loi cua B (S5): invited, accepted, declined.
+     */
+    public record Partner(UUID id, String fullName, String status, Instant respondedAt, String declineReason) {
     }
 
     public record VenueInfo(UUID id,

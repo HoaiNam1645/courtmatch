@@ -22,7 +22,11 @@ public record BookingSummaryResponse(UUID id,
                                      Instant createdAt,
                                      MyReview review,
                                      boolean canReview,
-                                     Instant reviewDeadline) {
+                                     Instant reviewDeadline,
+                                     String viewerRole,
+                                     String bookerName,
+                                     String partnerName,
+                                     String partnerStatus) {
 
     /** Danh gia san cua chinh nguoi dat cho don nay (2.3.77); null khi chua danh gia. */
     public record MyReview(UUID id, int rating, String comment, String status, boolean locked) {

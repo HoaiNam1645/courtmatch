@@ -79,6 +79,14 @@ public class BookingController {
     }
 
     /** 2.1.31 - huy dat san. */
+    /** S5 - doi tac B duoc gan vao booking tra loi tham gia hay khong. */
+    @PostMapping("/{bookingId}/partner-response")
+    public ResponseEntity<BookingDetailResponse> partnerResponse(@AuthenticationPrincipal Jwt jwt,
+                                                                 @PathVariable UUID bookingId,
+                                                                 @Valid @RequestBody com.courtly.api.booking.dto.PartnerResponseRequest request) {
+        return ResponseEntity.ok(bookingService.respondAsPartner(currentUserId(jwt), bookingId, request.join(), request.reason()));
+    }
+
     @PostMapping("/{bookingId}/cancel")
     public ResponseEntity<BookingDetailResponse> cancel(@AuthenticationPrincipal Jwt jwt,
                                                         @PathVariable UUID bookingId,

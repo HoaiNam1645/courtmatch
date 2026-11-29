@@ -12,7 +12,8 @@ public record OwnerBookingDetailResponse(UUID bookingId, String bookingCode, Str
                                          List<BookingRequestResponse.CourtSlot> slots,
                                          BigDecimal totalAmount, String note,
                                          String rejectionReason, String cancellationReason,
-                                         Payment payment, Fee fee, List<Step> timeline, Instant createdAt) {
+                                         Payment payment, Fee fee, List<Step> timeline, Instant createdAt,
+                                         String partnerName, String partnerStatus) {
 
     /**
      * Phi nen tang cua booking (2.3.18).

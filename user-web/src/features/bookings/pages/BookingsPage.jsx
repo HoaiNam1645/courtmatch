@@ -1,3 +1,4 @@
+import { PARTNER_STATUS_LABEL } from '../../../api/bookings'
 import { useState } from 'react'
 import { CheckCircle2, ChevronRight, Pencil, Plus, Search, Star, Trash2, X } from 'lucide-react'
 import { createVenueReview, deleteVenueReview, updateVenueReview } from '../../../api/venueReviews'
@@ -99,6 +100,8 @@ function BookingsPage({ user, onLogout }) {
                 <div className="flex flex-wrap items-center gap-2"><BookingStatusBadge status={booking.status} /><span className="text-xs font-bold text-stone-400">{booking.bookingCode}</span></div>
                 <h2 className="mt-3 text-lg font-semibold">{booking.venueName}</h2>
                 <p className="mt-2 text-sm font-medium text-stone-500">{booking.courtName} · {formatBookingDate(booking.startTime)}</p>
+                {booking.viewerRole === 'partner' && <p className="mt-2 inline-flex rounded-full bg-lime-100 px-2.5 py-1 text-xs font-bold text-emerald-900" data-testid="booking-invited-by">Được {booking.bookerName} mời chơi cùng · {PARTNER_STATUS_LABEL[booking.partnerStatus] ?? ''}</p>}
+                {booking.viewerRole === 'booker' && booking.partnerName && <p className="mt-2 text-xs font-semibold text-stone-500" data-testid="booking-partner">Chơi cùng {booking.partnerName} · {PARTNER_STATUS_LABEL[booking.partnerStatus] ?? ''}</p>}
                 <p className="mt-1 text-sm font-semibold text-emerald-700">{formatBookingTime(booking.startTime)} - {formatBookingTime(booking.endTime)} · {booking.durationMinutes} phút</p>
               </div>
               <div className="flex flex-row items-center justify-between gap-3 border-t border-emerald-100 bg-emerald-50/50 p-5 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0">

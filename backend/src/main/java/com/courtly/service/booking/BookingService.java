@@ -133,6 +133,8 @@ public class BookingService {
         booking.setStatus(BookingStatus.PENDING_OWNER_CONFIRMATION);
         booking.setTotalAmount(quote.totalAmount());
         booking.setPartner(partner);
+        // S5 - B phai duoc bao va tra loi; chua tra loi thi o trang thai duoc moi.
+        booking.setPartnerStatus(partner == null ? null : com.courtly.common.enums.BookingPartnerStatus.INVITED);
         if (voucher != null) {
             booking.setVoucher(voucher.voucher());
             booking.setDiscountAmount(voucher.discountAmount());
@@ -172,6 +174,7 @@ public class BookingService {
         }
         // S1 - chu san phai biet ngay vi han duyet ngan; gui sau khi luu thanh cong de khong bao yeu cau bi trung gio.
         bookingNotifier.requested(booking);
+        bookingNotifier.partnerInvited(booking);
         log.info("Tao don {} cho nguoi dung {}", booking.getBookingCode(), userId);
         return toDetail(booking, now);
     }
@@ -219,11 +222,13 @@ public class BookingService {
                 .map(booking -> {
                     VenueReview review = reviews.get(booking.getId());
                     boolean completed = booking.getStatus() == BookingStatus.COMPLETED;
+                    // S5 - B chi xem: khong danh gia san thay nguoi dat.
+                    boolean booker = booking.getUser().getId().equals(userId);
                     return toSummary(booking, covers.get(booking.getVenue().getId()),
                             review == null ? null : new BookingSummaryResponse.MyReview(review.getId(), review.getRating(),
                                     review.getComment(), review.getStatus().getValue(), reviewsUnderReport.contains(review.getId())),
-                            reviewService.canReview(booking, review != null, now),
-                            completed ? reviewService.reviewDeadline(booking) : null);
+                            booker && reviewService.canReview(booking, review != null, now),
+                            booker && completed ? reviewService.reviewDeadline(booking) : null, booker ? "booker" : "partner");
                 })
                 .toList());
     }
@@ -246,14 +251,60 @@ public class BookingService {
                 ownerId, statuses, PageRequest.of(page, size));
         Map<UUID, String> covers = coversFor(bookings.getContent());
         return PageResponse.from(bookings, bookings.getContent().stream()
-                .map(booking -> toSummary(booking, covers.get(booking.getVenue().getId()), null, false, null))
+                .map(booking -> toSummary(booking, covers.get(booking.getVenue().getId()), null, false, null, "owner"))
                 .toList());
     }
 
     /** Chi tiet don (2.1.29, 2.1.30). Chi chu don moi xem duoc. */
     @Transactional(readOnly = true)
     public BookingDetailResponse getDetail(UUID userId, UUID bookingId) {
-        return toDetail(requireOwnBooking(userId, bookingId), Instant.now(), true);
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+        if (booking.getUser().getId().equals(userId)) {
+            return toDetail(booking, Instant.now(), true);
+        }
+        // S5 - doi tac B xem duoc (chi xem) khi chua tu choi; nguoi khac khong biet don co ton tai.
+        if (isInvitedPartner(booking, userId)) {
+            return toDetail(booking, Instant.now(), false, userId);
+        }
+        throw ApiException.notFound("Khong tim thay don dat san.");
+    }
+
+    private static boolean isInvitedPartner(Booking booking, UUID userId) {
+        return booking.getPartner() != null && booking.getPartner().getId().equals(userId)
+                && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED;
+    }
+
+    /**
+     * S5 - doi tac B tra loi loi moi choi cung: tham gia hoac khong tham gia (kem ly do tuy chon).
+     * Khong tham gia thi go B khoi booking (danh dau declined), booking giu nguyen. Nguoi dat duoc bao.
+     * Tra loi duoc khi booking con dang xu ly va chua toi gio choi; da tham gia van doi sang khong tham gia duoc.
+     */
+    @Transactional
+    public BookingDetailResponse respondAsPartner(UUID userId, UUID bookingId, boolean join, String reason) {
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+        if (!isInvitedPartner(booking, userId)) {
+            throw ApiException.notFound("Khong tim thay don dat san.");
+        }
+        Instant now = Instant.now();
+        boolean active = booking.getStatus() == BookingStatus.PENDING_OWNER_CONFIRMATION
+                || booking.getStatus() == BookingStatus.AWAITING_PAYMENT || booking.getStatus() == BookingStatus.CONFIRMED;
+        Instant start = booking.getItems().stream().map(BookingItem::getStartTime).min(Comparator.naturalOrder()).orElse(now);
+        if (!active || !start.isAfter(now)) {
+            throw ApiException.conflict(ErrorCode.BOOKING_REVIEW_INVALID, "Booking này không còn nhận trả lời.", Map.of());
+        }
+        com.courtly.common.enums.BookingPartnerStatus next = join
+                ? com.courtly.common.enums.BookingPartnerStatus.ACCEPTED : com.courtly.common.enums.BookingPartnerStatus.DECLINED;
+        if (booking.getPartnerStatus() == next) {
+            return toDetail(booking, now, false, userId);
+        }
+        booking.setPartnerStatus(next);
+        booking.setPartnerRespondedAt(now);
+        booking.setPartnerDeclineReason(join || reason == null || reason.isBlank() ? null : reason.trim());
+        bookingRepository.save(booking);
+        bookingNotifier.partnerResponded(booking);
+        return toDetail(booking, now, false, userId);
     }
 
     /**
@@ -340,7 +391,8 @@ public class BookingService {
     }
 
     private static BookingSummaryResponse toSummary(Booking booking, String coverImageUrl,
-                                                    BookingSummaryResponse.MyReview review, boolean canReview, Instant reviewDeadline) {
+                                                    BookingSummaryResponse.MyReview review, boolean canReview, Instant reviewDeadline,
+                                                    String viewerRole) {
         BookingItem first = booking.getItems().stream()
                 .min(Comparator.comparing(BookingItem::getStartTime))
                 .orElse(null);
@@ -362,7 +414,11 @@ public class BookingService {
                 booking.getCreatedAt(),
                 review,
                 canReview,
-                reviewDeadline);
+                reviewDeadline,
+                viewerRole,
+                booking.getUser().getFullName(),
+                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
+                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue());
     }
 
     private Map<UUID, String> coversFor(List<Booking> bookings) {
@@ -384,6 +440,11 @@ public class BookingService {
 
     /** {@code forBooker}: chi nguoi dat moi thay bao cao dang xu ly va nut "Bao cao van de" (2.3.85). */
     private BookingDetailResponse toDetail(Booking booking, Instant now, boolean forBooker) {
+        return toDetail(booking, now, forBooker, null);
+    }
+
+    /** @param partnerViewer nguoi xem la doi tac B (chi xem), null neu khong phai. */
+    private BookingDetailResponse toDetail(Booking booking, Instant now, boolean forBooker, UUID partnerViewer) {
         Venue venue = booking.getVenue();
         BookingDispute activeDispute = forBooker ? disputeService.findActive(booking.getId()).orElse(null) : null;
         String coverImageUrl = coversFor(List.of(booking)).get(venue.getId());
@@ -403,7 +464,7 @@ public class BookingService {
                 booking.getCancelledAt(),
                 booking.getCancellationReason(),
                 booking.getCreatedAt(),
-                cancellation.cancellable(),
+                partnerViewer == null && cancellation.cancellable(),
                 new BookingDetailResponse.VenueInfo(
                         venue.getId(), venue.getSlug(), venue.getName(),
                         venue.getAddress(), venue.getPhone(), coverImageUrl,
@@ -421,7 +482,9 @@ public class BookingService {
                                 history.getChangedBy() == null, history.getCreatedAt()))
                         .toList(),
                 booking.getPartner() == null ? null
-                        : new BookingDetailResponse.Partner(booking.getPartner().getId(), booking.getPartner().getFullName()),
+                        : new BookingDetailResponse.Partner(booking.getPartner().getId(), booking.getPartner().getFullName(),
+                                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue(),
+                                booking.getPartnerRespondedAt(), booking.getPartnerDeclineReason()),
                 forBooker && disputeService.canReport(booking, activeDispute != null, now),
                 forBooker && BookingDisputeService.REPORTABLE.contains(booking.getStatus()) ? disputeService.reportDeadline(booking) : null,
                 forBooker && disputeService.hasConfirmedPayment(booking.getId()),
@@ -429,7 +492,9 @@ public class BookingService {
                         activeDispute.getCategory(), activeDispute.getCreatedAt(), activeDispute.getOwnerResponseDeadline()),
                 !forBooker ? null : new BookingDetailResponse.Cancellation(cancellation.cancellable(), cancellation.reason(),
                         cancellation.paid(), cancellation.paidAmount(), cancellation.refundPercent(), cancellation.refundAmount(),
-                        cancellation.fullRefundUntil(), cancellation.cancelUntil()));
+                        cancellation.fullRefundUntil(), cancellation.cancelUntil()),
+                partnerViewer != null ? "partner" : "booker",
+                booking.getUser().getFullName());
     }
 
     /** Owner accepts the request and opens the direct-payment step. */

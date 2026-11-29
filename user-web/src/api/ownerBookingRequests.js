@@ -32,6 +32,8 @@ export async function fetchBookingRequests({ venueId = '', status = 'pending_own
       venueId: item.venueId,
       venueName: item.venueName,
       playerName: item.playerName,
+      partnerName: item.partnerName ?? '',
+      partnerStatus: item.partnerStatus ?? null,
       playerPhone: item.playerPhone ?? '',
       slots: item.slots,
       totalAmount: Number(item.totalAmount ?? 0),

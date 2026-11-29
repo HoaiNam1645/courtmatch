@@ -70,6 +70,15 @@ public class ReminderService {
                         "/bookings/" + booking.getId(), extra)) {
                     sent++;
                 }
+                // S5 - doi tac B da tham gia hoac chua tra loi cung duoc nhac gio choi.
+                if (booking.getPartner() != null && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED
+                        && notifications.sendReminderOnce(booking.getPartner().getId(), NotificationType.BOOKING_REMINDER, booking.getId(),
+                        slot.key(), "Nhắc lịch chơi sắp tới",
+                        "Bạn chơi cùng %s tại %s, %s, lúc %s (%s). Mã booking %s.".formatted(booking.getUser().getFullName(),
+                                booking.getVenue().getName(), court, when, left, booking.getBookingCode()),
+                        "/bookings/" + booking.getId(), extra)) {
+                    sent++;
+                }
                 if (notifications.sendReminderOnce(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_REMINDER, booking.getId(),
                         slot.key(), "Booking sắp diễn ra",
                         "%s đã đặt %s, %s lúc %s (%s). Mã booking %s.".formatted(booking.getUser().getFullName(), booking.getVenue().getName(),

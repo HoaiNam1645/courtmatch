@@ -13,6 +13,8 @@ public final class NotificationType {
     public static final String BOOKING_REMINDER = "booking_reminder";
     /** Chu san co yeu cau dat san moi, sap het han duyet, hoac yeu cau/booking tu het han (S1): bat buoc. */
     public static final String BOOKING_REQUEST = "booking_request";
+    /** S5 - duoc moi choi cung trong booking cua nguoi khac, va nguoi dat nhan tra loi cua doi tac. */
+    public static final String BOOKING_PARTNER = "booking_partner";
     public static final String PAYMENT_STATUS = "payment_status";
     public static final String PARTNER_REQUEST = "partner_request";
     public static final String PARTNER_REQUEST_RESPONSE = "partner_request_response";
@@ -50,6 +52,7 @@ public final class NotificationType {
             BOOKING_CANCELLED,
             BOOKING_REMINDER,
             BOOKING_REQUEST,
+            BOOKING_PARTNER,
             PAYMENT_STATUS,
             PARTNER_REQUEST,
             PARTNER_REQUEST_RESPONSE,

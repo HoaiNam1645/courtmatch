@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPE_META = {
   payment_status: { label: 'Thanh toán', className: 'bg-sky-100 text-sky-700' },
   booking_reminder: { label: 'Nhắc đặt sân', className: 'bg-amber-100 text-amber-800' },
   booking_request: { label: 'Yêu cầu đặt sân', className: 'bg-amber-100 text-amber-800' },
+  booking_partner: { label: 'Mời chơi cùng', className: 'bg-lime-100 text-lime-800' },
   partner_request: { label: 'Ghép cặp', className: 'bg-violet-100 text-violet-700' },
   partner_request_response: { label: 'Phản hồi ghép cặp', className: 'bg-violet-100 text-violet-700' },
   partner_request_expired: { label: 'Ghép cặp hết hạn', className: 'bg-stone-200 text-stone-600' },
@@ -28,7 +29,7 @@ export const NOTIFICATION_TYPE_META = {
   debt_restriction: { label: 'Công nợ', className: 'bg-red-100 text-red-700' },
 }
 
-export const NOTIFICATION_FILTERS = ['all', 'booking_confirmed', 'booking_cancelled', 'payment_status', 'booking_reminder', 'booking_request',
+export const NOTIFICATION_FILTERS = ['all', 'booking_confirmed', 'booking_cancelled', 'payment_status', 'booking_reminder', 'booking_request', 'booking_partner',
   'partner_request', 'partner_request_response', 'partner_request_expired', 'venue_review_replied', 'venue_review_hidden', 'booking_dispute_opened', 'booking_dispute_updated', 'booking_dispute_cancelled', 'booking_dispute_responded', 'booking_dispute_resolved', 'booking_dispute_reminder', 'booking_refund_updated', 'commission_restored', 'venue_suspended', 'match_scheduled', 'match_reminder', 'debt_restriction']
 
 export function notificationTypeMeta(type) {
