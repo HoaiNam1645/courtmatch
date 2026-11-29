@@ -40,6 +40,8 @@ public final class ErrorCode {
     // Dat san
     public static final String BOOKING_SLOT_TAKEN = "BOOKING_SLOT_TAKEN";
     public static final String BOOKING_NOT_CANCELLABLE = "BOOKING_NOT_CANCELLABLE";
+    /** S2 - khung gio bat dau qua gan, chu san khong kip duyet truoc gio choi. */
+    public static final String BOOKING_TOO_SOON = "BOOKING_TOO_SOON";
 
     // Dat san va thanh toan truc tiep cho chu san
     public static final String PAYMENT_STATUS_INVALID = "PAYMENT_STATUS_INVALID";

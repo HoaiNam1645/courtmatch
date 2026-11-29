@@ -155,7 +155,8 @@ public class AvailabilityService {
     /** Thu tu uu tien: da qua gio -> bi khoa -> da co nguoi dat -> con trong. */
     private SlotStatus resolveStatus(Instant startAt, Instant endAt, Instant now,
                                      List<CourtBlock> blocks, List<BookingItem> items) {
-        if (!startAt.isAfter(now)) {
+        // S2 - khung gio bat dau trong 15 phut toi chu san khong kip duyet nen cung coi nhu da qua, khong cho dat.
+        if (!startAt.isAfter(now.plus(OwnerResponseDeadline.BEFORE_START))) {
             return SlotStatus.PAST;
         }
         if (blocks.stream().anyMatch(block -> overlaps(startAt, endAt, block.getStartTime(), block.getEndTime()))) {

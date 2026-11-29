@@ -71,6 +71,20 @@ test.describe.serial('S1 chủ sân nhận yêu cầu đặt sân mới', () => 
     })
   }
 
+  test('S2: người chơi thấy hạn chủ sân phản hồi ở chi tiết booking, khớp hạn đã lưu và nằm trong giờ mở cửa', async ({ page }) => {
+    const booking = await book(page, '09:00')
+    const saved = runSql(`SELECT to_char(owner_response_expires_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM') FROM bookings WHERE id = '${booking.id}'`)
+    const [clock] = saved.split(' ')
+    expect(clock >= '05:00' && clock <= '23:00').toBeTruthy()
+    const assertNoErrors = watchRuntimeErrors(page)
+    await loginByApi(page, PLAYER)
+    await page.goto(`/bookings/${booking.id}`)
+    const deadline = page.getByTestId('owner-deadline')
+    await expect(deadline).toContainText('Hạn chủ sân phản hồi')
+    await expect(deadline).toContainText(`${clock}, ${saved.split(' ')[1]}`)
+    assertNoErrors()
+  })
+
   test('Tổng quan: ô "yêu cầu chờ duyệt" khớp số thật và dẫn tới trang yêu cầu', async ({ page }) => {
     const assertNoErrors = watchRuntimeErrors(page)
     const counts = await overview(page)

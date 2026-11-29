@@ -54,7 +54,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class BookingService {
 
-    public static final int OWNER_REVIEW_WINDOW_MINUTES = 30;
 
     private static final DateTimeFormatter CODE_DATE = DateTimeFormatter.ofPattern("yyyyMMdd");
     private static final int MAX_CODE_ATTEMPTS = 5;
@@ -83,6 +82,7 @@ public class BookingService {
     private final BookingDisputeService disputeService;
     private final com.courtly.domain.review.ReportRepository reportRepository;
     private final com.courtly.service.review.VenueReviewService reviewService;
+    private final com.courtly.domain.venue.VenueOperatingHoursRepository operatingHoursRepository;
 
     /**
      * Tao yeu cau dat san (2.1.28).
@@ -112,6 +112,12 @@ public class BookingService {
         Venue venue = court.getVenue();
         // B2 - chu san co cong no hoa hong qua han vuot nguong thi khong nhan booking moi.
         restrictionService.requireAcceptingBookings(venue.getOwner().getId());
+        // S2 - han duyet chi dem trong gio mo cua va ket thuc truoc gio choi 15 phut; qua gan thi khong nhan dat.
+        Instant responseDeadline = OwnerResponseDeadline.compute(Instant.now(), quote.startTime(),
+                        operatingHoursRepository.findAllByVenueIdOrderByDayOfWeekAsc(venue.getId()))
+                .orElseThrow(() -> ApiException.conflict(ErrorCode.BOOKING_TOO_SOON,
+                        "Khung giờ này quá gần, chủ sân không kịp duyệt. Vui lòng chọn giờ khác hoặc gọi sân.",
+                        Map.of("startTime", "Khung giờ quá gần giờ chơi")));
         User partner = request.partnerUserId() == null ? null : requirePartner(user, request.partnerUserId());
         // B4 - voucher: kiem tra va khoa truoc khi tao booking; Courtly chiu phan giam.
         VoucherService.Application voucher = request.voucherCode() == null ? null
@@ -133,7 +139,7 @@ public class BookingService {
         booking.setNote(request.note());
         booking.setCreatedAt(now);
         booking.setPriceLockedAt(now);
-        booking.setOwnerResponseExpiresAt(now.plus(OWNER_REVIEW_WINDOW_MINUTES, ChronoUnit.MINUTES));
+        booking.setOwnerResponseExpiresAt(responseDeadline);
 
         BookingItem item = new BookingItem();
         item.setId(UUID.randomUUID());
