@@ -284,12 +284,18 @@ class PartnerSearchControllerTest {
         return user;
     }
 
+    /**
+     * Dich moi toa do cua test ra xa khu vuc nguoi choi mau (seed o vi do 15.99-16.09, ban kinh toi da 10 km), giu nguyen
+     * khoang cach tuong doi giua cac nguoi choi thu. Khong dich thi ket qua phu thuoc hom nay la thu may (lich ranh cua seed).
+     */
+    private static final double ISOLATION_LAT_SHIFT = -0.45;
+
     private PlayerPreferredLocation persistLocation(User user, double lat, double lng, double radius) {
         PlayerPreferredLocation location = new PlayerPreferredLocation();
         location.setId(UUID.randomUUID());
         location.setUser(user);
         location.setLabel("Khu vuc test");
-        location.setLatitude(BigDecimal.valueOf(lat));
+        location.setLatitude(BigDecimal.valueOf(lat + ISOLATION_LAT_SHIFT));
         location.setLongitude(BigDecimal.valueOf(lng));
         location.setRadiusKm(BigDecimal.valueOf(radius));
         return locationRepository.saveAndFlush(location);

@@ -107,7 +107,8 @@ class PartnerAiRankingTest extends OwnerApiTestBase {
         entity.setId(UUID.randomUUID());
         entity.setUser(user);
         entity.setLabel("Khu vuc test");
-        entity.setLatitude(BigDecimal.valueOf(16.0609));
+        // Xa khu vuc nguoi choi mau de ket qua khong phu thuoc lich ranh cua seed (hom nay la thu may).
+        entity.setLatitude(BigDecimal.valueOf(16.0609 - 0.45));
         entity.setLongitude(BigDecimal.valueOf(108.2237));
         entity.setRadiusKm(BigDecimal.valueOf(10));
         return locationRepository.saveAndFlush(entity);
