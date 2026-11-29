@@ -24,10 +24,10 @@ class PaymentStatusNotificationTest extends NotificationFlowTestBase {
     void playerReportedNotifiesOwner() throws Exception {
         String bookingId = newBooking();
         accept(bookingId);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
         reportPaid(bookingId);
 
-        List<Notification> sent = notificationsOf(owner);
+        List<Notification> sent = actionNotices(owner);
         assertThat(sent).hasSize(1);
         Notification notification = sent.getFirst();
         assertThat(notification.getType()).isEqualTo("payment_status");
@@ -77,7 +77,7 @@ class PaymentStatusNotificationTest extends NotificationFlowTestBase {
         accept(bookingId);
         reportPaid(bookingId);
         mockMvcPost("/api/v1/payments/" + paymentOf(bookingId).getId() + "/report-paid", playerToken, "{\"method\":\"cash\"}", 409);
-        assertThat(notificationsOf(owner)).hasSize(1);
+        assertThat(actionNotices(owner)).hasSize(1);
 
         String other = newBooking();
         accept(other);
@@ -85,7 +85,7 @@ class PaymentStatusNotificationTest extends NotificationFlowTestBase {
         String strangerToken = loginAs(persistOwner("flow-stranger-pay"));
         mockMvcPost("/api/v1/owner/payments/" + paymentOf(bookingId).getId() + "/reject", strangerToken, "{\"reason\":\"Khong phai san cua toi\"}", 404);
         assertThat(notificationsOf(player, "payment_status")).isEmpty();
-        assertThat(notificationsOf(owner)).hasSize(1);
+        assertThat(actionNotices(owner)).hasSize(1);
     }
 
     @Test
@@ -97,6 +97,6 @@ class PaymentStatusNotificationTest extends NotificationFlowTestBase {
         String bookingId = newBooking();
         accept(bookingId);
         reportPaid(bookingId);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
     }
 }

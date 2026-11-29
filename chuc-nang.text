@@ -947,6 +947,7 @@ S11. Giao diện và dữ liệu
   - Seeder: điểm và số đánh giá của sân lấy từ đánh giá thật; lịch sử booking mẫu không còn nhắc SePay.
   - Sau đăng nhập quay lại trang đang xem; màn yêu cầu đăng nhập ghi đúng ngữ cảnh và có thanh điều hướng; không gọi API cần đăng nhập khi chưa đăng nhập.
   - Chủ sân đổi mật khẩu lần đầu không còn lỗi 403.
+  - Cài đặt thông báo chỉ liệt kê loại thông báo mà vai trò của người dùng có thể nhận (người chơi không thấy loại chỉ dành cho chủ sân).
 S12. Hiệu năng và kiểm thử
   - Đối soát Elo hằng đêm tính trong bộ nhớ (nạp một lần), chạy dưới 1 phút với ~6.000 trận.
   - Sửa E2E công nợ để không phụ thuộc công nợ có sẵn; sửa E2E dùng loại báo cáo đã bỏ.

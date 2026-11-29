@@ -222,4 +222,11 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
             """)
     List<Payment> findForOwnerByStatus(@Param("ownerId") UUID ownerId,
                                        @Param("status") PaymentStatus status);
+
+    /** S1 - so thanh toan cua chu san o mot trang thai (vd nguoi choi da bao tra, cho chu san xac nhan). */
+    @Query("""
+            SELECT count(p) FROM Payment p
+            WHERE p.recipientOwner.id = :ownerId AND p.status = :status
+            """)
+    long countForOwner(@Param("ownerId") UUID ownerId, @Param("status") com.courtly.common.enums.PaymentStatus status);
 }

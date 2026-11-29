@@ -163,6 +163,8 @@ public class BookingService {
         if (voucher != null) {
             voucherService.record(voucher, user, booking);
         }
+        // S1 - chu san phai biet ngay vi han duyet ngan; gui sau khi luu thanh cong de khong bao yeu cau bi trung gio.
+        bookingNotifier.requested(booking);
         log.info("Tao don {} cho nguoi dung {}", booking.getBookingCode(), userId);
         return toDetail(booking, now);
     }

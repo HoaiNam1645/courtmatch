@@ -36,6 +36,7 @@ public class NotificationPreferenceService {
         META.put(NotificationType.BOOKING_CONFIRMED, new Meta("Xác nhận đặt sân", "Chủ sân chấp nhận hoặc từ chối đặt sân, xác nhận đã thu tiền."));
         META.put(NotificationType.BOOKING_CANCELLED, new Meta("Hủy đặt sân", "Đặt sân bị hủy hoặc hết hạn."));
         META.put(NotificationType.PAYMENT_STATUS, new Meta("Trạng thái thanh toán", "Báo đã thanh toán, xác nhận hoặc từ chối thanh toán, xử lý công nợ hoa hồng."));
+        META.put(NotificationType.BOOKING_REQUEST, new Meta("Yêu cầu đặt sân mới", "Có yêu cầu đặt sân mới, yêu cầu sắp hết hạn duyệt hoặc booking tự hết hạn (bắt buộc với chủ sân)."));
         META.put(NotificationType.BOOKING_REMINDER, new Meta("Nhắc nhở đặt sân", "Nhắc trước giờ chơi của booking đã xác nhận."));
         META.put(NotificationType.PARTNER_REQUEST, new Meta("Yêu cầu ghép cặp", "Có người gửi lời mời ghép cặp cho bạn."));
         META.put(NotificationType.PARTNER_REQUEST_RESPONSE, new Meta("Phản hồi ghép cặp", "Lời mời ghép cặp của bạn được chấp nhận hoặc từ chối."));

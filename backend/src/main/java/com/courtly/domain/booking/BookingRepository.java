@@ -170,6 +170,14 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             """)
     List<Booking> findConfirmedStartingBetween(@Param("from") Instant from, @Param("to") Instant to);
 
+    /** S1 - yeu cau con cho chu san duyet va het han trong khoang (from, to]: dung de nhac chu san truoc khi tu het han. */
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.status = com.courtly.common.enums.BookingStatus.PENDING_OWNER_CONFIRMATION
+              AND b.ownerResponseExpiresAt > :from AND b.ownerResponseExpiresAt <= :to
+            """)
+    List<Booking> findPendingOwnerExpiringBetween(@Param("from") Instant from, @Param("to") Instant to);
+
     @Query("""
             SELECT b FROM Booking b
             WHERE b.status = com.courtly.common.enums.BookingStatus.CONFIRMED

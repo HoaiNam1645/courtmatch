@@ -55,6 +55,8 @@ test.describe.serial('2.3.55 payment status notifications reach the owner, the p
 
   test('the player reports a payment: the owner’s bell shows it and opens the payments screen', async ({ page }) => {
     const assertNoErrors = watchRuntimeErrors(page)
+    // Chuông chỉ hiện tới 99: đánh dấu đã đọc thông báo cũ của chủ sân seed để đếm được mức tăng thật.
+    runSql(`UPDATE notifications SET read_at = now() WHERE read_at IS NULL AND user_id = (SELECT id FROM users WHERE email = '${SEED_OWNER_EMAIL}')`)
     const baseline = unreadOf(SEED_OWNER_EMAIL)
     const payment = await (await page.request.get(`${API}/api/v1/payments/by-booking/${bookings[0].id}`, { headers: authed(payer.token) })).json()
     expect((await page.request.post(`${API}/api/v1/payments/${payment.id}/report-paid`, { headers: authed(payer.token), data: { method: 'cash' } })).status()).toBe(200)

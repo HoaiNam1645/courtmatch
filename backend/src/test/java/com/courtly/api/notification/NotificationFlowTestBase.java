@@ -50,6 +50,14 @@ abstract class NotificationFlowTestBase extends OwnerApiTestBase {
         return notificationRepository.findForUser(user.getId(), null, false, PageRequest.of(0, 50)).getContent();
     }
 
+    /**
+     * Thong bao do hanh dong dang test sinh ra: bo qua thong bao "yeu cau dat san moi" (S1) ma chu san luon nhan
+     * khi booking duoc tao; loai do co test rieng o BookingRequestNotificationTest.
+     */
+    protected List<Notification> actionNotices(User user) {
+        return notificationsOf(user).stream().filter(n -> !n.getType().equals("booking_request")).toList();
+    }
+
     protected List<Notification> notificationsOf(User user, String type) {
         return notificationRepository.findForUser(user.getId(), type, false, PageRequest.of(0, 50)).getContent();
     }

@@ -43,7 +43,8 @@ function PaymentCard({ item, onOpen }) {
 
 /** 2.3.16 — theo dõi thanh toán trực tiếp của người chơi cho các sân của chủ sân. */
 function OwnerPaymentsPage() {
-  const [filters, setFilters] = useState({ venueId: '', status: 'all', page: 0 })
+  // Mở từ Tổng quan hoặc thông báo: /owner/payments?status=payer_reported lọc sẵn khoản cần xác nhận.
+  const [filters, setFilters] = useState(() => ({ venueId: '', status: new URLSearchParams(window.location.search).get('status') || 'all', page: 0 }))
   const [openId, setOpenId] = useState(null)
   const [notice, setNotice] = useState('')
   const venues = useApiResource(() => fetchOwnerVenues(), [])

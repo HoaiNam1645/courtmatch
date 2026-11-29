@@ -38,7 +38,7 @@ class BookingConfirmedNotificationTest extends NotificationFlowTestBase {
         assertThat(notification.getDataJson()).containsEntry("route", "/bookings/" + bookingId)
                 .containsEntry("bookingId", bookingId).containsEntry("bookingCode", booking.getBookingCode());
         assertThat(notification.getReadAt()).isNull();
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
     }
 
     @Test
@@ -53,7 +53,7 @@ class BookingConfirmedNotificationTest extends NotificationFlowTestBase {
         assertThat(sent.getFirst().getTitle()).isEqualTo("Chủ sân đã từ chối đặt sân");
         assertThat(sent.getFirst().getContent()).contains("San dang bao tri he thong den");
         assertThat(sent.getFirst().getDataJson()).containsEntry("route", "/bookings/" + bookingId);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
     }
 
     @Test

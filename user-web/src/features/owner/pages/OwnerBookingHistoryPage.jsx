@@ -25,7 +25,8 @@ function useDebounced(value, delay = 300) {
 function OwnerBookingHistoryPage() {
   const [filters, setFilters] = useState({ venueId: '', group: 'all', from: '', to: '', page: 0 })
   const [query, setQuery] = useState('')
-  const [selectedId, setSelectedId] = useState(null)
+  // Thông báo về một booking mở thẳng chi tiết: /owner/bookings?booking=<id>.
+  const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('booking'))
   const q = useDebounced(query)
   const venues = useApiResource(() => fetchOwnerVenues(), [])
   const { status, data, error, reload } = useApiResource(

@@ -74,13 +74,28 @@ public class ReminderService {
                         slot.key(), "Booking sắp diễn ra",
                         "%s đã đặt %s, %s lúc %s (%s). Mã booking %s.".formatted(booking.getUser().getFullName(), booking.getVenue().getName(),
                                 court, when, left, booking.getBookingCode()),
-                        "/owner/bookings", extra)) {
+                        "/owner/bookings?booking=" + booking.getId(), extra)) {
                     sent++;
                 }
             }
         }
         if (sent > 0) {
             log.info("Da gui {} nhac nho lich choi", sent);
+        }
+        return sent;
+    }
+
+    /** S1 - nhac chu san mot lan khi yeu cau dat san con toi da 10 phut nua se tu het han. */
+    @Transactional
+    public int remindPendingRequests(Instant now) {
+        int sent = 0;
+        for (Booking booking : bookingRepository.findPendingOwnerExpiringBetween(now, now.plus(Duration.ofMinutes(10)))) {
+            String left = remaining(now, booking.getOwnerResponseExpiresAt()).replace("còn ", "");
+            if (notifications.sendReminderOnce(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_REQUEST, booking.getId(),
+                    "owner_10m", "Yêu cầu đặt sân sắp hết hạn duyệt", BookingNotifier.pendingReminderContent(booking, left),
+                    "/owner/booking-requests", BookingNotifier.extra(booking))) {
+                sent++;
+            }
         }
         return sent;
     }

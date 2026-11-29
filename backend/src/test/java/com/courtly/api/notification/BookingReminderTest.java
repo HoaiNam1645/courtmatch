@@ -70,7 +70,7 @@ class BookingReminderTest extends NotificationFlowTestBase {
         assertThat(forOwner).hasSize(1);
         assertThat(forOwner.getFirst().getTitle()).isEqualTo("Booking sắp diễn ra");
         assertThat(forOwner.getFirst().getContent()).contains(player.getFullName()).contains(booking.getBookingCode());
-        assertThat(forOwner.getFirst().getDataJson()).containsEntry("route", "/owner/bookings");
+        assertThat(forOwner.getFirst().getDataJson()).containsEntry("route", "/owner/bookings?booking=" + booking.getId());
 
         assertThat(reminderService.remindBookings(Instant.now())).isZero();
         assertThat(reminders(player)).hasSize(1);

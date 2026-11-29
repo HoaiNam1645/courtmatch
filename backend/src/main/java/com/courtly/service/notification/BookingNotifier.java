@@ -27,6 +27,26 @@ public class BookingNotifier {
 
     private final NotificationService notifications;
 
+    /**
+     * S1 - co yeu cau dat san moi: bao chu san ngay vi han duyet ngan. Loai bat buoc, khong tat duoc kenh trong ung dung.
+     * Noi dung du de chu san quyet dinh ma khong can mo app: san con, gio choi, nguoi dat, doi tac, voucher, han duyet.
+     */
+    public void requested(Booking booking) {
+        StringBuilder content = new StringBuilder("%s đặt %s, %s lúc %s. Mã %s.".formatted(booking.getUser().getFullName(),
+                booking.getVenue().getName(), courtName(booking), when(booking), booking.getBookingCode()));
+        if (booking.getPartner() != null) {
+            content.append(" Chơi cùng ").append(booking.getPartner().getFullName()).append('.');
+        }
+        if (booking.getVoucher() != null) {
+            content.append(" Có dùng voucher %s, Courtly bù phần giảm.".formatted(booking.getVoucher().getCode()));
+        }
+        if (booking.getOwnerResponseExpiresAt() != null) {
+            content.append(" Hạn duyệt: ").append(NotificationText.vietnamTime(booking.getOwnerResponseExpiresAt())).append('.');
+        }
+        notifications.send(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_REQUEST, "Yêu cầu đặt sân mới",
+                content.toString(), "/owner/booking-requests", extra(booking));
+    }
+
     /** 2.3.53 - chu san chap nhan yeu cau dat san: nguoi choi can thanh toan truc tiep. */
     public void accepted(Booking booking, int paymentWindowMinutes) {
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_CONFIRMED, "Chủ sân đã chấp nhận đặt sân",
@@ -58,7 +78,7 @@ public class BookingNotifier {
         notifications.send(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_CANCELLED, "Người chơi đã hủy đặt sân",
                 "%s đã hủy booking %s tại %s lúc %s.%s".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
                         booking.getVenue().getName(), when(booking), reason),
-                "/owner/bookings", extra(booking));
+                "/owner/bookings?booking=" + booking.getId(), extra(booking));
     }
 
     /**
@@ -73,6 +93,24 @@ public class BookingNotifier {
                 "Booking %s tại %s lúc %s đã bị hủy vì %s. Khung giờ đã được mở lại, bạn có thể đặt lại."
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), when(booking), why),
                 "/bookings/" + booking.getId(), extra(booking));
+        // S1 - chu san cung can biet: yeu cau minh bo lo, hoac khung gio da tro lai trong vi khach khong tra tien.
+        String ownerTitle = waitingOwner ? "Yêu cầu đặt sân đã tự hết hạn" : "Booking đã hết hạn thanh toán";
+        String ownerWhy = waitingOwner ? "bạn chưa duyệt trong thời hạn" : "người chơi chưa báo đã thanh toán trong thời hạn";
+        notifications.send(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_REQUEST, ownerTitle,
+                "Booking %s của %s tại %s, %s lúc %s đã hủy vì %s. Khung giờ đã mở lại cho người khác đặt."
+                        .formatted(booking.getBookingCode(), booking.getUser().getFullName(), booking.getVenue().getName(),
+                                courtName(booking), when(booking), ownerWhy),
+                "/owner/bookings?booking=" + booking.getId(), extra(booking));
+    }
+
+    /** S1 - nhac chu san khi yeu cau sap het han duyet; ReminderService goi va chong gui trung. */
+    static String pendingReminderContent(Booking booking, String left) {
+        return "Yêu cầu %s của %s (%s, %s lúc %s) sẽ tự hết hạn sau %s nếu bạn chưa duyệt.".formatted(booking.getBookingCode(),
+                booking.getUser().getFullName(), booking.getVenue().getName(), courtName(booking), when(booking), left);
+    }
+
+    static String courtName(Booking booking) {
+        return booking.getItems().isEmpty() ? "—" : booking.getItems().getFirst().getCourt().getName();
     }
 
     static Map<String, Object> extra(Booking booking) {

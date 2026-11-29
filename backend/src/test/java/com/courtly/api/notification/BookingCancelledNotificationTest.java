@@ -37,14 +37,14 @@ class BookingCancelledNotificationTest extends NotificationFlowTestBase {
         String bookingId = newBooking();
         cancel(bookingId, "Doi lich cong tac dot xuat", 200);
 
-        List<Notification> sent = notificationsOf(owner);
+        List<Notification> sent = actionNotices(owner);
         assertThat(sent).hasSize(1);
         Notification notification = sent.getFirst();
         assertThat(notification.getType()).isEqualTo("booking_cancelled");
         assertThat(notification.getTitle()).isEqualTo("Người chơi đã hủy đặt sân");
         assertThat(notification.getContent()).contains(player.getFullName()).contains(booking(bookingId).getBookingCode())
                 .contains("San Thong Bao").contains("Lý do: Doi lich cong tac dot xuat").containsPattern("\\d{2}:\\d{2} \\d{2}/\\d{2}/\\d{4}");
-        assertThat(notification.getDataJson()).containsEntry("route", "/owner/bookings").containsEntry("bookingId", bookingId);
+        assertThat(notification.getDataJson()).containsEntry("route", "/owner/bookings?booking=" + bookingId).containsEntry("bookingId", bookingId);
         assertThat(notificationsOf(player)).isEmpty();
     }
 
@@ -56,10 +56,10 @@ class BookingCancelledNotificationTest extends NotificationFlowTestBase {
         // Ly do huy bat buoc: thieu hoac chi co khoang trang thi bi tu choi va khong co thong bao.
         cancel(awaiting, null, 400);
         cancel(awaiting, "   ", 400);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
         cancel(awaiting, "Doi y khong choi nua", 200);
-        assertThat(notificationsOf(owner)).hasSize(1);
-        assertThat(notificationsOf(owner).getFirst().getContent()).contains("Lý do: Doi y khong choi nua");
+        assertThat(actionNotices(owner)).hasSize(1);
+        assertThat(actionNotices(owner).getFirst().getContent()).contains("Lý do: Doi y khong choi nua");
 
         String confirmed = newBooking();
         accept(confirmed);
@@ -77,12 +77,12 @@ class BookingCancelledNotificationTest extends NotificationFlowTestBase {
         String bookingId = newBooking();
         cancel(bookingId, "Huy lan dau", 200);
         cancel(bookingId, "Huy lan hai", 409);
-        assertThat(notificationsOf(owner)).hasSize(1);
+        assertThat(actionNotices(owner)).hasSize(1);
 
         String other = newBooking();
         mockMvcPost("/api/v1/bookings/" + other + "/cancel", loginAs(persistUser("flow-intruder", com.courtly.domain.account.Role.PLAYER)),
                 "{\"reason\":\"Khong phai don cua toi\"}", 404);
-        assertThat(notificationsOf(owner)).hasSize(1);
+        assertThat(actionNotices(owner)).hasSize(1);
     }
 
     @Test
@@ -101,7 +101,7 @@ class BookingCancelledNotificationTest extends NotificationFlowTestBase {
         assertThat(sent.getFirst().getContent()).contains(booking.getBookingCode()).contains("chủ sân không phản hồi đúng hạn")
                 .contains("đặt lại");
         assertThat(sent.getFirst().getDataJson()).containsEntry("route", "/bookings/" + bookingId);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
 
         assertThat(bookingService.expireOverdueBookings()).isZero();
         assertThat(notificationsOf(player)).hasSize(1);
@@ -139,7 +139,7 @@ class BookingCancelledNotificationTest extends NotificationFlowTestBase {
         preferenceRepository.saveAndFlush(preference);
         String bookingId = newBooking();
         cancel(bookingId, "Huy thu", 200);
-        assertThat(notificationsOf(owner)).isEmpty();
+        assertThat(actionNotices(owner)).isEmpty();
         assertThat(booking(bookingId).getCancelledAt()).isNotNull();
     }
 }

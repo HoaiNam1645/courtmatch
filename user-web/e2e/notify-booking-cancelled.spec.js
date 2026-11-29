@@ -48,8 +48,11 @@ test.describe.serial('2.3.54 cancellations notify the owner', () => {
     makeVenueBookable(venue.id)
     for (const time of ['06:00', '07:00', '08:00']) bookings.push(await book(page, time))
     expect((await ownerPost(page, `/api/v1/owner/booking-requests/${bookings[2].id}/accept`)).status()).toBe(200)
-    expect(countFor(SEED_OWNER_EMAIL)).toBe(0)
-    // Chủ sân seed đã có sẵn thông báo chưa đọc từ dữ liệu mẫu: so sánh theo mức tăng.
+    // S1: mỗi yêu cầu mới đều báo chủ sân; ngoài ra chưa có thông báo hủy nào.
+    expect(countFor(SEED_OWNER_EMAIL, "AND type = 'booking_request'")).toBe(3)
+    expect(countFor(SEED_OWNER_EMAIL, "AND type <> 'booking_request'")).toBe(0)
+    // Chuông chỉ hiện tới 99: đánh dấu đã đọc mọi thông báo cũ của chủ sân seed để đếm được mức tăng thật.
+    runSql(`UPDATE notifications SET read_at = now() WHERE read_at IS NULL AND user_id = (SELECT id FROM users WHERE email = '${SEED_OWNER_EMAIL}')`)
     baselineUnread = unreadOf(SEED_OWNER_EMAIL)
   })
 
@@ -70,7 +73,9 @@ test.describe.serial('2.3.54 cancellations notify the owner', () => {
     await expect(item).toContainText('Đổi lịch công tác')
     await shot(page, '2354-owner-bell')
     await item.getByRole('button').click()
-    await expect(page).toHaveURL('/owner/bookings')
+    // Thông báo mở thẳng chi tiết đúng booking bị hủy (S7).
+    await expect(page).toHaveURL(`/owner/bookings?booking=${bookings[0].id}`)
+    await expect(page.getByTestId('booking-drawer')).toContainText(bookings[0].bookingCode)
     expect(countFor(BOOKER, "AND type = 'booking_cancelled'")).toBe(0)
     assertNoErrors()
   })
@@ -78,7 +83,7 @@ test.describe.serial('2.3.54 cancellations notify the owner', () => {
   test('cancelling a booking that already awaits payment also notifies the owner; a repeated cancel does not', async ({ page }) => {
     expect((await page.request.post(`${API}/api/v1/bookings/${bookings[2].id}/cancel`, { headers: { Authorization: `Bearer ${booker.token}` }, data: { reason: 'Không kịp thanh toán' } })).status()).toBe(200)
     expect((await page.request.post(`${API}/api/v1/bookings/${bookings[2].id}/cancel`, { headers: { Authorization: `Bearer ${booker.token}` }, data: { reason: 'Hủy lần hai' } })).status()).toBe(409)
-    expect(countFor(SEED_OWNER_EMAIL)).toBe(2)
+    expect(countFor(SEED_OWNER_EMAIL, "AND type = 'booking_cancelled'")).toBe(2)
     await loginByApi(page, SEED_OWNER_EMAIL)
     await page.goto('/notifications')
     await expect(page.getByTestId('notif-list').getByRole('listitem').first().getByTestId('notif-content')).toContainText('Không kịp thanh toán')

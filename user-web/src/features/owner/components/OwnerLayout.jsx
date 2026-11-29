@@ -37,14 +37,16 @@ function OwnerLayout({ eyebrow, title, description, actions, children }) {
   const [disputeCount, setDisputeCount] = useState(0)
   const isOwnerUser = Boolean(user) && isOwner(user)
 
+  // Tài khoản còn phải đổi mật khẩu thì mọi API chủ sân bị chặn (403): không gọi, chỉ chuyển sang trang đổi mật khẩu.
+  const mustChangePassword = Boolean(user?.passwordChangeRequired)
   useEffect(() => {
-    if (!isOwnerUser || onPasswordPage) return undefined
+    if (!isOwnerUser || onPasswordPage || mustChangePassword) return undefined
     let active = true
     fetchOwnerDisputes({ status: 'awaiting', size: 1 })
       .then((result) => { if (active) setDisputeCount(result.counts.awaiting) })
       .catch(() => {})
     return () => { active = false }
-  }, [isOwnerUser, onPasswordPage, location.pathname])
+  }, [isOwnerUser, onPasswordPage, mustChangePassword, location.pathname])
 
   if (!user) {
     return (

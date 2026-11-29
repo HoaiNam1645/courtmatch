@@ -11,6 +11,8 @@ public final class NotificationType {
     public static final String BOOKING_CONFIRMED = "booking_confirmed";
     public static final String BOOKING_CANCELLED = "booking_cancelled";
     public static final String BOOKING_REMINDER = "booking_reminder";
+    /** Chu san co yeu cau dat san moi, sap het han duyet, hoac yeu cau/booking tu het han (S1): bat buoc. */
+    public static final String BOOKING_REQUEST = "booking_request";
     public static final String PAYMENT_STATUS = "payment_status";
     public static final String PARTNER_REQUEST = "partner_request";
     public static final String PARTNER_REQUEST_RESPONSE = "partner_request_response";
@@ -47,6 +49,7 @@ public final class NotificationType {
             BOOKING_CONFIRMED,
             BOOKING_CANCELLED,
             BOOKING_REMINDER,
+            BOOKING_REQUEST,
             PAYMENT_STATUS,
             PARTNER_REQUEST,
             PARTNER_REQUEST_RESPONSE,
@@ -68,7 +71,7 @@ public final class NotificationType {
     };
 
     /** Loai bat buoc: luon co thong bao trong ung dung du nguoi dung tat tuy chon. */
-    public static final java.util.Set<String> MANDATORY = java.util.Set.of(DEBT_RESTRICTION, BOOKING_DISPUTE_RESOLVED, BOOKING_REFUND_UPDATED, COMMISSION_RESTORED, VENUE_SUSPENDED);
+    public static final java.util.Set<String> MANDATORY = java.util.Set.of(BOOKING_REQUEST, DEBT_RESTRICTION, BOOKING_DISPUTE_RESOLVED, BOOKING_REFUND_UPDATED, COMMISSION_RESTORED, VENUE_SUSPENDED);
 
     private NotificationType() {
     }

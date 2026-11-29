@@ -23,6 +23,7 @@ public class ReminderJob {
         try {
             Instant now = Instant.now();
             reminderService.remindBookings(now);
+            reminderService.remindPendingRequests(now);
             reminderService.remindMatches(now);
         } catch (Exception exception) {
             // Mot lan loi khong duoc lam dung ca lich chay.
