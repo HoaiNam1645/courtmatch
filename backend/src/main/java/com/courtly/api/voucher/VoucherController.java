@@ -36,6 +36,12 @@ public class VoucherController {
                           BigDecimal discountAmount, BigDecimal payableAmount) {
     }
 
+    /** S10 - voucher dang phat hanh, xem khong can dang nhap (trang chu, trang uu dai). */
+    @GetMapping("/public")
+    public ResponseEntity<List<VoucherService.PublicView>> publicList() {
+        return ResponseEntity.ok(voucherService.listPublic());
+    }
+
     @GetMapping
     public ResponseEntity<List<VoucherService.View>> mine(@AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(voucherService.listForPlayer(UUID.fromString(jwt.getSubject())));

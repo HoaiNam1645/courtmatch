@@ -70,6 +70,7 @@ public class MatchService {
     private final PlayerPerformanceService performanceService;
     private final PartnerReviewRepository partnerReviewRepository;
     private final com.courtly.domain.matching.PlayerConnectionRepository connectionRepository;
+    private final com.courtly.service.notification.VoucherNotifier voucherNotifier;
 
     @Transactional(readOnly = true)
     public PageResponse<MatchHistoryResponse> getHistory(UUID userId, String state,
@@ -277,6 +278,7 @@ public class MatchService {
             performanceService.processConfirmedMatch(matchId);
             // S7 - sau khi Elo da tinh xong moi bao, de noi dung co dung so diem thay doi.
             matchNotifier.confirmed(match, false);
+            match.getPlayers().forEach(player -> voucherNotifier.checkPlayer(player.getUser().getId()));
         }
         return toResponse(match, userId);
     }
@@ -345,6 +347,7 @@ public class MatchService {
             matchRepository.saveAndFlush(match);
             performanceService.processConfirmedMatch(match.getId());
             matchNotifier.confirmed(match, true);
+            match.getPlayers().forEach(player -> voucherNotifier.checkPlayer(player.getUser().getId()));
         }
     }
 

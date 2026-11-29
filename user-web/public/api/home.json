@@ -32,39 +32,40 @@
     }
   ],
   "metrics": [
-    { "label": "Sân mở", "value": "128" },
-    { "label": "Lịch trống", "value": "842" },
-    { "label": "Điểm TB", "value": "4.8" }
-  ],
-  "promotions": [
     {
-      "id": "promo-01",
-      "title": "Giảm 20% khung giờ sáng",
-      "tag": "05:00 - 09:00",
-      "cta": "Xem sân",
-      "tone": "green"
+      "label": "Sân mở",
+      "value": "128"
     },
     {
-      "id": "promo-02",
-      "title": "Đặt 2 giờ, giữ sân liền mạch",
-      "tag": "Tối nay",
-      "cta": "Đặt nhanh",
-      "tone": "gold"
+      "label": "Lịch trống",
+      "value": "842"
     },
     {
-      "id": "promo-03",
-      "title": "Sân mái che còn lịch đẹp",
-      "tag": "Gần bạn",
-      "cta": "Khám phá",
-      "tone": "dark"
+      "label": "Điểm TB",
+      "value": "4.8"
     }
   ],
   "areas": [
-    { "name": "Thanh Khê", "count": "18 sân" },
-    { "name": "Sơn Trà", "count": "22 sân" },
-    { "name": "Hải Châu", "count": "15 sân" },
-    { "name": "Ngũ Hành Sơn", "count": "19 sân" },
-    { "name": "Liên Chiểu", "count": "16 sân" }
+    {
+      "name": "Thanh Khê",
+      "count": "18 sân"
+    },
+    {
+      "name": "Sơn Trà",
+      "count": "22 sân"
+    },
+    {
+      "name": "Hải Châu",
+      "count": "15 sân"
+    },
+    {
+      "name": "Ngũ Hành Sơn",
+      "count": "19 sân"
+    },
+    {
+      "name": "Liên Chiểu",
+      "count": "16 sân"
+    }
   ],
   "venue_images": [
     {
@@ -181,70 +182,443 @@
     }
   ],
   "services": [
-    { "id": "service-parking", "code": "parking", "name": "Bãi xe", "description": "Giữ xe trong khuôn viên" },
-    { "id": "service-shower", "code": "shower", "name": "Phòng tắm", "description": "Khu tắm và thay đồ" },
-    { "id": "service-racket", "code": "racket_rental", "name": "Thuê vợt", "description": "Vợt cầu lông theo giờ" },
-    { "id": "service-water", "code": "drinking_water", "name": "Nước uống", "description": "Quầy nước tại sân" }
+    {
+      "id": "service-parking",
+      "code": "parking",
+      "name": "Bãi xe",
+      "description": "Giữ xe trong khuôn viên"
+    },
+    {
+      "id": "service-shower",
+      "code": "shower",
+      "name": "Phòng tắm",
+      "description": "Khu tắm và thay đồ"
+    },
+    {
+      "id": "service-racket",
+      "code": "racket_rental",
+      "name": "Thuê vợt",
+      "description": "Vợt cầu lông theo giờ"
+    },
+    {
+      "id": "service-water",
+      "code": "drinking_water",
+      "name": "Nước uống",
+      "description": "Quầy nước tại sân"
+    }
   ],
   "venue_services": [
-    { "venue_id": "venue-01", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-01", "service_id": "service-shower", "price": 0, "note": "Có sẵn" },
-    { "venue_id": "venue-01", "service_id": "service-racket", "price": 30000, "note": "Theo buổi" },
-    { "venue_id": "venue-01", "service_id": "service-water", "price": null, "note": "Tại quầy" },
-    { "venue_id": "venue-02", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-02", "service_id": "service-racket", "price": 25000, "note": "Theo buổi" },
-    { "venue_id": "venue-03", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-03", "service_id": "service-water", "price": null, "note": "Tại quầy" },
-    { "venue_id": "venue-04", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-04", "service_id": "service-shower", "price": 0, "note": "Có sẵn" },
-    { "venue_id": "venue-04", "service_id": "service-racket", "price": 30000, "note": "Theo buổi" },
-    { "venue_id": "venue-05", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-05", "service_id": "service-water", "price": null, "note": "Tại quầy" },
-    { "venue_id": "venue-06", "service_id": "service-parking", "price": 0, "note": "Miễn phí" },
-    { "venue_id": "venue-06", "service_id": "service-racket", "price": 20000, "note": "Theo buổi" }
+    {
+      "venue_id": "venue-01",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-01",
+      "service_id": "service-shower",
+      "price": 0,
+      "note": "Có sẵn"
+    },
+    {
+      "venue_id": "venue-01",
+      "service_id": "service-racket",
+      "price": 30000,
+      "note": "Theo buổi"
+    },
+    {
+      "venue_id": "venue-01",
+      "service_id": "service-water",
+      "price": null,
+      "note": "Tại quầy"
+    },
+    {
+      "venue_id": "venue-02",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-02",
+      "service_id": "service-racket",
+      "price": 25000,
+      "note": "Theo buổi"
+    },
+    {
+      "venue_id": "venue-03",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-03",
+      "service_id": "service-water",
+      "price": null,
+      "note": "Tại quầy"
+    },
+    {
+      "venue_id": "venue-04",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-04",
+      "service_id": "service-shower",
+      "price": 0,
+      "note": "Có sẵn"
+    },
+    {
+      "venue_id": "venue-04",
+      "service_id": "service-racket",
+      "price": 30000,
+      "note": "Theo buổi"
+    },
+    {
+      "venue_id": "venue-05",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-05",
+      "service_id": "service-water",
+      "price": null,
+      "note": "Tại quầy"
+    },
+    {
+      "venue_id": "venue-06",
+      "service_id": "service-parking",
+      "price": 0,
+      "note": "Miễn phí"
+    },
+    {
+      "venue_id": "venue-06",
+      "service_id": "service-racket",
+      "price": 20000,
+      "note": "Theo buổi"
+    }
   ],
   "venue_operating_hours": [
-    { "venue_id": "venue-01", "day_of_week": 1, "open_time": "05:00", "close_time": "23:00", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 2, "open_time": "05:00", "close_time": "23:00", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 3, "open_time": "05:00", "close_time": "23:00", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 4, "open_time": "05:00", "close_time": "23:00", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 5, "open_time": "05:00", "close_time": "23:00", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 6, "open_time": "06:00", "close_time": "22:30", "is_closed": false },
-    { "venue_id": "venue-01", "day_of_week": 7, "open_time": "06:00", "close_time": "22:30", "is_closed": false }
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 1,
+      "open_time": "05:00",
+      "close_time": "23:00",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 2,
+      "open_time": "05:00",
+      "close_time": "23:00",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 3,
+      "open_time": "05:00",
+      "close_time": "23:00",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 4,
+      "open_time": "05:00",
+      "close_time": "23:00",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 5,
+      "open_time": "05:00",
+      "close_time": "23:00",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 6,
+      "open_time": "06:00",
+      "close_time": "22:30",
+      "is_closed": false
+    },
+    {
+      "venue_id": "venue-01",
+      "day_of_week": 7,
+      "open_time": "06:00",
+      "close_time": "22:30",
+      "is_closed": false
+    }
   ],
   "courts": [
-    { "id": "court-01-a", "venue_id": "venue-01", "name": "Sân A", "court_code": "A", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-01-b", "venue_id": "venue-01", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-01-vip", "venue_id": "venue-01", "name": "Sân VIP", "court_code": "VIP", "court_type": "vip", "surface_type": "wood", "indoor": true, "status": "active" },
-    { "id": "court-02-a", "venue_id": "venue-02", "name": "Sân A", "court_code": "A", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-02-b", "venue_id": "venue-02", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-03-a", "venue_id": "venue-03", "name": "Sân A", "court_code": "A", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-03-b", "venue_id": "venue-03", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "wood", "indoor": true, "status": "active" },
-    { "id": "court-04-a", "venue_id": "venue-04", "name": "Sân A", "court_code": "A", "court_type": "vip", "surface_type": "wood", "indoor": true, "status": "active" },
-    { "id": "court-04-b", "venue_id": "venue-04", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-05-a", "venue_id": "venue-05", "name": "Sân A", "court_code": "A", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-05-b", "venue_id": "venue-05", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-06-a", "venue_id": "venue-06", "name": "Sân A", "court_code": "A", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" },
-    { "id": "court-06-b", "venue_id": "venue-06", "name": "Sân B", "court_code": "B", "court_type": "standard", "surface_type": "vinyl", "indoor": true, "status": "active" }
+    {
+      "id": "court-01-a",
+      "venue_id": "venue-01",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-01-b",
+      "venue_id": "venue-01",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-01-vip",
+      "venue_id": "venue-01",
+      "name": "Sân VIP",
+      "court_code": "VIP",
+      "court_type": "vip",
+      "surface_type": "wood",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-02-a",
+      "venue_id": "venue-02",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-02-b",
+      "venue_id": "venue-02",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-03-a",
+      "venue_id": "venue-03",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-03-b",
+      "venue_id": "venue-03",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "wood",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-04-a",
+      "venue_id": "venue-04",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "vip",
+      "surface_type": "wood",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-04-b",
+      "venue_id": "venue-04",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-05-a",
+      "venue_id": "venue-05",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-05-b",
+      "venue_id": "venue-05",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-06-a",
+      "venue_id": "venue-06",
+      "name": "Sân A",
+      "court_code": "A",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    },
+    {
+      "id": "court-06-b",
+      "venue_id": "venue-06",
+      "name": "Sân B",
+      "court_code": "B",
+      "court_type": "standard",
+      "surface_type": "vinyl",
+      "indoor": true,
+      "status": "active"
+    }
   ],
   "court_price_rules": [
-    { "court_id": "court-01-a", "day_of_week": null, "start_time": "05:00", "end_time": "16:00", "price_per_hour": 100000, "status": "active" },
-    { "court_id": "court-01-a", "day_of_week": null, "start_time": "16:00", "end_time": "23:00", "price_per_hour": 140000, "status": "active" },
-    { "court_id": "court-01-b", "day_of_week": null, "start_time": "05:00", "end_time": "16:00", "price_per_hour": 100000, "status": "active" },
-    { "court_id": "court-01-b", "day_of_week": null, "start_time": "16:00", "end_time": "23:00", "price_per_hour": 140000, "status": "active" },
-    { "court_id": "court-01-vip", "day_of_week": null, "start_time": "05:00", "end_time": "23:00", "price_per_hour": 180000, "status": "active" },
-    { "court_id": "court-02-a", "day_of_week": null, "start_time": "05:30", "end_time": "16:00", "price_per_hour": 100000, "status": "active" },
-    { "court_id": "court-02-a", "day_of_week": null, "start_time": "16:00", "end_time": "22:30", "price_per_hour": 130000, "status": "active" },
-    { "court_id": "court-02-b", "day_of_week": null, "start_time": "05:30", "end_time": "22:30", "price_per_hour": 110000, "status": "active" },
-    { "court_id": "court-03-a", "day_of_week": null, "start_time": "06:00", "end_time": "16:00", "price_per_hour": 110000, "status": "active" },
-    { "court_id": "court-03-a", "day_of_week": null, "start_time": "16:00", "end_time": "23:30", "price_per_hour": 140000, "status": "active" },
-    { "court_id": "court-03-b", "day_of_week": null, "start_time": "06:00", "end_time": "23:30", "price_per_hour": 130000, "status": "active" },
-    { "court_id": "court-04-a", "day_of_week": null, "start_time": "05:00", "end_time": "24:00", "price_per_hour": 170000, "status": "active" },
-    { "court_id": "court-04-b", "day_of_week": null, "start_time": "05:00", "end_time": "24:00", "price_per_hour": 150000, "status": "active" },
-    { "court_id": "court-05-a", "day_of_week": null, "start_time": "05:00", "end_time": "22:00", "price_per_hour": 110000, "status": "active" },
-    { "court_id": "court-05-b", "day_of_week": null, "start_time": "05:00", "end_time": "22:00", "price_per_hour": 120000, "status": "active" },
-    { "court_id": "court-06-a", "day_of_week": null, "start_time": "06:00", "end_time": "22:00", "price_per_hour": 95000, "status": "active" },
-    { "court_id": "court-06-b", "day_of_week": null, "start_time": "06:00", "end_time": "22:00", "price_per_hour": 105000, "status": "active" }
+    {
+      "court_id": "court-01-a",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "16:00",
+      "price_per_hour": 100000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-01-a",
+      "day_of_week": null,
+      "start_time": "16:00",
+      "end_time": "23:00",
+      "price_per_hour": 140000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-01-b",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "16:00",
+      "price_per_hour": 100000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-01-b",
+      "day_of_week": null,
+      "start_time": "16:00",
+      "end_time": "23:00",
+      "price_per_hour": 140000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-01-vip",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "23:00",
+      "price_per_hour": 180000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-02-a",
+      "day_of_week": null,
+      "start_time": "05:30",
+      "end_time": "16:00",
+      "price_per_hour": 100000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-02-a",
+      "day_of_week": null,
+      "start_time": "16:00",
+      "end_time": "22:30",
+      "price_per_hour": 130000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-02-b",
+      "day_of_week": null,
+      "start_time": "05:30",
+      "end_time": "22:30",
+      "price_per_hour": 110000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-03-a",
+      "day_of_week": null,
+      "start_time": "06:00",
+      "end_time": "16:00",
+      "price_per_hour": 110000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-03-a",
+      "day_of_week": null,
+      "start_time": "16:00",
+      "end_time": "23:30",
+      "price_per_hour": 140000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-03-b",
+      "day_of_week": null,
+      "start_time": "06:00",
+      "end_time": "23:30",
+      "price_per_hour": 130000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-04-a",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "24:00",
+      "price_per_hour": 170000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-04-b",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "24:00",
+      "price_per_hour": 150000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-05-a",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "22:00",
+      "price_per_hour": 110000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-05-b",
+      "day_of_week": null,
+      "start_time": "05:00",
+      "end_time": "22:00",
+      "price_per_hour": 120000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-06-a",
+      "day_of_week": null,
+      "start_time": "06:00",
+      "end_time": "22:00",
+      "price_per_hour": 95000,
+      "status": "active"
+    },
+    {
+      "court_id": "court-06-b",
+      "day_of_week": null,
+      "start_time": "06:00",
+      "end_time": "22:00",
+      "price_per_hour": 105000,
+      "status": "active"
+    }
   ],
   "venues": [
     {

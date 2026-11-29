@@ -939,7 +939,7 @@ S10. Voucher dễ khám phá
   - Trang "Ưu đãi của tôi" (/uu-dai): Dùng được ngay; Sắp mở khoá (thanh tiến độ từng điều kiện: Elo, số trận có booking, số tuần hoạt động, dùng số hiện tại từ API); Đã dùng/hết lượt. Lối vào: trang chủ, hồ sơ, checkout ("Xem tất cả ưu đãi và điều kiện").
   - Trang chủ: mục "Ưu đãi" lấy voucher thật (thay dữ liệu tĩnh), khách chưa đăng nhập thấy voucher và lời nhắc đăng nhập để biết mình đủ điều kiện chưa.
   - Thông báo voucher_available khi admin phát hành voucher (gửi người đủ điều kiện) và khi người chơi vừa đủ điều kiện một voucher đang phát hành (sau khi trận/booking làm thay đổi điều kiện); mỗi voucher một lần cho mỗi người.
-  - Seeder có voucher mẫu (dùng được, chưa đủ điều kiện, hết lượt).
+  - Seeder có 3 voucher mẫu: CHAOBAN10 (ai cũng dùng được), CHAMCHI15 (cần 3 trận có đặt sân), CAOTHU20 (cần Elo 1300 và 4 tuần hoạt động); chạy lại không tạo trùng.
 S11. Giao diện và dữ liệu
   - Trang chi tiết sân không tràn ngang trên điện thoại; hiện đúng số sân con và giờ mở cửa hôm nay. Các màn chủ sân "Báo cáo của khách", "Đánh giá của khách" không tràn ngang.
   - Bỏ mã chức năng (2.x.y) và thuật ngữ kỹ thuật khỏi mọi màn hình người dùng.

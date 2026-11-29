@@ -58,6 +58,8 @@ public class SecurityConfig {
             "/api/v1/venues/**",
             // 2.3.6 - anh san tai len hien o trang cong khai
             "/api/v1/media/**",
+            // S10 - voucher dang phat hanh hien o trang chu cho ca khach
+            "/api/v1/vouchers/public",
             "/actuator/health"
     };
 

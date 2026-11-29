@@ -2,6 +2,7 @@ import { PendingPartnerBanner } from '../bookings/components/PendingPartnerBanne
 import { useEffect, useMemo, useState } from 'react'
 import { Zap } from 'lucide-react'
 import { fetchDistricts } from '../../api/venues'
+import { fetchPublicVouchers } from '../../api/vouchers'
 import { BottomNav, Header } from '../../app/AppLayout'
 import { DEFAULT_VENUE_FILTERS, HOME_PAGE_SIZE, MAX_PRICE_FILTER, fallbackSlides } from '../../app/config'
 import { useApp } from '../../app/useApp'
@@ -31,6 +32,12 @@ function HomePage() {
 
   useEffect(() => {
     fetchDistricts().then(setDistrictStats).catch(() => setDistrictStats([]))
+  }, [])
+
+  // S10: ưu đãi thật đang phát hành thay cho dữ liệu tĩnh.
+  const [vouchers, setVouchers] = useState([])
+  useEffect(() => {
+    fetchPublicVouchers().then(setVouchers).catch(() => setVouchers([]))
   }, [])
 
   const searchParams = useMemo(() => ({
@@ -138,7 +145,7 @@ function HomePage() {
         )}
       </section>
 
-      <PromoStrip promotions={home?.promotions ?? []} />
+      <PromoStrip vouchers={vouchers} />
       <AreaScroller
         areas={districtStats.map((item) => ({ name: item.name, count: `${item.venueCount} sân` }))}
         onSelect={(name) => setVenueFilters((current) => ({ ...current, district: name }))}

@@ -44,6 +44,7 @@ public class AdminVoucherService {
     static final int MAX_COUNT = 100000;
     static final int MAX_WEEKS = 520;
 
+    private final com.courtly.service.notification.VoucherNotifier voucherNotifier;
     private final AdminAccessService accessService;
     private final VoucherRepository voucherRepository;
     private final VoucherRedemptionRepository redemptionRepository;
@@ -102,6 +103,7 @@ public class AdminVoucherService {
             throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Ma voucher da ton tai.", Map.of("code", "Ma voucher da duoc dung"));
         }
         auditService.record(admin, "voucher.create", "vouchers", voucher.getId(), Map.of(), snapshot(voucher));
+        voucherNotifier.issued(voucher);
         return detail(voucher);
     }
 

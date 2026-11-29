@@ -5,6 +5,7 @@ import { useApp } from '../useApp'
 import { adminRoutes } from '../../features/admin/routes'
 import { authRoutes } from '../../features/auth/routes'
 import { bookingRoutes } from '../../features/bookings/routes'
+import { voucherRoutes } from '../../features/vouchers/routes'
 import { disputeRoutes } from '../../features/disputes/routes'
 import { homeRoutes } from '../../features/home/routes'
 import { matchRoutes } from '../../features/matches/routes'
@@ -18,6 +19,7 @@ const routes = [
   ...homeRoutes,
   ...authRoutes,
   ...bookingRoutes,
+  ...voucherRoutes,
   ...disputeRoutes,
   ...profileRoutes,
   ...matchRoutes,

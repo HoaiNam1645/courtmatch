@@ -84,6 +84,7 @@ public class BookingService {
     private final com.courtly.service.review.VenueReviewService reviewService;
     private final com.courtly.domain.venue.VenueOperatingHoursRepository operatingHoursRepository;
     private final CancellationPolicy cancellationPolicy;
+    private final com.courtly.service.notification.VoucherNotifier voucherNotifier;
 
     /**
      * Tao yeu cau dat san (2.1.28).
@@ -608,6 +609,7 @@ public class BookingService {
         addHistory(booking, previous, BookingStatus.COMPLETED, reason, null, now);
         commissionService.createForCompletedBooking(booking, now);
         bookingNotifier.completed(booking, reviewService.reviewDeadline(booking));
+        voucherNotifier.checkPlayer(booking.getUser().getId());
     }
 
     private Booking requireOwnerBooking(UUID ownerId, UUID bookingId) {

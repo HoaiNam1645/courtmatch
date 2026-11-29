@@ -52,3 +52,21 @@ export function discountLabel(voucher, formatMoney) {
 export function unmetLabel(unmet) {
   return `Cần ${CONDITION_LABEL[unmet.code] ?? unmet.code} ${unmet.required.toLocaleString('vi-VN')} (bạn có ${unmet.actual.toLocaleString('vi-VN')})`
 }
+
+/** S10 — voucher đang phát hành, xem không cần đăng nhập (trang chủ, trang ưu đãi cho khách). */
+export async function fetchPublicVouchers() {
+  const data = await request('/api/v1/vouchers/public', { auth: false })
+  return data.map((item) => ({
+    code: item.code,
+    name: item.name,
+    description: item.description ?? '',
+    discountPercent: Number(item.discountPercent),
+    maxDiscountAmount: item.maxDiscountAmount == null ? null : Number(item.maxDiscountAmount),
+    validUntil: item.validUntil,
+    conditions: [
+      item.minElo != null && `Elo từ ${Number(item.minElo).toLocaleString('vi-VN')}`,
+      item.minBookingMatches != null && `${item.minBookingMatches} trận có đặt sân`,
+      item.minActiveWeeks != null && `${item.minActiveWeeks} tuần hoạt động liên tiếp`,
+    ].filter(Boolean),
+  }))
+}

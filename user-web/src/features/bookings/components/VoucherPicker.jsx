@@ -63,7 +63,7 @@ function VoucherPicker({ pending, applied, onApply }) {
           </div>
           {status === 'loading' && <p className="mt-3 text-xs font-medium text-stone-500">Đang tải voucher của bạn...</p>}
           {status === 'error' && <p className="mt-3 text-xs font-medium text-red-600" role="alert">{error?.message} <button type="button" className="font-semibold underline" onClick={reload}>Thử lại</button></p>}
-          {status === 'success' && data.length === 0 && <p className="mt-3 text-xs font-medium text-stone-500" data-testid="voucher-none">Hiện chưa có voucher nào đang phát hành.</p>}
+          {status === 'success' && data.length === 0 && <p className="mt-3 text-xs font-medium text-stone-500" data-testid="voucher-none">Hiện chưa có voucher nào đang phát hành. Ưu đãi mới sẽ được báo qua chuông thông báo.</p>}
           {status === 'success' && data.length > 0 && (
             <ul className="mt-4 grid gap-2" data-testid="voucher-list">
               {data.map((voucher) => {
@@ -88,6 +88,7 @@ function VoucherPicker({ pending, applied, onApply }) {
         </>
       )}
       {formatError(problem)}
+      <a href="/uu-dai" target="_blank" rel="noopener" className="mt-4 inline-flex text-xs font-semibold text-emerald-700 underline" data-testid="voucher-all-link">Xem tất cả ưu đãi và điều kiện</a>
     </section>
   )
 }

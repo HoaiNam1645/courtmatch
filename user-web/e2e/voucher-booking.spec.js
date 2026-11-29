@@ -76,6 +76,7 @@ test.describe.serial('B4 player uses a voucher when booking', () => {
     await expect(list.getByTestId('voucher-E2E-KHO').getByTestId('voucher-use')).toHaveCount(0)
     await expect(list.getByTestId('voucher-E2E-KHOA')).toHaveCount(0)
     await expect(list.getByTestId('voucher-E2E-HETHAN')).toHaveCount(0)
+    await expect(page.getByTestId('voucher-all-link')).toHaveAttribute('href', '/uu-dai')
     await shot(page, 'b4-picker')
     assertNoErrors()
   })
@@ -149,6 +150,10 @@ test.describe.serial('B4 player uses a voucher when booking', () => {
     await page.getByTestId('voucher-code').fill('E2E-GIAM20')
     await page.getByTestId('voucher-apply').click()
     await expect(page.getByRole('alert').filter({ hasText: 'da dung voucher nay' })).toBeVisible()
+    // Trang "Ưu đãi của tôi" xếp voucher đã dùng vào mục riêng.
+    await page.goto('/uu-dai')
+    await expect(page.getByTestId('vouchers-done').getByTestId('voucher-card-E2E-GIAM20')).toContainText('Bạn đã dùng ưu đãi này')
+    await expect(page.getByTestId('vouchers-usable').getByTestId('voucher-card-E2E-GIAM20')).toHaveCount(0)
 
     const player = await loginByApi(page, PLAYER)
     const cancel = await page.request.post(`${API_BASE_URL}/api/v1/bookings/${bookingId}/cancel`, { headers: { Authorization: `Bearer ${player.token}` }, data: { reason: 'E2E đổi lịch' } })
@@ -156,6 +161,8 @@ test.describe.serial('B4 player uses a voucher when booking', () => {
     expect(runSql(`SELECT status FROM voucher_redemptions WHERE booking_id = '${bookingId}'`)).toBe('released')
     await openCheckout(page)
     await expect(page.getByTestId('voucher-E2E-GIAM20').getByTestId('voucher-use')).toBeVisible()
+    await page.goto('/uu-dai')
+    await expect(page.getByTestId('vouchers-usable').getByTestId('voucher-card-E2E-GIAM20')).toBeVisible()
   })
 
   test('the voucher section fits a mobile screen and a failed vouchers request offers a retry', async ({ page, browser }) => {

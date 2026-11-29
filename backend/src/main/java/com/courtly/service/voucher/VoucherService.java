@@ -81,6 +81,23 @@ public class VoucherService {
         return views;
     }
 
+    /** S10 - voucher dang phat hanh cho moi nguoi xem (ke ca khach): ten, muc giam, han va dieu kien; khong co trang thai ca nhan. */
+    public record PublicView(String code, String name, String description, BigDecimal discountPercent, BigDecimal maxDiscountAmount,
+                             Instant validUntil, BigDecimal minElo, Integer minBookingMatches, Integer minActiveWeeks) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicView> listPublic() {
+        Instant now = Instant.now();
+        return voucherRepository.findAllNewestFirst().stream()
+                .filter(voucher -> Voucher.ACTIVE.equals(voucher.getStatus()) && !voucher.getValidFrom().isAfter(now)
+                        && voucher.getValidUntil().isAfter(now))
+                .map(voucher -> new PublicView(voucher.getCode(), voucher.getName(), voucher.getDescription(), voucher.getDiscountPercent(),
+                        voucher.getMaxDiscountAmount(), voucher.getValidUntil(), voucher.getMinElo(), voucher.getMinBookingMatches(),
+                        voucher.getMinActiveWeeks()))
+                .toList();
+    }
+
     private Map<UUID, Long> usageCounts(List<Voucher> vouchers) {
         if (vouchers.isEmpty()) {
             return Map.of();
