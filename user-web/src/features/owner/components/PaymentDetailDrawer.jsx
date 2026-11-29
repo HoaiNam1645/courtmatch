@@ -1,3 +1,4 @@
+import { OwnerVoucherNote } from './OwnerVoucherNote'
 import { isHeldForCash } from '../../../api/payments'
 import { useEffect, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
@@ -89,6 +90,7 @@ function PaymentDetailDrawer({ paymentId, onClose, onChanged }) {
               </ul>
               <p className="mt-3 text-sm font-semibold text-emerald-950">{data.booking.playerName}{data.booking.playerPhone ? ` · ${data.booking.playerPhone}` : ''}</p>
               <p className="mt-2 text-lg font-semibold text-emerald-700" data-testid="payment-drawer-amount">{formatCurrency(data.amount)}</p>
+              <OwnerVoucherNote voucher={data.booking.voucher} />
             </section>
 
             <section>

@@ -90,7 +90,7 @@ public class OwnerPaymentActionService {
                         booking.getNote(), booking.getItems().stream()
                         .sorted(Comparator.comparing(BookingItem::getStartTime))
                         .map(item -> new BookingRequestResponse.CourtSlot(item.getCourt().getName(), item.getStartTime(), item.getEndTime()))
-                        .toList()),
+                        .toList(), com.courtly.api.owner.dto.OwnerVoucherInfo.of(booking)),
                 timeline);
     }
 

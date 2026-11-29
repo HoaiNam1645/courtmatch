@@ -1,3 +1,4 @@
+import { OwnerVoucherNote } from './OwnerVoucherNote'
 import { PARTNER_STATUS_LABEL } from '../../../api/bookings'
 import { RefundPanel } from '../../disputes/RefundPanel'
 import { useEffect } from 'react'
@@ -48,6 +49,7 @@ function BookingDetailDrawer({ bookingId, onClose }) {
               {data.partnerName && <p className="text-xs font-semibold text-stone-500" data-testid="drawer-partner">Chơi cùng {data.partnerName} · {PARTNER_STATUS_LABEL[data.partnerStatus] ?? ''}</p>}
               {data.note && <p className="mt-1 text-sm text-stone-500">Ghi chú: “{data.note}”</p>}
               <p className="mt-2 text-lg font-semibold text-emerald-700">{formatCurrency(data.totalAmount)}</p>
+              <OwnerVoucherNote voucher={data.voucher} />
               {data.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">Lý do từ chối: {data.rejectionReason}</p>}
               {data.cancellationReason && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">Lý do hủy: {data.cancellationReason}</p>}
             </section>

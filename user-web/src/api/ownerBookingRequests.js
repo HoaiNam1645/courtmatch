@@ -1,3 +1,4 @@
+import { toOwnerVoucher } from '../features/owner/components/OwnerVoucherNote'
 /** 2.3.12 — các yêu cầu đặt sân gửi tới chủ sân (chỉ xem). */
 
 import { request } from './client'
@@ -34,6 +35,7 @@ export async function fetchBookingRequests({ venueId = '', status = 'pending_own
       playerName: item.playerName,
       partnerName: item.partnerName ?? '',
       partnerStatus: item.partnerStatus ?? null,
+      voucher: toOwnerVoucher(item.voucher),
       playerPhone: item.playerPhone ?? '',
       slots: item.slots,
       totalAmount: Number(item.totalAmount ?? 0),

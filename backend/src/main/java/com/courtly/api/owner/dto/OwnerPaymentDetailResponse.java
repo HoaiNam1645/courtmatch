@@ -21,7 +21,7 @@ public record OwnerPaymentDetailResponse(UUID paymentId, String status, String m
 
     public record Booking(UUID id, String bookingCode, String status, UUID venueId, String venueName,
                           String playerName, String playerPhone, BigDecimal totalAmount, String note,
-                          List<BookingRequestResponse.CourtSlot> slots) {
+                          List<BookingRequestResponse.CourtSlot> slots, OwnerVoucherInfo voucher) {
     }
 
     public record Step(String oldStatus, String newStatus, String reason, String actorName, boolean bySystem,

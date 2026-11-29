@@ -1,3 +1,4 @@
+import { OwnerVoucherNote } from '../components/OwnerVoucherNote'
 import { PARTNER_STATUS_LABEL } from '../../../api/bookings'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Clock, RefreshCw } from 'lucide-react'
@@ -68,6 +69,7 @@ function RequestCard({ item, onAccept, onReject, busy }) {
           <p className="mt-1 text-xs font-medium text-stone-400">Gửi lúc {formatDateTime(item.createdAt)}</p>
         </div>
         <p className="text-lg font-semibold text-emerald-700">{formatCurrency(item.totalAmount)}</p>
+        <OwnerVoucherNote voucher={item.voucher} />
       </div>
       {item.status === 'rejected' && item.rejectionReason && (
         <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800" data-testid="rejection-reason">Lý do từ chối: {item.rejectionReason}</p>

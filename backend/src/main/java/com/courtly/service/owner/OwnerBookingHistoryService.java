@@ -130,7 +130,8 @@ public class OwnerBookingHistoryService {
                         .toList(),
                 booking.getCreatedAt(),
                 booking.getPartner() == null ? null : booking.getPartner().getFullName(),
-                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue());
+                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue(),
+                com.courtly.api.owner.dto.OwnerVoucherInfo.of(booking));
     }
 
     /** Da ghi nhan thi hien snapshot; booking da xac nhan nhung chua choi xong thi hien uoc tinh. */

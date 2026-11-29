@@ -13,7 +13,7 @@ public record OwnerBookingDetailResponse(UUID bookingId, String bookingCode, Str
                                          BigDecimal totalAmount, String note,
                                          String rejectionReason, String cancellationReason,
                                          Payment payment, Fee fee, List<Step> timeline, Instant createdAt,
-                                         String partnerName, String partnerStatus) {
+                                         String partnerName, String partnerStatus, OwnerVoucherInfo voucher) {
 
     /**
      * Phi nen tang cua booking (2.3.18).

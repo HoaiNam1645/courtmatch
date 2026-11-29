@@ -1,3 +1,4 @@
+import { toOwnerVoucher } from '../features/owner/components/OwnerVoucherNote'
 /** 2.3.16 — thanh toán trực tiếp gửi tới các sân của chủ sân (chỉ xem). */
 
 import { request } from './client'
@@ -77,6 +78,7 @@ function mapPaymentDetail(data) {
       totalAmount: Number(data.booking.totalAmount ?? 0),
       note: data.booking.note ?? '',
       slots: data.booking.slots,
+      voucher: toOwnerVoucher(data.booking.voucher),
     },
     timeline: data.timeline,
   }

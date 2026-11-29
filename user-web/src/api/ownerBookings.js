@@ -1,3 +1,4 @@
+import { toOwnerVoucher } from '../features/owner/components/OwnerVoucherNote'
 /** 2.3.15 — lịch sử đặt sân của chủ sân. */
 
 import { request } from './client'
@@ -66,6 +67,7 @@ export async function fetchBookingDetail(bookingId) {
     playerName: data.playerName,
     partnerName: data.partnerName ?? '',
     partnerStatus: data.partnerStatus ?? null,
+    voucher: toOwnerVoucher(data.voucher),
     playerPhone: data.playerPhone ?? '',
     slots: data.slots,
     totalAmount: Number(data.totalAmount ?? 0),
