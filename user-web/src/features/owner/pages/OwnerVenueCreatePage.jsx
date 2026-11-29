@@ -117,7 +117,7 @@ function CreateVenueForm({ options }) {
 function OwnerVenueCreatePage() {
   const { status, data, error, reload } = useApiResource(fetchVenueOptions, [])
   return (
-    <OwnerLayout eyebrow="2.3.3 · Thêm sân" title="Thêm sân cầu lông mới" description="Khai báo thông tin, vị trí và các sân con. Giờ hoạt động, bảng giá và hình ảnh được thiết lập sau khi tạo sân.">
+    <OwnerLayout eyebrow="Thêm sân" title="Thêm sân cầu lông mới" description="Khai báo thông tin, vị trí và các sân con. Giờ hoạt động, bảng giá và hình ảnh được thiết lập sau khi tạo sân.">
       {status === 'loading' && <OwnerLoading rows={3} />}
       {status === 'error' && <OwnerError message={error?.message} onRetry={reload} />}
       {status === 'success' && <CreateVenueForm options={data} />}

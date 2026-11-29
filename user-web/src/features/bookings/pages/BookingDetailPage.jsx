@@ -189,7 +189,7 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
       <AppHeader user={user} onLogout={onLogout} />
       <section className="mx-auto max-w-[1100px] px-4 py-7 md:px-6 md:py-10">
         <PageBackLink href="/bookings" label="Về lịch sử đặt sân" />
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">2.1.29–2.1.31 · Chi tiết booking</p><h1 className="mt-2 text-3xl font-semibold">{booking.bookingCode}</h1><p className="mt-2 text-sm font-medium text-stone-500">Tạo lúc {new Date(booking.createdAt).toLocaleString('vi-VN')}</p></div><BookingStatusBadge status={booking.status} /></div>
+        <div className="mt-6 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">Chi tiết booking</p><h1 className="mt-2 text-3xl font-semibold">{booking.bookingCode}</h1><p className="mt-2 text-sm font-medium text-stone-500">Tạo lúc {new Date(booking.createdAt).toLocaleString('vi-VN')}</p></div><BookingStatusBadge status={booking.status} /></div>
 
         <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="grid gap-6">

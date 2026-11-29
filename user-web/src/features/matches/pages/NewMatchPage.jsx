@@ -81,7 +81,7 @@ function NewMatchPage({ user, onLogout }) {
       <AppHeader user={user} onLogout={onLogout} />
       <section className="mx-auto max-w-[1100px] px-4 py-7 md:px-6 md:py-10">
         <PageBackLink href="/matches" label="Về danh sách trận" />
-        <div className="mt-6"><p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">2.2.37 · Tạo trận đấu</p><h1 className="mt-2 text-3xl font-semibold">Tạo trận đấu</h1><p className="mt-2 text-sm font-medium text-stone-500">Chọn nguồn trận, chia đội trước; tỷ số sẽ được ghi ở bước tiếp theo để các bên cùng xác nhận.</p></div>
+        <div className="mt-6"><p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">Tạo trận đấu</p><h1 className="mt-2 text-3xl font-semibold">Tạo trận đấu</h1><p className="mt-2 text-sm font-medium text-stone-500">Chọn nguồn trận, chia đội trước; tỷ số sẽ được ghi ở bước tiếp theo để các bên cùng xác nhận.</p></div>
 
         {setup.status === 'loading' && <StatePanel icon={LoaderCircle} spin title="Đang tải dữ liệu" description="Courtly đang lấy booking, sân và người chơi từ hệ thống." />}
         {setup.status === 'error' && <StatePanel icon={RotateCcw} title="Không tải được dữ liệu" description={setup.error} action="Thử lại" onAction={setup.reload} />}

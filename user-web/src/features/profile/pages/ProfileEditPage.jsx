@@ -98,7 +98,7 @@ function ProfileEditPage({ user, onLogout }) {
         <div className="mb-6 flex items-center gap-3 text-sm font-semibold text-emerald-700"><a href="/profile">Hồ sơ</a><ChevronRight className="size-4" /><span className="text-stone-500">Chỉnh sửa</span></div>
         <form className="overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-[0_16px_42px_rgba(25,70,48,0.09)]" onSubmit={handleSubmit}>
           <div className="border-b border-emerald-100 bg-[linear-gradient(130deg,#064e3b,#04793f)] px-6 py-7 text-white sm:px-8">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-lime-300">2.1.7 · Chỉnh sửa hồ sơ</p>
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-lime-300">Chỉnh sửa hồ sơ</p>
             <h1 className="mt-2 text-2xl font-semibold">Thông tin cá nhân</h1>
             <p className="mt-2 text-sm font-medium text-emerald-100/75">Thông tin này được dùng cho tài khoản, booking và hồ sơ người chơi.</p>
           </div>

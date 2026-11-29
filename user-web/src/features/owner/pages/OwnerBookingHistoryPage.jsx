@@ -42,7 +42,7 @@ function OwnerBookingHistoryPage() {
   const invalidRange = filters.from && filters.to && filters.to < filters.from
 
   return (
-    <OwnerLayout eyebrow="2.3.15 · Lịch sử đặt sân" title="Lịch sử đặt sân" description="Toàn bộ booking của các sân bạn quản lý, kèm trạng thái và tiến trình xử lý.">
+    <OwnerLayout eyebrow="Lịch sử đặt sân" title="Lịch sử đặt sân" description="Toàn bộ booking của các sân bạn quản lý, kèm trạng thái và tiến trình xử lý.">
       <OwnerCard>
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Nhóm trạng thái">
           {HISTORY_GROUPS.map((group) => (

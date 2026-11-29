@@ -40,7 +40,7 @@ function AdminDisputesPage() {
   }
 
   return (
-    <AdminLayout eyebrow="2.3.98 · Báo cáo đơn đặt sân" title="Báo cáo đơn đặt sân" description="Báo cáo của người chơi về đơn đặt sân. Xem giải trình của chủ sân và quyết định hoàn tiền.">
+    <AdminLayout eyebrow="Báo cáo đơn đặt sân" title="Báo cáo đơn đặt sân" description="Báo cáo của người chơi về đơn đặt sân. Xem giải trình của chủ sân và quyết định hoàn tiền.">
       <div className="mb-4 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit" role="group" aria-label="Kiểu xem">
         {[['list', 'Danh sách báo cáo'], ['venues', 'Theo sân']].map(([id, label]) => (
           <button key={id} type="button" aria-pressed={view === id} data-testid={`ad-view-${id}`} className={classNames('h-10 flex-1 whitespace-nowrap rounded-md px-4 text-sm font-semibold sm:flex-none', view === id ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100')}

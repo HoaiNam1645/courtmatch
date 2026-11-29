@@ -133,7 +133,7 @@ function BookingDisputePage({ bookingId, user, onLogout }) {
   return shell(
     <>
       <PageBackLink href={`/bookings/${bookingId}`} label="Về chi tiết đơn" />
-      <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">2.3.85 · Báo cáo về đơn đặt sân</p>
+      <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">Báo cáo về đơn đặt sân</p>
       <h1 className="mt-2 text-3xl font-semibold">Báo cáo vấn đề</h1>
       <p className="mt-2 text-sm font-medium text-stone-500" data-testid="dispute-booking">{booking.venue.name} · đơn {booking.bookingCode}</p>
 

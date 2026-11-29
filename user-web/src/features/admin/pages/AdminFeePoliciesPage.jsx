@@ -80,7 +80,7 @@ function AdminFeePoliciesPage() {
 
   return (
     <AdminLayout
-      eyebrow="2.3.39 – 2.3.41 · Phí nền tảng"
+      eyebrow="Phí nền tảng"
       title="Phí nền tảng"
       description="Chính sách hoa hồng Courtly thu từ chủ sân và ngưỡng hạn chế khi công nợ quá hạn."
       actions={data && <button type="button" className={`${primaryButtonClass} inline-flex items-center gap-2`} data-testid="fee-create-open" onClick={() => setCreating(true)}><Plus className="size-4" />Tạo chính sách mới</button>}

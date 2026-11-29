@@ -44,7 +44,7 @@ function AdminSettlementsPage() {
 
   return (
     <AdminLayout
-      eyebrow="2.3.45 – 2.3.46 · Công nợ hoa hồng"
+      eyebrow="Công nợ hoa hồng"
       title="Kỳ công nợ hoa hồng"
       description="Công nợ hoa hồng của từng chủ sân theo kỳ: số phải thu, đã thu, trạng thái và các booking cấu thành."
       actions={<button type="button" className={primaryButtonClass} data-testid="settlement-create" onClick={() => setCreating(true)}><Plus className="size-4" />Chốt kỳ</button>}

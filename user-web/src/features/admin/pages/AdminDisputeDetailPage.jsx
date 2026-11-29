@@ -64,7 +64,7 @@ function AdminDisputeDetailPage() {
   const adminEntries = data?.timeline.filter((entry) => entry.actor === 'admin' || entry.actor === 'system') ?? []
 
   return (
-    <AdminLayout eyebrow="2.3.99 · Chi tiết báo cáo" title="Chi tiết báo cáo đơn đặt sân" description="So sánh nội dung và bằng chứng của người chơi và chủ sân trước khi quyết định.">
+    <AdminLayout eyebrow="Chi tiết báo cáo" title="Chi tiết báo cáo đơn đặt sân" description="So sánh nội dung và bằng chứng của người chơi và chủ sân trước khi quyết định.">
       <Link to="/admin/disputes" className="mb-4 inline-block text-sm font-semibold text-slate-700 underline">Về danh sách báo cáo</Link>
       {status === 'loading' && <OwnerLoading rows={3} />}
       {status === 'error' && <OwnerError message={error?.status === 404 ? 'Không tìm thấy báo cáo.' : error?.message} onRetry={reload} />}

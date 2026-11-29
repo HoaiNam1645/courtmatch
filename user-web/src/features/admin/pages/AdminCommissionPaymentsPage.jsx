@@ -47,7 +47,7 @@ function AdminCommissionPaymentsPage() {
 
   return (
     <AdminLayout
-      eyebrow="2.3.47 – 2.3.50 · Thanh toán công nợ"
+      eyebrow="Thanh toán công nợ"
       actions={<button type="button" className={primaryButtonClass} data-testid="payment-record" onClick={() => setRecording(true)}><Plus className="size-4" />Ghi nhận thanh toán</button>}
       title="Thanh toán công nợ"
       description="Báo cáo chủ sân đã chuyển hoa hồng cho Courtly: đối chiếu số tiền, mã tham chiếu, bằng chứng rồi xác nhận, hoặc từ chối kèm lý do. Khoản chủ sân trả ngoài hệ thống thì ghi nhận trực tiếp."

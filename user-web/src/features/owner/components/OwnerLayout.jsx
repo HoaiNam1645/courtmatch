@@ -131,7 +131,7 @@ function OwnerLayout({ eyebrow, title, description, actions, children }) {
       <section className="mx-auto max-w-[1200px] px-4 py-7 md:px-6 md:py-9">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">{eyebrow}</p>}
+            {eyebrow && eyebrow.toLowerCase() !== String(title).toLowerCase() && <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">{eyebrow}</p>}
             <h1 className="mt-2 text-2xl font-semibold md:text-3xl">{title}</h1>
             {description && <p className="mt-2 max-w-2xl text-sm font-medium text-stone-500">{description}</p>}
           </div>

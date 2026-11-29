@@ -28,7 +28,7 @@ function DoubleTeamHistoryPage({ user, onLogout }) {
       <section className="bg-emerald-950 px-4 pb-16 pt-9 text-white md:px-6">
         <div className="mx-auto max-w-[1080px]">
           <a href="/partners/double-teams" className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-100/70"><ArrowLeft className="size-4" />Về chia đội</a>
-          <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-lime-300">2.3.76 · Lịch sử chia đội</p>
+          <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-lime-300">Lịch sử chia đội</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Các lần chia đội của bạn</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/70">Xem lại đề xuất đã tạo, mới nhất ở trên cùng.</p>
         </div>

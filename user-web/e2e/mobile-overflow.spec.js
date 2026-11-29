@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { loginByApi, runSql, SEED_ADMIN_EMAIL, SEED_OWNER_EMAIL } from './helpers'
 
-// S11: mọi màn của mọi vai trò vừa màn hình 390px. Nội dung bị khung giấu đi (overflow hidden) cũng tính là lỗi,
+// S11: mọi màn của mọi vai trò vừa màn hình 390px và không hiện mã chức năng nội bộ ("2.3.15 · ..."). Nội dung bị khung giấu đi (overflow hidden) cũng tính là lỗi,
 // chỉ bỏ qua vùng cuộn ngang có chủ đích (overflow-x auto/scroll) và ô bản đồ.
 const MOBILE = { width: 390, height: 844 }
 const PLAYER = 'an.nguyen@example.com'
@@ -27,7 +27,8 @@ async function overflowOf(page, route) {
         culprits.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} "${(el.innerText || '').slice(0, 30)}"`)
       }
     }
-    return { scrollWidth: document.body.scrollWidth, culprits: culprits.slice(0, 3) }
+    const featureCode = document.body.innerText.match(/\b2\.[1-3]\.\d{1,3}\b/)
+    return { scrollWidth: document.body.scrollWidth, culprits: culprits.slice(0, 3), featureCode: featureCode?.[0] }
   }, MOBILE.width)
 }
 
@@ -36,6 +37,7 @@ async function expectFits(page, routes) {
   for (const route of routes) {
     const result = await overflowOf(page, route)
     if (result.scrollWidth > MOBILE.width + 1 || result.culprits.length) problems.push(`${route} (${result.scrollWidth}px): ${result.culprits.join(' | ')}`)
+    if (result.featureCode) problems.push(`${route}: hiện mã chức năng ${result.featureCode}`)
   }
   expect(problems, problems.join('\n')).toEqual([])
 }

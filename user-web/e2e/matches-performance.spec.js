@@ -89,7 +89,7 @@ test.describe.serial('2.2.37 - 2.2.42 match management', () => {
     await page.getByRole('button', { name: 'Đã xác nhận' }).click()
     await expect(page.locator(`a[href="${matchPath}"]`)).toBeVisible()
     await expect(page.locator(`a[href="${matchPath}"]`).getByTestId('match-not-rated')).toHaveText('Không tính Elo')
-    await expect(page.getByText('2.2.42 · Lịch sử trận đấu')).toBeVisible()
+    await expect(page.getByText('Lịch sử trận đấu', { exact: true })).toBeVisible()
     assertNoErrors()
   })
 

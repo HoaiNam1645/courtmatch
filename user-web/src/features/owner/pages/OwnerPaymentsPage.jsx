@@ -64,7 +64,7 @@ function OwnerPaymentsPage() {
   const total = Object.values(counts).reduce((sum, value) => sum + value, 0)
 
   return (
-    <OwnerLayout eyebrow="2.3.16 · Thanh toán trực tiếp" title="Thanh toán trực tiếp" description="Theo dõi các khoản người chơi thanh toán trực tiếp cho sân của bạn.">
+    <OwnerLayout eyebrow="Thanh toán trực tiếp" title="Thanh toán trực tiếp" description="Theo dõi các khoản người chơi thanh toán trực tiếp cho sân của bạn.">
       <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-100 bg-white p-4 text-sm font-medium text-stone-600">
         <Info className="mt-0.5 size-4 shrink-0 text-emerald-700" />
         Courtly không nhận, giữ hay chi trả tiền sân nên không có số dư ở đây. Khi người chơi báo đã chuyển tiền, hãy đối chiếu tài khoản của bạn rồi xác nhận đã thu hoặc từ chối kèm lý do.

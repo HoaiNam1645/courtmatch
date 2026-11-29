@@ -42,7 +42,7 @@ function PartnerRequestsPage({ user, onLogout }) {
         <div className="mx-auto max-w-[1080px]">
           <a href="/partners" className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-100/70"><ArrowLeft className="size-4" />Về tìm đối tác</a>
           <div className="mt-7 flex flex-wrap items-end justify-between gap-5">
-            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-lime-300">2.2.32–2.2.35 · Yêu cầu ghép cặp</p><h1 className="mt-3 text-4xl font-semibold tracking-tight">Quản lý lời mời ghép cặp</h1><p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/70">Theo dõi lời mời đã nhận, lời mời đã gửi và xử lý đúng trạng thái ở một nơi.</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-lime-300">Yêu cầu ghép cặp</p><h1 className="mt-3 text-4xl font-semibold tracking-tight">Quản lý lời mời ghép cặp</h1><p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/70">Theo dõi lời mời đã nhận, lời mời đã gửi và xử lý đúng trạng thái ở một nơi.</p></div>
             <div className="flex gap-2"><a href="/partners/connections" className="inline-flex h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-semibold text-white">Đối tác đã ghép</a><a href="/partners" className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime-300 px-5 text-sm font-semibold text-emerald-950"><Search className="size-4" />Tìm thêm đối tác</a></div>
           </div>
         </div>

@@ -33,7 +33,7 @@ function AdminReviewReportsPage() {
   }
 
   return (
-    <AdminLayout eyebrow={kind === 'venue' ? '2.3.84 · Báo cáo đánh giá sân' : '2.3.37 · Báo cáo đánh giá'} title={kind === 'venue' ? 'Báo cáo đánh giá sân' : 'Báo cáo đánh giá đối tác'} description={kind === 'venue' ? 'Đánh giá sân bị chủ sân báo cáo: ẩn khỏi trang sân, giữ nguyên hoặc khôi phục đánh giá đã ẩn.' : 'Xem xét đánh giá bị báo cáo: gỡ khỏi hồ sơ hoặc giữ nguyên.'}>
+    <AdminLayout eyebrow={kind === 'venue' ? 'Báo cáo đánh giá sân' : 'Báo cáo đánh giá'} title={kind === 'venue' ? 'Báo cáo đánh giá sân' : 'Báo cáo đánh giá đối tác'} description={kind === 'venue' ? 'Đánh giá sân bị chủ sân báo cáo: ẩn khỏi trang sân, giữ nguyên hoặc khôi phục đánh giá đã ẩn.' : 'Xem xét đánh giá bị báo cáo: gỡ khỏi hồ sơ hoặc giữ nguyên.'}>
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       <div className="mb-4 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit" role="group" aria-label="Loại đánh giá">
         {Object.values(REVIEW_KINDS).map((item) => (

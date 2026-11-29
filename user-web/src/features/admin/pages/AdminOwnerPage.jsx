@@ -97,7 +97,7 @@ function AdminOwnerPage() {
   const view = override ?? data
 
   return (
-    <AdminLayout eyebrow="2.3.32 · Chủ sân" title="Chủ sân" description="Hệ thống hiện chỉ có một chủ sân đối tác. Xem hồ sơ, tổng quan và quyết định xác minh.">
+    <AdminLayout eyebrow="Chủ sân" title="Chủ sân" description="Hệ thống hiện chỉ có một chủ sân đối tác. Xem hồ sơ, tổng quan và quyết định xác minh.">
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       {status === 'loading' && <OwnerLoading rows={3} />}
       {status === 'error' && <OwnerError message={error?.message} onRetry={reload} />}

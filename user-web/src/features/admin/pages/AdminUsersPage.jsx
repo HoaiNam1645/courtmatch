@@ -32,7 +32,7 @@ function AdminUsersPage() {
   }
 
   return (
-    <AdminLayout eyebrow="2.3.28 · Tài khoản" title="Quản lý tài khoản" description="Tìm, xem và khóa hoặc kích hoạt tài khoản người dùng.">
+    <AdminLayout eyebrow="Tài khoản" title="Quản lý tài khoản" description="Tìm, xem và khóa hoặc kích hoạt tài khoản người dùng.">
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       <OwnerCard>
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Trạng thái tài khoản">

@@ -36,7 +36,7 @@ function AdminMatchingPage() {
   const problem = customProblem(preset, range)
 
   return (
-    <AdminLayout eyebrow="2.3.70 - 2.3.76 · Ghép cặp" title="Phân tích ghép cặp" description="Đo chất lượng gợi ý đối tác và chia đội bằng kết quả thật. Dữ liệu mẫu (@bwf.example) không được tính.">
+    <AdminLayout eyebrow="Ghép cặp" title="Phân tích ghép cặp" description="Đo chất lượng gợi ý đối tác và chia đội bằng kết quả thật. Dữ liệu mẫu (@bwf.example) không được tính.">
       <div className="mb-4 flex max-w-full gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-1" role="tablist" aria-label="Nội dung phân tích">
         {TABS.map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} data-testid={`mt-tab-${item.id}`} className={classNames('h-9 shrink-0 whitespace-nowrap rounded-md px-4 text-sm font-semibold', tab === item.id ? 'bg-slate-800 text-white' : 'text-slate-600 hover:bg-slate-100')} onClick={() => setParams({ tab: item.id })}>{item.label}</button>

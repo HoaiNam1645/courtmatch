@@ -23,7 +23,7 @@ function DisputesPage({ user, onLogout }) {
       <AppHeader user={user} onLogout={onLogout} />
       <section className="mx-auto max-w-[900px] px-4 py-7 md:px-6 md:py-10">
         <PageBackLink href="/profile" label="Về hồ sơ" />
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">2.3.89 · Báo cáo đã gửi</p>
+        <p className="mt-6 text-xs font-bold uppercase tracking-[0.15em] text-emerald-600">Báo cáo đã gửi</p>
         <h1 className="mt-2 text-3xl font-semibold">Báo cáo của tôi</h1>
         <p className="mt-2 text-sm font-medium text-stone-500">Các báo cáo vấn đề về đơn đặt sân bạn đã gửi và tiến trình xử lý.</p>
 

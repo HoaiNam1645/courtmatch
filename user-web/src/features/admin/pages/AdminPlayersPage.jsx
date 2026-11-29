@@ -30,7 +30,7 @@ function AdminPlayersPage() {
   }
 
   return (
-    <AdminLayout eyebrow="2.3.31 · Người chơi" title="Tài khoản người chơi" description="Tìm, xem hồ sơ và khóa hoặc mở khóa tài khoản người chơi.">
+    <AdminLayout eyebrow="Người chơi" title="Tài khoản người chơi" description="Tìm, xem hồ sơ và khóa hoặc mở khóa tài khoản người chơi.">
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       <OwnerCard>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

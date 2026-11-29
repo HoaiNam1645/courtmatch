@@ -175,29 +175,29 @@ function ProfilePreferencesPage({ user, onLogout }) {
 
         <div className="grid gap-6">
           <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)] sm:p-6">
-            <ProfileSectionTitle icon={Award} eyebrow="2.1.8 · Kỹ năng" title="Trình độ hiện tại" action={profile.skillScore == null ? 'Chưa có điểm kỹ năng' : `Điểm kỹ năng ${profile.skillScore}`} />
+            <ProfileSectionTitle icon={Award} eyebrow="Kỹ năng" title="Trình độ hiện tại" action={profile.skillScore == null ? 'Chưa có điểm kỹ năng' : `Điểm kỹ năng ${profile.skillScore}`} />
             <div className="mt-5 grid gap-3 md:grid-cols-2">{skillOptions.map((option) => <button key={option.id} className={classNames('flex items-start gap-4 rounded-lg border p-4 text-left transition', profile.skillLevel === option.id ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-400' : 'border-stone-200 hover:border-emerald-200')} onClick={() => selectPreference('skillLevel', option.id)}><span className={classNames('mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2', profile.skillLevel === option.id ? 'border-emerald-500' : 'border-stone-300')}>{profile.skillLevel === option.id && <span className="size-3 rounded-full bg-emerald-500" />}</span><span><span className="block text-sm font-semibold text-emerald-950">{option.label}</span><span className="mt-1 block text-xs font-medium leading-5 text-stone-500">{option.description}</span></span></button>)}</div>
             <div className="mt-5 border-t border-emerald-100 pt-5"><p className="text-sm font-semibold">Tay thuận</p><div className="mt-3 flex gap-3">{handOptions.map((option) => <button key={option.id} type="button" className={classNames('h-11 flex-1 rounded-lg border text-sm font-semibold', profile.dominantHand === option.id ? 'border-emerald-600 bg-emerald-700 text-white' : 'border-stone-200 text-stone-500')} onClick={() => selectPreference('dominantHand', option.id)}>{option.label}</button>)}</div></div>
           </section>
 
           <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)] sm:p-6">
-            <ProfileSectionTitle icon={Target} eyebrow="2.1.9 · Sở thích" title="Phong cách chơi" />
+            <ProfileSectionTitle icon={Target} eyebrow="Sở thích" title="Phong cách chơi" />
             <div className="mt-5 grid gap-3 md:grid-cols-3">{playingStyleOptions.map((option) => <button key={option.id} className={classNames('rounded-lg border p-4 text-left', profile.playingStyle === option.id ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-400' : 'border-stone-200')} onClick={() => selectPreference('playingStyle', option.id)}><span className="flex items-center justify-between"><span className="text-sm font-semibold">{option.label}</span>{profile.playingStyle === option.id && <CheckCircle2 className="size-5 text-emerald-600" />}</span><span className="mt-2 block text-xs font-medium leading-5 text-stone-500">{option.description}</span></button>)}</div>
           </section>
 
           <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)] sm:p-6">
-            <ProfileSectionTitle icon={Users} eyebrow="2.1.12 · Hình thức" title="Bạn thích chơi theo hình thức nào?" />
+            <ProfileSectionTitle icon={Users} eyebrow="Hình thức" title="Bạn thích chơi theo hình thức nào?" />
             <div className="mt-5 grid gap-3 sm:grid-cols-3">{playTypeOptions.map((option) => { const Icon = option.icon; const active = profile.preferredPlayType === option.id; return <button key={option.id} className={classNames('flex items-center gap-3 rounded-lg border p-4 text-left', active ? 'border-emerald-500 bg-emerald-700 text-white ring-1 ring-emerald-400' : 'border-stone-200 text-emerald-950')} onClick={() => selectPreference('preferredPlayType', option.id)}><span className={classNames('grid size-10 place-items-center rounded-lg', active ? 'bg-white/15' : 'bg-emerald-50 text-emerald-700')}><Icon className="size-5" /></span><span className="text-sm font-semibold">{option.label}</span></button> })}</div>
           </section>
 
           <section id="availability" className="scroll-mt-24 rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)] sm:p-6">
-            <ProfileSectionTitle icon={CalendarDays} eyebrow="2.1.10 · Thời gian" title="Khung giờ chơi ưu tiên" />
+            <ProfileSectionTitle icon={CalendarDays} eyebrow="Thời gian" title="Khung giờ chơi ưu tiên" />
             <div className="mt-5 grid grid-cols-7 gap-2">{weekDays.map((day) => { const active = profile.availability.some((slot) => slot.day === day.value); return <button key={day.value} className={classNames('h-12 rounded-lg text-sm font-semibold ring-1', active ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-stone-50 text-stone-400 ring-stone-200')} onClick={() => toggleDay(day.value)} title={day.label}>{day.short}</button> })}</div>
             <div className="mt-5 grid gap-3">{profile.availability.map((slot) => <div key={slot.day} className="grid items-center gap-3 rounded-lg bg-emerald-50/70 p-4 ring-1 ring-emerald-100 sm:grid-cols-[140px_1fr_auto_1fr]"><p className="text-sm font-semibold">{weekDays.find((day) => day.value === slot.day)?.label}</p><input className="h-10 rounded-lg border border-emerald-100 bg-white px-3 text-sm font-semibold outline-none focus:border-emerald-500" type="time" value={slot.startTime} onChange={(event) => updateSlot(slot.day, 'startTime', event.target.value)} /><span className="text-center text-xs font-medium text-stone-400">đến</span><input className="h-10 rounded-lg border border-emerald-100 bg-white px-3 text-sm font-semibold outline-none focus:border-emerald-500" type="time" value={slot.endTime} onChange={(event) => updateSlot(slot.day, 'endTime', event.target.value)} /></div>)}</div>
           </section>
 
           <section id="locations" className="scroll-mt-24 rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)] sm:p-6">
-            <ProfileSectionTitle icon={MapPinned} eyebrow="2.1.11 · Địa điểm" title="Khu vực chơi ưu tiên" />
+            <ProfileSectionTitle icon={MapPinned} eyebrow="Địa điểm" title="Khu vực chơi ưu tiên" />
             <div className="mt-5 grid gap-4">
               {profile.locations.length === 0 && (
                 <p className="rounded-lg bg-stone-50 p-4 text-sm font-medium text-stone-500">

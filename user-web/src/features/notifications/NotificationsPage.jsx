@@ -14,16 +14,16 @@ function NotificationsPage() {
   const { user, logout } = useApp()
   if (!user) return <Navigate to="/login" replace />
   if (isAdmin(user)) {
-    return <AdminLayout eyebrow="2.3.61 – 2.3.62" title={TITLE} description={DESCRIPTION}><NotificationsPanel /></AdminLayout>
+    return <AdminLayout eyebrow="Thông báo" title={TITLE} description={DESCRIPTION}><NotificationsPanel /></AdminLayout>
   }
   if (isOwner(user)) {
-    return <OwnerLayout eyebrow="2.3.61 – 2.3.62" title={TITLE} description={DESCRIPTION}><NotificationsPanel /></OwnerLayout>
+    return <OwnerLayout eyebrow="Thông báo" title={TITLE} description={DESCRIPTION}><NotificationsPanel /></OwnerLayout>
   }
   return (
     <main className="min-h-screen bg-[linear-gradient(145deg,#edf8f2,#fbfcf8)] pb-24 text-emerald-950">
       <AppHeader user={user} onLogout={logout} />
       <section className="mx-auto max-w-[920px] px-4 py-8 md:px-6">
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">2.3.61 – 2.3.62</p>
+        <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">Thông báo</p>
         <h1 className="mt-2 text-3xl font-semibold">{TITLE}</h1>
         <p className="mt-2 text-sm font-medium text-stone-500">{DESCRIPTION}</p>
         <div className="mt-6"><NotificationsPanel /></div>

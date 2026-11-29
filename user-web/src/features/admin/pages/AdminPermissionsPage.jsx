@@ -127,7 +127,7 @@ function AdminPermissionsPage() {
   const [override, setOverride] = useState(null)
 
   return (
-    <AdminLayout eyebrow="2.3.30 · Quyền" title="Vai trò và quyền" description="Bật hoặc tắt quyền chi tiết của từng vai trò. Người dùng nhận quyền qua vai trò của mình.">
+    <AdminLayout eyebrow="Quyền" title="Vai trò và quyền" description="Bật hoặc tắt quyền chi tiết của từng vai trò. Người dùng nhận quyền qua vai trò của mình.">
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       <OwnerCard>
         {status === 'loading' && <OwnerLoading rows={3} />}

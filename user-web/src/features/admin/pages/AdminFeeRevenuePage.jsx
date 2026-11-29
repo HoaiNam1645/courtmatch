@@ -93,7 +93,7 @@ function AdminFeeRevenuePage() {
   const summary = data?.summary
 
   return (
-    <AdminLayout eyebrow="2.3.42 · Doanh thu phí" title="Doanh thu phí nền tảng" description="Hoa hồng Courtly thu từ chủ sân, tính từ hoa hồng từng booking. Courtly không giữ tiền sân của người chơi nên đây không phải tổng doanh thu đặt sân.">
+    <AdminLayout eyebrow="Doanh thu phí" title="Doanh thu phí nền tảng" description="Hoa hồng Courtly thu từ chủ sân, tính từ hoa hồng từng booking. Courtly không giữ tiền sân của người chơi nên đây không phải tổng doanh thu đặt sân.">
       <OwnerCard>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-slate-200 p-1" role="group" aria-label="Khoảng thời gian">

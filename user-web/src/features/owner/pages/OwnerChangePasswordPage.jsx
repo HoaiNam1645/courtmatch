@@ -107,7 +107,7 @@ function OwnerChangePasswordPage() {
 
   return (
     <OwnerLayout
-      eyebrow="2.3.1 · Tài khoản chủ sân"
+      eyebrow="Tài khoản chủ sân"
       title="Đổi mật khẩu"
       description={required
         ? 'Tài khoản đang dùng mật khẩu tạm do quản trị viên cấp. Hãy đặt mật khẩu mới trước khi vào trang quản lý sân.'

@@ -103,7 +103,7 @@ function AdminStatsPage() {
   const overview = data?.overview
 
   return (
-    <AdminLayout eyebrow="2.3.38 · Thống kê" title="Thống kê hệ thống" description="Số liệu tổng quan và xu hướng của toàn hệ thống, tính từ dữ liệu gốc theo giờ Việt Nam.">
+    <AdminLayout eyebrow="Thống kê" title="Thống kê hệ thống" description="Số liệu tổng quan và xu hướng của toàn hệ thống, tính từ dữ liệu gốc theo giờ Việt Nam.">
       {status === 'loading' && <OwnerLoading rows={3} />}
       {status === 'error' && <OwnerError message={error?.message} onRetry={reload} />}
       {overview && (

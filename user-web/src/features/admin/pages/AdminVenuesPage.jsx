@@ -30,7 +30,7 @@ function AdminVenuesPage() {
   }
 
   return (
-    <AdminLayout eyebrow="2.3.34 · Duyệt sân" title="Duyệt sân cầu lông" description="Xem sân chủ sân gửi lên và duyệt để hiển thị cho người chơi.">
+    <AdminLayout eyebrow="Duyệt sân" title="Duyệt sân cầu lông" description="Xem sân chủ sân gửi lên và duyệt để hiển thị cho người chơi.">
       {notice && <p role="status" className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" data-testid="admin-notice"><CheckCircle2 className="mt-0.5 size-4 shrink-0" />{notice}</p>}
       <OwnerCard>
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Trạng thái duyệt">
