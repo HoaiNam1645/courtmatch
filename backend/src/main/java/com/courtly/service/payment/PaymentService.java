@@ -18,6 +18,7 @@ import com.courtly.domain.payment.Payment;
 import com.courtly.domain.payment.PaymentRepository;
 import com.courtly.domain.payment.PaymentStatusHistory;
 import com.courtly.domain.payment.PaymentStatusHistoryRepository;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -43,6 +44,7 @@ public class PaymentService {
     private final PaymentStatusHistoryRepository historyRepository;
     private final CourtOwnerProfileRepository ownerProfileRepository;
     private final UserRepository userRepository;
+    private final com.courtly.domain.payment.RefundRepository refundRepository;
 
     /** Creates payment instructions only after the owner accepts the booking. */
     public Payment createFor(Booking booking, Instant now) {
@@ -168,6 +170,48 @@ public class PaymentService {
     public static boolean isHeldForCash(Payment payment) {
         return payment.getStatus() == PaymentStatus.AWAITING_PAYMENT && CASH.equals(payment.getMethod())
                 && payment.getExpiredAt() == null;
+    }
+
+    /** Khoan thanh toan moi nhat cua booking (neu chu san da chap nhan). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Payment> latestForBooking(UUID bookingId) {
+        return paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId);
+    }
+
+    /**
+     * S4 - nguoi choi huy booking: khoan chua thu thi dong lai (cancelled); khoan da thu thi tao khoan hoan cho chu san hoan
+     * truc tiep (luong 2.3.108). Goi trong transaction huy booking.
+     *
+     * @return khoan hoan vua tao, hoac null neu khong co gi phai hoan
+     */
+    @Transactional
+    public com.courtly.domain.payment.Refund settleForCancelledBooking(Booking booking, BigDecimal refundAmount, int refundPercent,
+                                                                       User player, Instant now) {
+        Payment payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(booking.getId()).orElse(null);
+        if (payment == null) {
+            return null;
+        }
+        if (payment.getStatus() == PaymentStatus.CONFIRMED) {
+            if (refundAmount == null || refundAmount.signum() <= 0) {
+                return null;
+            }
+            com.courtly.domain.payment.Refund refund = new com.courtly.domain.payment.Refund();
+            refund.setId(UUID.randomUUID());
+            refund.setPayment(payment);
+            refund.setBooking(booking);
+            refund.setAmount(refundAmount);
+            refund.setStatus(com.courtly.common.enums.RefundStatus.AWAITING_OWNER_REFUND);
+            refund.setRequestedBy(player);
+            refund.setReason("Nguoi choi huy truoc gio choi, hoan " + refundPercent + "%");
+            return refundRepository.saveAndFlush(refund);
+        }
+        if (payment.getStatus() == PaymentStatus.AWAITING_PAYMENT || payment.getStatus() == PaymentStatus.REJECTED) {
+            PaymentStatus previous = payment.getStatus();
+            payment.setStatus(PaymentStatus.CANCELLED);
+            payment.setExpiredAt(null);
+            addHistory(payment, previous, PaymentStatus.CANCELLED, "Booking bi nguoi choi huy", player, now);
+        }
+        return null;
     }
 
     /** Owner confirms receipt; this is the only payment action that confirms the booking. */

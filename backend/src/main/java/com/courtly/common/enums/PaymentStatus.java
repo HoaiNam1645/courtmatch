@@ -13,7 +13,9 @@ public enum PaymentStatus implements PersistableEnum {
     EXPIRED("expired"),
     DISPUTED("disputed"),
     PARTIALLY_REFUNDED("partially_refunded"),
-    REFUNDED("refunded");
+    REFUNDED("refunded"),
+    /** S4 - booking bi huy truoc khi tien duoc thu: khoan thanh toan dong lai, khong con cho thanh toan. */
+    CANCELLED("cancelled");
 
     private final String value;
 

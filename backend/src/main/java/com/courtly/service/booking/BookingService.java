@@ -83,6 +83,7 @@ public class BookingService {
     private final com.courtly.domain.review.ReportRepository reportRepository;
     private final com.courtly.service.review.VenueReviewService reviewService;
     private final com.courtly.domain.venue.VenueOperatingHoursRepository operatingHoursRepository;
+    private final CancellationPolicy cancellationPolicy;
 
     /**
      * Tao yeu cau dat san (2.1.28).
@@ -265,12 +266,10 @@ public class BookingService {
         Booking booking = requireOwnBooking(userId, bookingId);
         Instant now = Instant.now();
 
-        if (!isCancellable(booking, now)) {
-            throw ApiException.conflict(ErrorCode.BOOKING_NOT_CANCELLABLE,
-                    booking.getStatus() == BookingStatus.CANCELLED
-                            ? "Don nay da duoc huy truoc do."
-                            : "Don nay khong con huy duoc.",
-                    Map.of());
+        // S4 - moc huy va muc hoan theo gio choi; so tien hoan luon tinh lai o server.
+        CancellationPolicy.Quote quote = cancellationQuote(booking, now);
+        if (!quote.cancellable()) {
+            throw ApiException.conflict(ErrorCode.BOOKING_NOT_CANCELLABLE, quote.reason(), Map.of());
         }
 
         BookingStatus previous = booking.getStatus();
@@ -280,24 +279,20 @@ public class BookingService {
         booking.setCancellationReason(request.reason());
         // Doi trang thai tung khung gio de giai phong cho cho nguoi khac dat.
         booking.getItems().forEach(item -> item.setStatus(BookingItemStatus.CANCELLED));
-        addHistory(booking, previous, BookingStatus.CANCELLED, request.reason(), booking.getUser(), now);
-        bookingNotifier.cancelledByPlayer(booking);
+        String note = quote.paid()
+                ? "%s (hoan %d%%: %s d)".formatted(request.reason(), quote.refundPercent(), quote.refundAmount().toPlainString())
+                : request.reason();
+        addHistory(booking, previous, BookingStatus.CANCELLED, note, booking.getUser(), now);
+        paymentService.settleForCancelledBooking(booking, quote.refundAmount(), quote.refundPercent(), booking.getUser(), now);
+        bookingNotifier.cancelledByPlayer(booking, quote.refundAmount(), quote.refundPercent());
 
         bookingRepository.save(booking);
         log.info("Huy don {}", booking.getBookingCode());
         return toDetail(booking, now, true);
     }
 
-    /** Chi don chua toi gio choi va dang o trang thai con huy duoc. */
-    private boolean isCancellable(Booking booking, Instant now) {
-        boolean statusAllows = booking.getStatus() == BookingStatus.PENDING_OWNER_CONFIRMATION
-                || booking.getStatus() == BookingStatus.AWAITING_PAYMENT
-                || booking.getStatus() == BookingStatus.CONFIRMED;
-        Instant firstStart = booking.getItems().stream()
-                .map(BookingItem::getStartTime)
-                .min(Comparator.naturalOrder())
-                .orElse(null);
-        return statusAllows && firstStart != null && firstStart.isAfter(now);
+    private CancellationPolicy.Quote cancellationQuote(Booking booking, Instant now) {
+        return cancellationPolicy.quote(booking, paymentService.latestForBooking(booking.getId()).orElse(null), now);
     }
 
     private Booking requireOwnBooking(UUID userId, UUID bookingId) {
@@ -392,6 +387,7 @@ public class BookingService {
         Venue venue = booking.getVenue();
         BookingDispute activeDispute = forBooker ? disputeService.findActive(booking.getId()).orElse(null) : null;
         String coverImageUrl = coversFor(List.of(booking)).get(venue.getId());
+        CancellationPolicy.Quote cancellation = cancellationQuote(booking, now);
 
         return new BookingDetailResponse(
                 booking.getId(),
@@ -407,7 +403,7 @@ public class BookingService {
                 booking.getCancelledAt(),
                 booking.getCancellationReason(),
                 booking.getCreatedAt(),
-                isCancellable(booking, now),
+                cancellation.cancellable(),
                 new BookingDetailResponse.VenueInfo(
                         venue.getId(), venue.getSlug(), venue.getName(),
                         venue.getAddress(), venue.getPhone(), coverImageUrl,
@@ -430,7 +426,10 @@ public class BookingService {
                 forBooker && BookingDisputeService.REPORTABLE.contains(booking.getStatus()) ? disputeService.reportDeadline(booking) : null,
                 forBooker && disputeService.hasConfirmedPayment(booking.getId()),
                 activeDispute == null ? null : new BookingDetailResponse.Dispute(activeDispute.getId(), activeDispute.getStatus(),
-                        activeDispute.getCategory(), activeDispute.getCreatedAt(), activeDispute.getOwnerResponseDeadline()));
+                        activeDispute.getCategory(), activeDispute.getCreatedAt(), activeDispute.getOwnerResponseDeadline()),
+                !forBooker ? null : new BookingDetailResponse.Cancellation(cancellation.cancellable(), cancellation.reason(),
+                        cancellation.paid(), cancellation.paidAmount(), cancellation.refundPercent(), cancellation.refundAmount(),
+                        cancellation.fullRefundUntil(), cancellation.cancelUntil()));
     }
 
     /** Owner accepts the request and opens the direct-payment step. */

@@ -40,6 +40,17 @@ function toUiBooking(booking) {
     createdAt: booking.createdAt,
     // Server quyết định có huỷ được không; giao diện không tự suy từ trạng thái.
     cancellable: Boolean(booking.cancellable),
+    // S4: được hủy không và được hoàn bao nhiêu nếu hủy ngay lúc này (server tính).
+    cancellation: booking.cancellation ? {
+      cancellable: Boolean(booking.cancellation.cancellable),
+      reason: booking.cancellation.reason ?? '',
+      paid: Boolean(booking.cancellation.paid),
+      paidAmount: Number(booking.cancellation.paidAmount ?? 0),
+      refundPercent: Number(booking.cancellation.refundPercent ?? 0),
+      refundAmount: Number(booking.cancellation.refundAmount ?? 0),
+      fullRefundUntil: booking.cancellation.fullRefundUntil ?? null,
+      cancelUntil: booking.cancellation.cancelUntil ?? null,
+    } : null,
     // 2.3.85: báo cáo vấn đề về đơn; server quyết định có báo cáo được không (đúng trạng thái, còn hạn, chưa có báo cáo đang xử lý).
     canReportIssue: Boolean(booking.canReportIssue),
     reportDeadline: booking.reportDeadline ?? null,

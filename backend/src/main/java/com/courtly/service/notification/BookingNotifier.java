@@ -72,13 +72,22 @@ public class BookingNotifier {
     }
 
     /** 2.3.54 - nguoi choi huy dat san: bao cho chu san de giai phong lich va khong cho doi vo ich. */
-    public void cancelledByPlayer(Booking booking) {
+    public void cancelledByPlayer(Booking booking, java.math.BigDecimal refundAmount, int refundPercent) {
         String reason = booking.getCancellationReason() == null || booking.getCancellationReason().isBlank()
                 ? "" : " Lý do: " + booking.getCancellationReason().trim() + ".";
-        notifications.send(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_CANCELLED, "Người chơi đã hủy đặt sân",
-                "%s đã hủy booking %s tại %s lúc %s.%s".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
-                        booking.getVenue().getName(), when(booking), reason),
+        // S4 - booking da thu tien: noi ro chu san phai hoan bao nhieu de khong ai phai doan.
+        String refund = refundAmount == null || refundAmount.signum() <= 0 ? ""
+                : " Bạn cần hoàn %s (%d%% số đã thu) trực tiếp cho người chơi và báo lại trên hệ thống."
+                        .formatted(money(refundAmount), refundPercent);
+        notifications.send(booking.getVenue().getOwner().getId(), NotificationType.BOOKING_CANCELLED,
+                refund.isEmpty() ? "Người chơi đã hủy đặt sân" : "Người chơi hủy đặt sân, cần hoàn tiền",
+                "%s đã hủy booking %s tại %s lúc %s.%s%s".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
+                        booking.getVenue().getName(), when(booking), reason, refund),
                 "/owner/bookings?booking=" + booking.getId(), extra(booking));
+    }
+
+    private static String money(java.math.BigDecimal amount) {
+        return String.format(java.util.Locale.ROOT, "%,d", amount.longValue()).replace(',', '.') + "đ";
     }
 
     /**

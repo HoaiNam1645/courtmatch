@@ -1,3 +1,4 @@
+import { RefundPanel } from '../../disputes/RefundPanel'
 import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { bookingStatusMeta } from '../../../api/ownerBookingRequests'
@@ -48,6 +49,8 @@ function BookingDetailDrawer({ bookingId, onClose }) {
               {data.rejectionReason && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">Lý do từ chối: {data.rejectionReason}</p>}
               {data.cancellationReason && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-800">Lý do hủy: {data.cancellationReason}</p>}
             </section>
+
+            {data.status === 'cancelled' && <RefundPanel bookingId={bookingId} role="owner" onOpen={(url) => window.open(url, '_blank', 'noopener')} />}
 
             <section>
               <h3 className="text-sm font-semibold text-emerald-950">Thanh toán trực tiếp</h3>

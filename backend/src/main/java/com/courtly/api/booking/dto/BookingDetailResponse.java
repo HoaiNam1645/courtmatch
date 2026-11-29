@@ -33,7 +33,19 @@ public record BookingDetailResponse(UUID id,
                                     boolean canReportIssue,
                                     Instant reportDeadline,
                                     boolean canRequestRefund,
-                                    Dispute dispute) {
+                                    Dispute dispute,
+                                    Cancellation cancellation) {
+
+    /**
+     * S4 - huy duoc khong va duoc hoan bao nhieu neu huy ngay luc nay (chi tra cho nguoi dat).
+     *
+     * @param refundPercent   100, 50 hoac 0 (chua tra tien)
+     * @param fullRefundUntil han cuoi con duoc hoan 100%
+     * @param cancelUntil     han cuoi con huy duoc
+     */
+    public record Cancellation(boolean cancellable, String reason, boolean paid, java.math.BigDecimal paidAmount, int refundPercent,
+                               java.math.BigDecimal refundAmount, Instant fullRefundUntil, Instant cancelUntil) {
+    }
 
     /** Bao cao dang xu ly cua don nay (2.3.85); null khi khong co. */
     public record Dispute(UUID id, String status, String category, Instant createdAt, Instant ownerResponseDeadline) {

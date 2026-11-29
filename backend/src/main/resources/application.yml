@@ -87,6 +87,11 @@ courtly:
   partner-requests:
     # Thoi gian cho nguoi nhan phan hoi, qua han thi yeu cau tu het han (phut).
     expiry-minutes: ${PARTNER_REQUEST_EXPIRY_MINUTES:60}
+  cancellation:
+    # S4: huy truoc gio choi it nhat so gio nay thi hoan 100% khoan da tra.
+    full-refund-hours: ${BOOKING_CANCEL_FULL_REFUND_HOURS:24}
+    # S4: con it hon so gio nay truoc gio choi thi khong huy duoc; tu moc nay den moc tren hoan 50%.
+    min-hours-before-start: ${BOOKING_CANCEL_MIN_HOURS:2}
   reviews:
     # So ngay sau khi don hoan thanh nguoi choi con duoc viet danh gia san (2.3.77).
     window-days: ${VENUE_REVIEW_WINDOW_DAYS:7}

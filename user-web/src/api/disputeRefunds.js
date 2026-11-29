@@ -34,6 +34,12 @@ export async function fetchDisputeRefund(disputeId) {
   return data.refund ? toRefund(data.refund) : null
 }
 
+/** S4 — khoản hoàn do người chơi hủy booking đã trả tiền (không gắn báo cáo); null khi không có. */
+export async function fetchBookingRefund(bookingId) {
+  const data = await request(`/api/v1/bookings/${bookingId}/refund`)
+  return data ? toRefund(data) : null
+}
+
 export async function reportOwnerRefund(refundId, file, note) {
   const body = new FormData()
   body.append('file', file)

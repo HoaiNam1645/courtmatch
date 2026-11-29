@@ -11,5 +11,6 @@ export async function fetchOwnerOverview() {
     disputesAwaiting: Number(data.disputesAwaiting ?? 0),
     disputesExpiring: Number(data.disputesExpiring ?? 0),
     refundsToPay: Number(data.refundsToPay ?? 0),
+    nextRefundRoute: data.nextRefundRoute ?? '/owner/disputes',
   }
 }

@@ -83,10 +83,21 @@ public class DisputeNotifier {
     private void sendRefund(java.util.UUID userId, java.util.UUID disputeId, java.util.UUID bookingId, String link, String title,
                             String content, BigDecimal amount) {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("disputeId", disputeId.toString());
+        if (disputeId != null) {
+            data.put("disputeId", disputeId.toString());
+        }
         data.put("bookingId", bookingId.toString());
         data.put("amount", amount);
         notifications.send(userId, NotificationType.BOOKING_REFUND_UPDATED, title, content, link, data);
+    }
+
+    /** S4 - khoan hoan do huy booking khong co bao cao: nguoi choi xem o chi tiet booking, chu san o lich su dat san. */
+    private static String playerLink(java.util.UUID disputeId, java.util.UUID bookingId) {
+        return disputeId != null ? "/bao-cao/" + disputeId : "/bookings/" + bookingId;
+    }
+
+    private static String ownerLink(java.util.UUID disputeId, java.util.UUID bookingId) {
+        return disputeId != null ? "/owner/disputes/" + disputeId : "/owner/bookings?booking=" + bookingId;
     }
 
     private java.util.List<java.util.UUID> admins() {
@@ -97,10 +108,11 @@ public class DisputeNotifier {
     /** Chu san bao da hoan tien (2.3.108): nguoi choi xac nhan hoac khieu nai, quan tri vien theo doi. */
     public void refundReported(java.util.UUID disputeId, java.util.UUID bookingId, String code, java.util.UUID playerId, BigDecimal amount, int autoDays) {
         String money = MONEY.format(amount) + "đ";
-        sendRefund(playerId, disputeId, bookingId, "/bao-cao/" + disputeId, "Chủ sân báo đã hoàn tiền cho bạn",
+        sendRefund(playerId, disputeId, bookingId, playerLink(disputeId, bookingId), "Chủ sân báo đã hoàn tiền cho bạn",
                 "Chủ sân báo đã hoàn %s cho đơn %s. Hãy xác nhận nếu đã nhận hoặc khiếu nại nếu chưa; sau %d ngày không phản hồi hệ thống sẽ tự xác nhận."
                         .formatted(money, code, autoDays), amount);
-        for (java.util.UUID admin : admins()) {
+        // Khoan hoan do huy booking khong qua quan tri vien; chi bao admin khi co bao cao de theo doi.
+        for (java.util.UUID admin : disputeId == null ? java.util.List.<java.util.UUID>of() : admins()) {
             sendRefund(admin, disputeId, bookingId, "/admin/disputes/" + disputeId, "Chủ sân báo đã hoàn tiền",
                     "Chủ sân báo đã hoàn %s cho đơn %s, chờ người chơi xác nhận.".formatted(money, code), amount);
         }
@@ -109,9 +121,9 @@ public class DisputeNotifier {
     /** Nguoi choi khieu nai chua nhan duoc tien (2.3.108). */
     public void refundComplained(java.util.UUID disputeId, java.util.UUID bookingId, String code, java.util.UUID ownerId, BigDecimal amount, String reason) {
         String money = MONEY.format(amount) + "đ";
-        sendRefund(ownerId, disputeId, bookingId, "/owner/disputes/" + disputeId, "Người chơi chưa nhận được tiền hoàn",
+        sendRefund(ownerId, disputeId, bookingId, ownerLink(disputeId, bookingId), "Người chơi chưa nhận được tiền hoàn",
                 "Người chơi báo chưa nhận được %s của đơn %s. Lý do: %s. Hãy kiểm tra và báo lại khi đã hoàn.".formatted(money, code, reason), amount);
-        for (java.util.UUID admin : admins()) {
+        for (java.util.UUID admin : disputeId == null ? java.util.List.<java.util.UUID>of() : admins()) {
             sendRefund(admin, disputeId, bookingId, "/admin/disputes/" + disputeId, "Người chơi khiếu nại khoản hoàn tiền",
                     "Người chơi chưa nhận được %s của đơn %s. Lý do: %s".formatted(money, code, reason), amount);
         }
@@ -122,10 +134,10 @@ public class DisputeNotifier {
                                 java.util.UUID playerId, BigDecimal amount, boolean auto, boolean commissionAdjusted) {
         String money = MONEY.format(amount) + "đ";
         String how = auto ? "Hệ thống tự xác nhận vì người chơi không phản hồi" : "Khoản hoàn đã được xác nhận";
-        sendRefund(ownerId, disputeId, bookingId, "/owner/disputes/" + disputeId, "Khoản hoàn tiền đã được xác nhận",
+        sendRefund(ownerId, disputeId, bookingId, ownerLink(disputeId, bookingId), "Khoản hoàn tiền đã được xác nhận",
                 "%s: %s của đơn %s.%s".formatted(how, money, code,
                         commissionAdjusted ? " Phí nền tảng của đơn đã được điều chỉnh theo số tiền hoàn." : ""), amount);
-        sendRefund(playerId, disputeId, bookingId, "/bao-cao/" + disputeId, "Khoản hoàn tiền đã hoàn tất",
+        sendRefund(playerId, disputeId, bookingId, playerLink(disputeId, bookingId), "Khoản hoàn tiền đã hoàn tất",
                 "%s: %s của đơn %s.".formatted(how, money, code), amount);
     }
 

@@ -911,7 +911,8 @@ S4. Huỷ booking đã trả tiền
   - Mốc theo giờ chơi (cấu hình được): huỷ trước ≥24 giờ hoàn 100%, từ 2 đến dưới 24 giờ hoàn 50% (làm tròn xuống bội số 1.000đ), dưới 2 giờ không huỷ được. Booking chưa trả tiền (chờ duyệt, chờ thanh toán, tiền mặt chưa thu) huỷ được tới 2 giờ trước giờ chơi, không có khoản hoàn.
   - Hộp xác nhận huỷ hiện trước số tiền được hoàn và lý do mốc; số tiền tính lại ở server.
   - Có hoàn: tạo refunds trạng thái awaiting_owner_refund gắn booking, dùng lại luồng 2.3.108 (chủ sân báo đã hoàn kèm chứng từ, người chơi xác nhận/khiếu nại, tự xác nhận sau 7 ngày) và 2.3.109 (hoa hồng giảm theo phần chủ sân thực giữ khi khoản hoàn được xác nhận; hoàn 100% thì hoa hồng waived).
-  - Thông báo: chủ sân (người chơi huỷ, phải hoàn bao nhiêu, mở chi tiết booking), người chơi (xác nhận huỷ và số được hoàn). Thanh toán đang chờ của booking bị huỷ chuyển cancelled thay vì để tự thành expired.
+  - Thông báo: chủ sân (người chơi huỷ, phải hoàn bao nhiêu, mở chi tiết booking). Người chơi là người thực hiện nên không nhận thông báo (nguyên tắc chung), thấy ngay số được hoàn ở hộp xác nhận và khối "Khoản hoàn tiền" ở chi tiết booking. Thanh toán đang chờ của booking bị huỷ chuyển cancelled thay vì để tự thành expired.
+  - Người chơi đã báo chuyển khoản nhưng chủ sân chưa xác nhận thì chưa huỷ được (tránh tiền đã chuyển mà không ai hoàn); màn hình nêu rõ lý do.
 S5. Đối tác B được gắn vào booking
   - Khi A tạo booking có đối tác: B nhận thông báo (loại booking_partner_invite) nêu người mời, sân, giờ chơi; B thấy booking ở Lịch đặt với nhãn "Được mời chơi cùng" và mở chi tiết (chỉ xem: không huỷ, không thanh toán, không thấy thông tin thanh toán).
   - B bấm "Tham gia" hoặc "Không tham gia" (kèm lý do tuỳ chọn); A được báo; B không tham gia thì gỡ B khỏi booking (booking giữ nguyên). Trạng thái phản hồi của B hiện cho A và chủ sân.

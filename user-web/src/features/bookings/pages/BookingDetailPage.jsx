@@ -7,6 +7,7 @@ import { useBookingDetail } from '../../../hooks/useBookingDetail'
 import { useBookingPayment } from '../../../hooks/useBookingPayment'
 import { classNames, formatCurrency, formatShortDeadline } from '../../../shared/utils'
 import { isHeldForCash } from '../../../api/payments'
+import { RefundPanel } from '../../disputes/RefundPanel'
 import { PageBackLink, ProfileEmptyState, ProfileSectionTitle } from '../../profile/components/ProfileUi'
 import { BookingEmptyState } from '../components/BookingEmptyState'
 
@@ -33,6 +34,20 @@ function formatBookingDate(value) {
 
 function formatBookingTime(value) {
   return new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value))
+}
+
+/** S4: chính sách hủy của chính booking này, nói bằng số và mốc giờ cụ thể. */
+function cancelPolicyText(cancellation) {
+  if (!cancellation) return 'Bạn có thể hủy trước giờ chơi.'
+  const until = cancellation.cancelUntil ? ` Hủy được tới ${formatShortDeadline(cancellation.cancelUntil)}.` : ''
+  if (!cancellation.paid) return `Bạn chưa thanh toán nên hủy không mất tiền.${until}`
+  const full = cancellation.fullRefundUntil ? `Hoàn 100% nếu hủy trước ${formatShortDeadline(cancellation.fullRefundUntil)}, sau đó hoàn 50%.` : ''
+  return `${full}${until} Chủ sân hoàn tiền trực tiếp cho bạn.`
+}
+
+function cancelRefundSummary(cancellation) {
+  if (!cancellation?.paid) return 'Bạn chưa thanh toán, hủy không mất tiền.'
+  return `Bạn sẽ được hoàn ${formatCurrency(cancellation.refundAmount)} (${cancellation.refundPercent}% số đã trả). Chủ sân hoàn trực tiếp cho bạn; bạn xác nhận khi nhận được tiền.`
 }
 
 function BookingDetailPage({ bookingId, user, onLogout }) {
@@ -174,13 +189,26 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
                 <a className="mt-4 flex h-11 w-full items-center justify-center rounded-lg border border-amber-300 bg-amber-50 text-sm font-semibold text-amber-900" href={`/bookings/${booking.id}/bao-cao`} data-testid="detail-report-open">Báo cáo vấn đề</a>
               </section>
             )}
-            {canCancel && <section className="rounded-xl border border-red-100 bg-white p-5"><p className="text-sm font-semibold text-red-700">Bạn cần thay đổi kế hoạch?</p><p className="mt-2 text-xs font-medium leading-5 text-stone-500">Việc hoàn tiền phụ thuộc thời điểm hủy và chính sách của sân.</p><button className="mt-4 h-11 w-full rounded-lg border border-red-200 text-sm font-semibold text-red-600" onClick={() => setShowCancelModal(true)}>Hủy đặt sân</button></section>}
+            {canCancel && (
+              <section className="rounded-xl border border-red-100 bg-white p-5" data-testid="cancel-policy">
+                <p className="text-sm font-semibold text-red-700">Bạn cần thay đổi kế hoạch?</p>
+                <p className="mt-2 text-xs font-medium leading-5 text-stone-600">{cancelPolicyText(booking.cancellation)}</p>
+                <button className="mt-4 h-11 w-full rounded-lg border border-red-200 text-sm font-semibold text-red-600" onClick={() => setShowCancelModal(true)}>Hủy đặt sân</button>
+              </section>
+            )}
+            {!canCancel && booking.cancellation?.reason && ['pending_owner_confirmation', 'awaiting_payment', 'confirmed'].includes(booking.status) && (
+              <section className="rounded-xl border border-stone-200 bg-white p-5" data-testid="cancel-blocked">
+                <p className="text-sm font-semibold text-stone-700">Không hủy được lúc này</p>
+                <p className="mt-2 text-xs font-medium leading-5 text-stone-500">{booking.cancellation.reason}</p>
+              </section>
+            )}
             {booking.status === 'cancelled' && <section className="rounded-xl border border-red-100 bg-red-50 p-5"><p className="text-sm font-semibold text-red-700">Booking đã hủy</p><p className="mt-2 text-xs font-medium leading-5 text-red-600">Lý do: {booking.cancellationReason}</p></section>}
+            {booking.status === 'cancelled' && <RefundPanel bookingId={booking.id} role="player" onOpen={(url) => window.open(url, '_blank', 'noopener')} />}
           </aside>
         </div>
       </section>
 
-      {showCancelModal && <div className="fixed inset-0 z-[1200] grid place-items-center bg-emerald-950/50 p-4 backdrop-blur-sm" onMouseDown={() => setShowCancelModal(false)}><section className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}><span className="grid size-12 place-items-center rounded-full bg-red-50 text-red-600"><CircleAlert className="size-6" /></span><h2 className="mt-5 text-xl font-semibold">Xác nhận hủy đặt sân?</h2><p className="mt-2 text-sm font-medium leading-6 text-stone-500">Thao tác này sẽ cập nhật trạng thái booking và không thể hoàn tác.</p><label className="mt-5 block"><span className="text-sm font-semibold">Lý do hủy</span><select className="mt-2.5 h-12 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none" value={cancelReason} onChange={(event) => setCancelReason(event.target.value)}><option>Thay đổi kế hoạch cá nhân</option><option>Đặt nhầm ngày hoặc giờ</option><option>Muốn chọn sân khác</option><option>Lý do khác</option></select></label>{cancelError && <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{cancelError}</p>}<div className="mt-6 grid grid-cols-2 gap-3"><button type="button" className="h-11 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600" onClick={() => setShowCancelModal(false)}>Giữ booking</button><button type="button" disabled={cancelling} className="h-11 rounded-lg bg-red-600 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" onClick={handleCancel}>{cancelling ? 'Đang huỷ...' : 'Xác nhận hủy'}</button></div></section></div>}
+      {showCancelModal && <div className="fixed inset-0 z-[1200] grid place-items-center bg-emerald-950/50 p-4 backdrop-blur-sm" onMouseDown={() => setShowCancelModal(false)}><section className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}><span className="grid size-12 place-items-center rounded-full bg-red-50 text-red-600"><CircleAlert className="size-6" /></span><h2 className="mt-5 text-xl font-semibold">Xác nhận hủy đặt sân?</h2><p className="mt-2 text-sm font-medium leading-6 text-stone-500">Thao tác này không thể hoàn tác.</p><p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold leading-6 text-amber-900 ring-1 ring-amber-100" data-testid="cancel-refund-summary">{cancelRefundSummary(booking.cancellation)}</p><label className="mt-5 block"><span className="text-sm font-semibold">Lý do hủy</span><select className="mt-2.5 h-12 w-full rounded-lg border border-stone-200 px-3 text-sm outline-none" value={cancelReason} onChange={(event) => setCancelReason(event.target.value)}><option>Thay đổi kế hoạch cá nhân</option><option>Đặt nhầm ngày hoặc giờ</option><option>Muốn chọn sân khác</option><option>Lý do khác</option></select></label>{cancelError && <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{cancelError}</p>}<div className="mt-6 grid grid-cols-2 gap-3"><button type="button" className="h-11 rounded-lg border border-stone-200 text-sm font-semibold text-stone-600" onClick={() => setShowCancelModal(false)}>Giữ booking</button><button type="button" disabled={cancelling} className="h-11 rounded-lg bg-red-600 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" onClick={handleCancel}>{cancelling ? 'Đang huỷ...' : 'Xác nhận hủy'}</button></div></section></div>}
       <BottomNav activeLabel="Tài khoản" />
     </main>
   )

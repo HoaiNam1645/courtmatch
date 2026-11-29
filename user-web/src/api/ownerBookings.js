@@ -21,6 +21,7 @@ export const PAYMENT_STATUS_META = {
   disputed: { label: 'Tranh chấp', className: 'bg-amber-100 text-amber-800' },
   partially_refunded: { label: 'Đã hoàn một phần', className: 'bg-violet-100 text-violet-700' },
   refunded: { label: 'Đã hoàn tiền', className: 'bg-violet-100 text-violet-700' },
+  cancelled: { label: 'Đã hủy', className: 'bg-stone-200 text-stone-600' },
 }
 
 export function paymentStatusMeta(status) {

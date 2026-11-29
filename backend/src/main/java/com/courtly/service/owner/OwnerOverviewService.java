@@ -41,6 +41,15 @@ public class OwnerOverviewService {
                 paymentRepository.countForOwner(ownerId, PaymentStatus.PAYER_REPORTED),
                 disputeRepository.countAwaitingForOwner(ownerId),
                 disputeRepository.countAwaitingBetween(ownerId, now, now.plus(DISPUTE_EXPIRING)),
-                refundRepository.countAwaitingOwnerRefund(ownerId));
+                refundRepository.countAwaitingOwnerRefund(ownerId), nextRefundRoute(ownerId));
+    }
+
+    private String nextRefundRoute(UUID ownerId) {
+        List<Object[]> oldest = refundRepository.findOldestAwaitingOwnerRefund(ownerId);
+        if (oldest.isEmpty()) {
+            return null;
+        }
+        Object disputeId = oldest.getFirst()[0];
+        return disputeId != null ? "/owner/disputes/" + disputeId : "/owner/bookings?booking=" + oldest.getFirst()[1];
     }
 }

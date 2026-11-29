@@ -11,6 +11,7 @@ const STATUS_LABEL = {
   disputed: 'Đang tranh chấp',
   partially_refunded: 'Đã hoàn một phần',
   refunded: 'Đã hoàn tiền',
+  cancelled: 'Đã hủy',
 }
 
 function toUiPayment(payment) {

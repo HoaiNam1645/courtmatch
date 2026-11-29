@@ -48,6 +48,13 @@ public class DisputeRefundController {
         return ResponseEntity.ok(refund == null ? new java.util.HashMap<>(Map.of()) : Map.of("refund", refund));
     }
 
+    /** S4 - khoan hoan do nguoi choi huy booking da tra tien; nguoi dat, chu san hoac quan tri vien xem. Khong co thi body rong. */
+    @GetMapping("/api/v1/bookings/{bookingId}/refund")
+    public ResponseEntity<DisputeRefundResponse> bookingRefund(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID bookingId) {
+        DisputeRefundResponse refund = service.viewForBooking(id(jwt), bookingId);
+        return refund == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(refund);
+    }
+
     @PostMapping(value = "/api/v1/owner/refunds/{refundId}/report-paid", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DisputeRefundResponse> ownerReport(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID refundId,
                                                              @RequestPart("file") MultipartFile file,

@@ -19,7 +19,7 @@ function OwnerTodo({ enabled }) {
     { key: 'requests', label: 'Yêu cầu đặt sân chờ duyệt', count: data.pendingRequests, urgent: data.expiringRequests, urgentLabel: `${data.expiringRequests} sắp tự hết hạn`, to: '/owner/booking-requests' },
     { key: 'payments', label: 'Thanh toán chờ bạn xác nhận', count: data.paymentsToConfirm, to: '/owner/payments?status=payer_reported' },
     { key: 'disputes', label: 'Báo cáo của khách chờ giải trình', count: data.disputesAwaiting, urgent: data.disputesExpiring, urgentLabel: `${data.disputesExpiring} sắp hết hạn giải trình`, to: '/owner/disputes' },
-    { key: 'refunds', label: 'Khoản hoàn tiền bạn cần trả khách', count: data.refundsToPay, to: '/owner/disputes' },
+    { key: 'refunds', label: 'Khoản hoàn tiền bạn cần trả khách', count: data.refundsToPay, to: data.nextRefundRoute },
   ] : []
   const total = items.reduce((sum, item) => sum + item.count, 0)
 

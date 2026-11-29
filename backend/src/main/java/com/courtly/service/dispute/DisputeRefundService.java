@@ -74,10 +74,11 @@ public class DisputeRefundService {
     }
 
     private static final String SELECT = """
-            SELECT r.id, r.dispute_id, r.booking_id, r.payment_id, r.amount, r.status, d.reporter_id, v.owner_id, b.booking_code,
+            SELECT r.id, r.dispute_id, r.booking_id, r.payment_id, r.amount, r.status, coalesce(d.reporter_id, b.user_id) AS reporter_id,
+                   v.owner_id, b.booking_code,
                    r.created_at, r.owner_reported_at, r.owner_note, r.proof_url, r.player_complaint, r.complained_at, r.confirmed_at,
                    r.auto_confirmed
-            FROM refunds r JOIN booking_disputes d ON d.id = r.dispute_id JOIN bookings b ON b.id = r.booking_id
+            FROM refunds r LEFT JOIN booking_disputes d ON d.id = r.dispute_id JOIN bookings b ON b.id = r.booking_id
             JOIN venues v ON v.id = b.venue_id
             """;
 
@@ -113,6 +114,32 @@ public class DisputeRefundService {
             throw ApiException.notFound("Khong tim thay bao cao.");
         }
         return toResponse(row, userId, admin);
+    }
+
+    /**
+     * S4 - khoan hoan do nguoi choi huy booking da tra tien (khong gan bao cao): nguoi dat, chu san hoac quan tri vien xem;
+     * nguoi khac 404. Chua co khoan hoan thi tra null.
+     */
+    @Transactional(readOnly = true)
+    public DisputeRefundResponse viewForBooking(UUID userId, UUID bookingId) {
+        Integer participant = jdbc.queryForObject("SELECT count(*) FROM bookings b JOIN venues v ON v.id = b.venue_id WHERE b.id = ? AND (b.user_id = ? OR v.owner_id = ?)",
+                Integer.class, bookingId, userId, userId);
+        boolean admin = isAdmin(userId);
+        if (participant == 0 && !admin) {
+            throw ApiException.notFound("Khong tim thay don dat san.");
+        }
+        Row row = load("r.booking_id = ? AND r.dispute_id IS NULL ORDER BY r.created_at DESC LIMIT 1", false, bookingId);
+        return row == null ? null : toResponse(row, userId, admin);
+    }
+
+    /** Sau thao tac, tra lai khoan hoan theo noi no thuoc ve: bao cao hoac booking da huy. */
+    private DisputeRefundResponse viewAfter(UUID userId, Row row) {
+        return row.disputeId() != null ? view(userId, row.disputeId()) : viewForBooking(userId, row.bookingId());
+    }
+
+    /** Thu muc luu chung tu: theo bao cao, hoac theo booking voi khoan hoan do huy. */
+    private static UUID folder(Row row) {
+        return row.disputeId() != null ? row.disputeId() : row.bookingId();
     }
 
     private DisputeRefundResponse toResponse(Row row, UUID userId, boolean admin) {
@@ -158,17 +185,17 @@ public class DisputeRefundService {
             throw new UncheckedIOException(exception);
         }
         String extension = VenueImageStorage.detectExtension(bytes).orElseThrow(() -> badImage("Chi nhan anh JPEG, PNG hoac WebP."));
-        String fileName = storage.store(row.disputeId(), bytes, extension);
+        String fileName = storage.store(folder(row), bytes, extension);
         if (row.proof() != null) {
-            storage.delete(row.disputeId(), row.proof());
+            storage.delete(folder(row), row.proof());
         }
         jdbc.update("UPDATE refunds SET status = 'owner_reported_refunded', owner_reported_at = now(), owner_note = ?, proof_url = ?, player_complaint = NULL WHERE id = ?",
                 cleanNote, fileName, refundId);
         User owner = userRepository.findById(ownerId).orElse(null);
         auditService.record(owner, "refund.owner_report", "refunds", refundId, Map.of("status", row.status()),
-                Map.of("status", "owner_reported_refunded", "disputeId", row.disputeId().toString(), "amount", row.amount()));
+                Map.of("status", "owner_reported_refunded", "bookingId", row.bookingId().toString(), "amount", row.amount()));
         notifier.refundReported(row.disputeId(), row.bookingId(), row.bookingCode(), row.reporterId(), row.amount(), autoConfirmDays);
-        return view(ownerId, row.disputeId());
+        return viewAfter(ownerId, row);
     }
 
     @Transactional
@@ -181,7 +208,7 @@ public class DisputeRefundService {
             throw invalid("Chi xac nhan duoc khi chu san da bao hoan tien.");
         }
         confirmCore(row, userRepository.findById(userId).orElse(null), false, null);
-        return view(userId, row.disputeId());
+        return viewAfter(userId, row);
     }
 
     @Transactional
@@ -199,7 +226,7 @@ public class DisputeRefundService {
         auditService.record(userRepository.findById(userId).orElse(null), "refund.player_complaint", "refunds", refundId,
                 Map.of("status", "owner_reported_refunded"), Map.of("status", "awaiting_owner_refund", "reason", clean));
         notifier.refundComplained(row.disputeId(), row.bookingId(), row.bookingCode(), row.ownerId(), row.amount(), clean);
-        return view(userId, row.disputeId());
+        return viewAfter(userId, row);
     }
 
     @Transactional
@@ -213,13 +240,13 @@ public class DisputeRefundService {
             throw invalid("Khoan hoan tien nay da duoc xac nhan.");
         }
         confirmCore(row, admin, false, requireText(note, "note", "Ghi chu"));
-        return view(adminId, row.disputeId());
+        return viewAfter(adminId, row);
     }
 
     /** Tu xac nhan cac khoan hoan chu san da bao tu {@code autoConfirmDays} ngay ma nguoi choi khong phan hoi (job nen). */
     @Transactional
     public int autoConfirmDue(Instant now) {
-        List<UUID> due = jdbc.queryForList("SELECT id FROM refunds WHERE status = 'owner_reported_refunded' AND dispute_id IS NOT NULL AND owner_reported_at <= ? ORDER BY owner_reported_at",
+        List<UUID> due = jdbc.queryForList("SELECT id FROM refunds WHERE status = 'owner_reported_refunded' AND owner_reported_at <= ? ORDER BY owner_reported_at",
                 UUID.class, Timestamp.from(now.minus(Duration.ofDays(autoConfirmDays))));
         int done = 0;
         for (UUID id : due) {
@@ -243,7 +270,7 @@ public class DisputeRefundService {
                 actor == null ? null : actor.getId(), auto, suffix, row.id());
         jdbc.update("UPDATE payments SET status = ? WHERE id = ?", after.compareTo(paid) >= 0 ? "refunded" : "partially_refunded", row.paymentId());
         boolean adjusted = adminRefundService.applyDisputeRefund(actor, row.bookingId(), row.id(), row.amount(), paid, before,
-                "Hoan tien theo bao cao " + row.disputeId());
+                row.disputeId() != null ? "Hoan tien theo bao cao " + row.disputeId() : "Hoan tien do nguoi choi huy booking " + row.bookingCode());
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("status", "confirmed");
         data.put("auto", auto);
@@ -263,7 +290,7 @@ public class DisputeRefundService {
         if (row == null || row.proof() == null || (!userId.equals(row.reporterId()) && !userId.equals(row.ownerId()) && !isAdmin(userId))) {
             throw ApiException.notFound("Khong tim thay chung tu.");
         }
-        return new EvidenceFile(storage.resolveExisting(row.disputeId(), row.proof()), VenueImageStorage.contentTypeOf(row.proof()));
+        return new EvidenceFile(storage.resolveExisting(folder(row), row.proof()), VenueImageStorage.contentTypeOf(row.proof()));
     }
 
     public record EvidenceFile(Path path, String contentType) {

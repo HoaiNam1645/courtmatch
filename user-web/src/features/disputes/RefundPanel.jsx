@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Banknote } from 'lucide-react'
-import { complainRefund, confirmRefundAsAdmin, confirmRefundAsPlayer, fetchDisputeRefund, REFUND_STATUS, reportOwnerRefund } from '../../api/disputeRefunds'
+import { complainRefund, confirmRefundAsAdmin, confirmRefundAsPlayer, fetchBookingRefund, fetchDisputeRefund, REFUND_STATUS, reportOwnerRefund } from '../../api/disputeRefunds'
 import { evidenceProblem } from '../../api/bookingDisputes'
 import { useApiResource } from '../../hooks/useApiResource'
 import { classNames, formatCurrency } from '../../shared/utils'
@@ -13,9 +13,11 @@ const BUTTON = 'inline-flex h-11 items-center rounded-lg px-5 text-sm font-semib
 /**
  * 2.3.108 - khối "Khoản hoàn tiền" của chi tiết báo cáo, dùng cho người chơi, chủ sân và quản trị viên.
  * Courtly không giữ tiền: chủ sân tự hoàn rồi báo kèm chứng từ, người chơi (hoặc admin) xác nhận.
+ * S4: truyền bookingId (thay cho disputeId) cho khoản hoàn do người chơi hủy booking đã trả tiền.
  */
-function RefundPanel({ disputeId, role, onChanged, onOpen }) {
-  const { status, data, reload } = useApiResource(() => fetchDisputeRefund(disputeId), [disputeId])
+function RefundPanel({ disputeId, bookingId, role, onChanged, onOpen }) {
+  const { status, data, reload } = useApiResource(
+    () => (bookingId ? fetchBookingRefund(bookingId) : fetchDisputeRefund(disputeId)), [disputeId, bookingId])
   const [dialog, setDialog] = useState(null)
   const [file, setFile] = useState(null)
   const [text, setText] = useState('')

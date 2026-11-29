@@ -9,7 +9,9 @@ package com.courtly.api.owner.dto;
  * @param disputesAwaiting     bao cao cua khach dang cho chu san giai trinh
  * @param disputesExpiring     trong so do, bao cao con duoi 6 gio nua het han giai trinh
  * @param refundsToPay         khoan hoan chu san con phai hoan truc tiep cho nguoi choi
+ * @param nextRefundRoute      man xu ly khoan hoan cu nhat (bao cao hoac booking da huy); null khi khong co
  */
 public record OwnerOverviewResponse(long pendingRequests, long expiringRequests, long paymentsToConfirm,
-                                    long disputesAwaiting, long disputesExpiring, long refundsToPay) {
+                                    long disputesAwaiting, long disputesExpiring, long refundsToPay,
+                                    String nextRefundRoute) {
 }
