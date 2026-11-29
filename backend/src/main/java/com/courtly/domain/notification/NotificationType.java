@@ -15,6 +15,16 @@ public final class NotificationType {
     public static final String BOOKING_REQUEST = "booking_request";
     /** S5 - duoc moi choi cung trong booking cua nguoi khac, va nguoi dat nhan tra loi cua doi tac. */
     public static final String BOOKING_PARTNER = "booking_partner";
+    /** S7 - booking da choi xong: goi y ghi ket qua tran va danh gia san truoc khi het han. */
+    public static final String BOOKING_COMPLETED = "booking_completed";
+    /** S7 - nhan danh gia moi: nguoi choi duoc danh gia doi tac, chu san co danh gia san moi. */
+    public static final String REVIEW_RECEIVED = "review_received";
+    /** S7 - san gui duyet (bao admin), san duoc duyet hoac bi tu choi (bao chu san). */
+    public static final String VENUE_APPROVAL = "venue_approval";
+    /** S7 - cong no hoa hong: chu san bao da tra (bao admin), chot ky, sap toi han, qua han (bao chu san). */
+    public static final String COMMISSION_UPDATE = "commission_update";
+    /** S7 - nguoi choi co booking dang xu ly bi khoa tai khoan: bao chu san. */
+    public static final String PLAYER_RESTRICTED = "player_restricted";
     public static final String PAYMENT_STATUS = "payment_status";
     public static final String PARTNER_REQUEST = "partner_request";
     public static final String PARTNER_REQUEST_RESPONSE = "partner_request_response";
@@ -53,6 +63,11 @@ public final class NotificationType {
             BOOKING_REMINDER,
             BOOKING_REQUEST,
             BOOKING_PARTNER,
+            BOOKING_COMPLETED,
+            REVIEW_RECEIVED,
+            VENUE_APPROVAL,
+            COMMISSION_UPDATE,
+            PLAYER_RESTRICTED,
             PAYMENT_STATUS,
             PARTNER_REQUEST,
             PARTNER_REQUEST_RESPONSE,

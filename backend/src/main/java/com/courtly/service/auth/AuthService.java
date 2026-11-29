@@ -41,6 +41,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailVerificationService emailVerificationService;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     /**
      * 2.1.1 - tao tai khoan o trang thai cho xac minh.
@@ -110,8 +111,16 @@ public class AuthService {
                     "Tai khoan chua xac minh email. Vui long nhap ma da gui toi email cua ban.");
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
+            // S7 - mat khau da dung nen noi ro ly do cho chinh chu tai khoan (lay tu lan doi trang thai gan nhat).
+            String reason = jdbc.query("""
+                    SELECT new_data ->> 'reason' FROM audit_logs
+                    WHERE entity_type = 'users' AND entity_id = ? AND action = 'user.status.change'
+                    ORDER BY created_at DESC LIMIT 1
+                    """, (rs, n) -> rs.getString(1), user.getId()).stream().findFirst().orElse(null);
+            String state = user.getStatus() == UserStatus.BANNED ? "đang bị khóa" : "đang tạm ngừng hoạt động";
             throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED,
-                    "Tai khoan dang bi khoa.");
+                    "Tài khoản %s%s. Nếu bạn cho rằng có nhầm lẫn, hãy liên hệ quản trị viên Courtly."
+                            .formatted(state, reason == null || reason.isBlank() ? "" : ". Lý do: " + reason.trim()));
         }
 
         user.setLastLoginAt(Instant.now());

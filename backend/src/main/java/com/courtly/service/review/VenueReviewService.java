@@ -37,6 +37,7 @@ public class VenueReviewService {
     private final VenueReviewRepository reviewRepository;
     private final BookingRepository bookingRepository;
     private final com.courtly.domain.review.ReportRepository reportRepository;
+    private final com.courtly.service.notification.ReviewNotifier reviewNotifier;
     @Value("${courtly.reviews.window-days:7}")
     private int windowDays;
 
@@ -68,6 +69,8 @@ public class VenueReviewService {
         review.setComment(cleanComment(request.comment()));
         review.setStatus(ReviewStatus.VISIBLE);
         reviewRepository.saveAndFlush(review);
+        // Bao truoc khi tinh lai diem: cau lenh tinh lai xoa bo dem JPA nen sau do khong doc duoc san va chu san.
+        reviewNotifier.venueReviewed(review);
         reviewRepository.recalculateVenueRating(booking.getVenue().getId());
         return toResponse(review);
     }

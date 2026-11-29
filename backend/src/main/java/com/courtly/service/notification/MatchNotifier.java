@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 public class MatchNotifier {
 
     private final NotificationService notifications;
+    private final com.courtly.domain.match.PlayerRatingHistoryRepository ratingHistoryRepository;
 
     /** Nguoi tao ghi nhan mot tran: bao cho nhung nguoi con lai trong tran. */
     public void created(Match match, User actor) {
@@ -45,6 +46,41 @@ public class MatchNotifier {
                 "%s đã hủy trận %s %s, trận này không còn được tính vào thành tích."
                         .formatted(actor.getFullName(), typeLabel(match.getMatchType()), where(match)),
                 "/matches", data(match)));
+    }
+
+    /** S7 - mot nguoi bao sai ket qua: bao nguoi tao tran (va nguoi con lai) kem ly do de sua ty so. */
+    public void disputed(Match match, User actor, String reason) {
+        forEachOther(match, actor, player -> notifications.send(player.getUser().getId(), NotificationType.MATCH_SCHEDULED,
+                "Kết quả trận bị báo sai",
+                "%s báo kết quả trận %s %s chưa đúng. Lý do: %s. Người tạo trận hãy sửa tỷ số; sau 7 ngày chưa giải quyết thì trận tự hủy."
+                        .formatted(actor.getFullName(), typeLabel(match.getMatchType()), where(match), reason),
+                "/matches/" + match.getId(), data(match)));
+    }
+
+    /** S7 - ket qua duoc chot (moi doi xac nhan hoac tu xac nhan): bao moi nguoi trong tran kem thay doi Elo cua chinh ho. */
+    public void confirmed(Match match, boolean auto) {
+        java.util.Map<java.util.UUID, java.math.BigDecimal> changes = new java.util.HashMap<>();
+        ratingHistoryRepository.findByMatchId(match.getId())
+                .forEach(history -> changes.put(history.getUser().getId(), history.getChangeAmount()));
+        for (MatchPlayer player : match.getPlayers()) {
+            java.math.BigDecimal change = changes.get(player.getUser().getId());
+            String elo = change == null ? " Trận này không tính Elo."
+                    : " Elo của bạn " + (change.signum() >= 0 ? "+" : "") + change.stripTrailingZeros().toPlainString() + ".";
+            notifications.send(player.getUser().getId(), NotificationType.MATCH_SCHEDULED, "Kết quả trận đã được chốt",
+                    "%s trận %s %s.%s".formatted(auto ? "Hệ thống tự xác nhận sau 72 giờ kết quả" : "Đã chốt kết quả",
+                            typeLabel(match.getMatchType()), where(match), elo),
+                    "/matches/" + match.getId(), data(match));
+        }
+    }
+
+    /** S7 - tran bi bao sai qua 7 ngay khong giai quyet nen tu huy: bao moi nguoi trong tran. */
+    public void expiredDispute(Match match) {
+        for (MatchPlayer player : match.getPlayers()) {
+            notifications.send(player.getUser().getId(), NotificationType.MATCH_SCHEDULED, "Trận đấu đã tự hủy",
+                    "Trận %s %s bị báo sai và không được giải quyết trong 7 ngày nên đã tự hủy, không tính vào thành tích."
+                            .formatted(typeLabel(match.getMatchType()), where(match)),
+                    "/matches/" + match.getId(), data(match));
+        }
     }
 
     private void forEachOther(Match match, User actor, java.util.function.Consumer<MatchPlayer> action) {

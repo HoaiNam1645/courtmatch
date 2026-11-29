@@ -35,6 +35,7 @@ public class AdminUserService {
     private final UserRepository userRepository;
     private final AuditLogRepository auditLogRepository;
     private final AuditService auditService;
+    private final com.courtly.service.notification.PlayerRestrictionNotifier restrictionNotifier;
 
     /**
      * @param status all hoac mot trang thai
@@ -100,6 +101,9 @@ public class AdminUserService {
             newData.put("reason", reason);
         }
         auditService.record(admin, STATUS_ACTION, "users", user.getId(), Map.of("status", current.getValue()), newData);
+        if (target != UserStatus.ACTIVE) {
+            restrictionNotifier.playerRestricted(user, target == UserStatus.BANNED);
+        }
         return toDetail(user);
     }
 

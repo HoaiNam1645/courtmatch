@@ -61,6 +61,7 @@ public class AdminSettlementService {
             JOIN users u ON u.id = cs.owner_id
             """;
 
+    private final com.courtly.service.notification.CommissionNotifier commissionNotifier;
     private final AdminAccessService accessService;
     private final JdbcTemplate jdbc;
     private final AuditService auditService;
@@ -211,6 +212,7 @@ public class AdminSettlementService {
         audit.put("bookings", commissionIds.size());
         audit.put("commissionTotal", total.toPlainString());
         auditService.record(admin, "settlement.create", "commission_settlement", id, null, audit);
+        commissionNotifier.settlementCreated(request.ownerId(), id, request.periodFrom(), request.periodTo(), total, commissionIds.size());
         return jdbc.queryForObject(ROW_SELECT + " WHERE cs.id = ?", (rs, index) -> row(rs), id);
     }
 

@@ -607,6 +607,7 @@ public class BookingService {
         booking.getItems().forEach(item -> item.setStatus(BookingItemStatus.COMPLETED));
         addHistory(booking, previous, BookingStatus.COMPLETED, reason, null, now);
         commissionService.createForCompletedBooking(booking, now);
+        bookingNotifier.completed(booking, reviewService.reviewDeadline(booking));
     }
 
     private Booking requireOwnerBooking(UUID ownerId, UUID bookingId) {

@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,7 @@ public class ReminderService {
     private final BookingRepository bookingRepository;
     private final MatchRepository matchRepository;
     private final NotificationService notifications;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     /** 2.3.59 - nhac nguoi choi va chu san truoc gio choi cua booking da xac nhan; tra ve so thong bao da gui. */
     @Transactional
@@ -90,6 +92,46 @@ public class ReminderService {
         }
         if (sent > 0) {
             log.info("Da gui {} nhac nho lich choi", sent);
+        }
+        return sent;
+    }
+
+    /**
+     * S7 - nhac chu san ve hoa hong chua thu: con toi da 3 ngay toi han, va vua qua han. Moi khoan chi nhac mot lan moi moc;
+     * cac khoan moi vao moc cua cung chu san duoc gop thanh mot thong bao.
+     */
+    @Transactional
+    public int remindCommissions(Instant now) {
+        int sent = 0;
+        record Slot(String key, String condition, String title, String text) {
+        }
+        List<Slot> slots = List.of(
+                new Slot("due_3d", "c.due_at > ? AND c.due_at <= ?", "Hoa hồng sắp tới hạn",
+                        "Bạn có %d khoản hoa hồng sẽ tới hạn trong 3 ngày (sớm nhất %s). Thanh toán đúng hạn để tránh bị hạn chế nhận booking."),
+                new Slot("overdue", "c.due_at <= ? AND c.due_at > ?", "Hoa hồng đã quá hạn",
+                        "Bạn có %d khoản hoa hồng vừa quá hạn (sớm nhất %s). Hãy thanh toán sớm để không bị hạn chế nhận booking."));
+        for (Slot slot : slots) {
+            Object[] args = slot.key().equals("due_3d")
+                    ? new Object[] {java.sql.Timestamp.from(now), java.sql.Timestamp.from(now.plus(Duration.ofDays(3)))}
+                    : new Object[] {java.sql.Timestamp.from(now), java.sql.Timestamp.from(now.minus(Duration.ofDays(30)))};
+            List<java.util.Map<String, Object>> rows = jdbc.queryForList("""
+                    SELECT c.id, c.owner_id, c.due_at FROM booking_commissions c
+                    WHERE c.status IN ('pending', 'due', 'adjusted')
+                    """ + " AND " + slot.condition() + " ORDER BY c.due_at", args);
+            java.util.Map<UUID, List<Instant>> fresh = new java.util.LinkedHashMap<>();
+            for (java.util.Map<String, Object> row : rows) {
+                UUID owner = (UUID) row.get("owner_id");
+                if (notifications.claimReminder(owner, NotificationType.COMMISSION_UPDATE, (UUID) row.get("id"), slot.key())) {
+                    fresh.computeIfAbsent(owner, key -> new java.util.ArrayList<>())
+                            .add(((java.sql.Timestamp) row.get("due_at")).toInstant());
+                }
+            }
+            for (var entry : fresh.entrySet()) {
+                notifications.send(entry.getKey(), NotificationType.COMMISSION_UPDATE, slot.title(),
+                        slot.text().formatted(entry.getValue().size(), BookingNotifier.NotificationText.vietnamTime(entry.getValue().getFirst())),
+                        "/owner/finance", java.util.Map.of("slot", slot.key()));
+                sent++;
+            }
         }
         return sent;
     }

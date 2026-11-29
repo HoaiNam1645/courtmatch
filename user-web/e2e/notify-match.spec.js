@@ -50,7 +50,7 @@ test.describe.serial('2.3.58 match notifications', () => {
     assertNoErrors()
   })
 
-  test('entering the score asks the opponent to confirm; confirming sends nothing more', async ({ page }) => {
+  test('entering the score asks the opponent to confirm; confirming notifies both sides that the result is final', async ({ page }) => {
     const result = await page.request.put(`${API}/api/v1/matches/${matchId}/result`, {
       headers: authed(creator),
       data: { games: [{ gameNo: 1, team1Score: 21, team2Score: 18 }, { gameNo: 2, team1Score: 19, team2Score: 21 }, { gameNo: 3, team1Score: 21, team2Score: 16 }] },
@@ -68,8 +68,9 @@ test.describe.serial('2.3.58 match notifications', () => {
     await expect(page).toHaveURL(`/matches/${matchId}`)
 
     expect((await page.request.post(`${API}/api/v1/matches/${matchId}/confirm`, { headers: authed(opponent) })).status()).toBe(200)
-    expect(countOf(OPPONENT)).toBe(2)
-    expect(countOf(CREATOR)).toBe(0)
+    // S7: kết quả được chốt thì cả hai bên đều nhận thông báo kèm thay đổi Elo.
+    expect(countOf(OPPONENT)).toBe(3)
+    expect(countOf(CREATOR)).toBe(1)
   })
 
   test('cancelling a match tells the others; a user who is not the creator cannot cancel and nothing is sent', async ({ page }) => {
@@ -78,11 +79,12 @@ test.describe.serial('2.3.58 match notifications', () => {
       data: { bookingId: null, venueId: null, matchType: 'single', scheduledAt: new Date(Date.now() - 2 * 3600000).toISOString(), team1UserIds: [creator.user.id], team2UserIds: [opponent.user.id] },
     })
     const secondId = (await second.json()).id
-    expect(countOf(OPPONENT)).toBe(3)
-    expect((await page.request.delete(`${API}/api/v1/matches/${secondId}`, { headers: authed(opponent) })).status()).toBe(403)
-    expect(countOf(OPPONENT)).toBe(3)
-    expect((await page.request.delete(`${API}/api/v1/matches/${secondId}`, { headers: authed(creator) })).status()).toBe(204)
+    // Đã có 3 thông báo từ test trước (được ghi vào trận, cần xác nhận, kết quả đã chốt) + 1 khi được ghi vào trận mới.
     expect(countOf(OPPONENT)).toBe(4)
+    expect((await page.request.delete(`${API}/api/v1/matches/${secondId}`, { headers: authed(opponent) })).status()).toBe(403)
+    expect(countOf(OPPONENT)).toBe(4)
+    expect((await page.request.delete(`${API}/api/v1/matches/${secondId}`, { headers: authed(creator) })).status()).toBe(204)
+    expect(countOf(OPPONENT)).toBe(5)
 
     await loginByApi(page, OPPONENT)
     await page.goto('/notifications')
@@ -96,7 +98,7 @@ test.describe.serial('2.3.58 match notifications', () => {
     await loginByApi(page, OPPONENT)
     await page.goto('/notifications')
     await page.getByLabel('Lọc theo loại').selectOption('match_scheduled')
-    await expect(page.getByTestId('notif-list').getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByTestId('notif-list').getByRole('listitem')).toHaveCount(5)
     await expect(page.getByTestId('notif-type').first()).toHaveText('Trận đấu')
     await page.getByLabel('Lọc theo loại').selectOption('payment_status')
     await expect(page.getByText('Không có thông báo phù hợp')).toBeVisible()

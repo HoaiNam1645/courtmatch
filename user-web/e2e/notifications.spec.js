@@ -134,7 +134,7 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     await loginByApi(page, PLAYER)
     await page.goto('/notifications?tab=settings')
     await expect(page.getByTestId('notif-tab-settings')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(23)
+    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(28)
     // S1: yêu cầu đặt sân mới là loại bắt buộc, không tắt được kênh trong ứng dụng.
     await expect(page.getByTestId('pref-booking_request').getByTestId('pref-in-app')).toBeDisabled()
     const restriction = page.getByTestId('pref-debt_restriction')

@@ -239,6 +239,8 @@ public class MatchService {
         matchRepository.saveAndFlush(match);
         if (match.getStatus() == MatchStatus.COMPLETED) {
             performanceService.processConfirmedMatch(matchId);
+            // S7 - sau khi Elo da tinh xong moi bao, de noi dung co dung so diem thay doi.
+            matchNotifier.confirmed(match, false);
         }
         return toResponse(match, userId);
     }
@@ -255,6 +257,7 @@ public class MatchService {
         match.setStatus(MatchStatus.DISPUTED);
         match.getResult().setNote(request.reason().trim());
         matchRepository.save(match);
+        matchNotifier.disputed(match, current.getUser(), request.reason().trim());
         return toResponse(match, userId);
     }
 
@@ -287,6 +290,7 @@ public class MatchService {
             complete(match, now, "Tu dong xac nhan sau 72 gio khong co bao sai.");
             matchRepository.saveAndFlush(match);
             performanceService.processConfirmedMatch(match.getId());
+            matchNotifier.confirmed(match, true);
         }
     }
 
@@ -296,6 +300,7 @@ public class MatchService {
                 Instant.now().minus(DISPUTE_EXPIRY_DAYS, ChronoUnit.DAYS));
         matches.forEach(match -> match.setStatus(MatchStatus.CANCELLED));
         matchRepository.saveAll(matches);
+        matches.forEach(matchNotifier::expiredDispute);
     }
 
     private Booking requireCompletedOwnBooking(UUID userId, UUID bookingId) {

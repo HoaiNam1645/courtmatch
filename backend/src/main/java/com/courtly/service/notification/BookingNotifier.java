@@ -81,6 +81,27 @@ public class BookingNotifier {
         notifications.send(booking.getPartner().getId(), type, title, content, "/bookings/" + booking.getId(), extra(booking));
     }
 
+    /**
+     * S7 - booking da choi xong: nhac nguoi dat ghi ket qua tran va danh gia san truoc han; doi tac B da tham gia duoc nhac
+     * ghi ket qua tran (B khong danh gia san thay nguoi dat).
+     */
+    public void completed(Booking booking, Instant reviewDeadline) {
+        String partnerText = booking.getPartner() != null
+                && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED
+                ? " với " + booking.getPartner().getFullName() : "";
+        String review = reviewDeadline == null ? "" : " và đánh giá sân trước " + NotificationText.vietnamTime(reviewDeadline);
+        notifications.send(booking.getUser().getId(), NotificationType.BOOKING_COMPLETED, "Buổi chơi đã xong",
+                "Booking %s tại %s đã hoàn thành. Ghi kết quả trận%s%s để cập nhật thành tích."
+                        .formatted(booking.getBookingCode(), booking.getVenue().getName(), partnerText, review),
+                "/bookings/" + booking.getId(), extra(booking));
+        if (booking.getPartner() != null && booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED) {
+            notifications.send(booking.getPartner().getId(), NotificationType.BOOKING_COMPLETED, "Buổi chơi đã xong",
+                    "Buổi chơi cùng %s tại %s đã xong. Ghi kết quả trận để cập nhật thành tích."
+                            .formatted(booking.getUser().getFullName(), booking.getVenue().getName()),
+                    "/bookings/" + booking.getId(), extra(booking));
+        }
+    }
+
     /** 2.3.53 - chu san chap nhan yeu cau dat san: nguoi choi can thanh toan truc tiep. */
     public void accepted(Booking booking, int paymentWindowMinutes) {
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_CONFIRMED, "Chủ sân đã chấp nhận đặt sân",

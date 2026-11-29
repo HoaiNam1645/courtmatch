@@ -34,4 +34,31 @@ public class ReviewNotifier {
                 "%s đã phản hồi đánh giá của bạn. Xem câu trả lời ở mục đánh giá của sân.".formatted(review.getVenue().getName()),
                 "/san/" + review.getVenue().getSlug() + "#danh-gia", data);
     }
+
+    /** S7 - nguoi choi nhan danh gia doi tac (ke ca danh gia thap): biet de xem va bao cao neu sai su that. */
+    public void partnerReviewed(com.courtly.domain.review.PartnerReview review) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("reviewId", review.getId().toString());
+        data.put("matchId", review.getMatch().getId().toString());
+        notifications.send(review.getReviewedUser().getId(), NotificationType.REVIEW_RECEIVED, "Bạn có đánh giá đối tác mới",
+                "%s chấm bạn %d sao sau trận đấu. Nếu đánh giá sai sự thật, bạn có thể báo cáo."
+                        .formatted(review.getReviewer().getFullName(), review.getRating()),
+                "/partners/" + review.getReviewedUser().getId() + "/reviews", data);
+    }
+
+    /** S7 - san co danh gia moi: bao chu san de tra loi hoac bao cao. */
+    public void venueReviewed(VenueReview review) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("reviewId", review.getId().toString());
+        data.put("venueId", review.getVenue().getId().toString());
+        notifications.send(review.getVenue().getOwner().getId(), NotificationType.REVIEW_RECEIVED, "Sân của bạn có đánh giá mới",
+                "%s đánh giá %s %d sao.%s".formatted(review.getUser().getFullName(), review.getVenue().getName(), review.getRating(),
+                        review.getComment() == null || review.getComment().isBlank() ? "" : " “" + abbreviate(review.getComment()) + "”"),
+                "/owner/reviews", data);
+    }
+
+    private static String abbreviate(String text) {
+        String clean = text.trim();
+        return clean.length() <= 120 ? clean : clean.substring(0, 117) + "...";
+    }
 }

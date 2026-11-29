@@ -148,14 +148,14 @@ class MatchNotificationTest extends OwnerApiTestBase {
     }
 
     @Test
-    @DisplayName("Xac nhan va bao sai ket qua khong gui them thong bao; nguoi choi tat match_scheduled thi khong nhan")
-    void confirmationSendsNothingAndPreferencesApply() throws Exception {
+    @DisplayName("Ket qua duoc chot: ca hai ben nhan thong bao ket qua chot (S7); nguoi choi tat match_scheduled thi khong nhan")
+    void confirmationNotifiesBothAndPreferencesApply() throws Exception {
         String matchId = create(singleBody(null), creatorToken, 201);
         recordResult(matchId, creatorToken, 200);
         long before = notificationsOf(opponent).size();
         mockMvc.perform(post("/api/v1/matches/" + matchId + "/confirm").header("Authorization", bearer(opponentToken))).andExpect(status().isOk());
-        assertThat(notificationsOf(opponent)).hasSize((int) before);
-        assertThat(notificationsOf(creator)).isEmpty();
+        assertThat(notificationsOf(opponent)).hasSize((int) before + 1);
+        assertThat(notificationsOf(creator)).singleElement().satisfies(n -> assertThat(n.getTitle()).isEqualTo("Kết quả trận đã được chốt"));
 
         NotificationPreference preference = new NotificationPreference(third, "match_scheduled");
         preference.setInAppEnabled(false);

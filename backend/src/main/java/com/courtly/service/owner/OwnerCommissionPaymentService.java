@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OwnerCommissionPaymentService {
 
+    private final com.courtly.service.notification.CommissionNotifier commissionNotifier;
+
     private static final int MAX_DAYS_BACK = 365;
 
     private final UserRepository userRepository;
@@ -94,6 +96,7 @@ public class OwnerCommissionPaymentService {
         report.setNote(request.note());
         try {
             reportRepository.saveAndFlush(report);
+            commissionNotifier.ownerReported(report.getId(), owner.getFullName(), request.amount(), request.referenceCode());
         } catch (DataIntegrityViolationException exception) {
             // Hai yeu cau cung ma tham chieu den dong thoi: rang buoc duy nhat o DB chan lai.
             throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,

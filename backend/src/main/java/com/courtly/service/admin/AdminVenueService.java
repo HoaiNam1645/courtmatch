@@ -50,6 +50,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AdminVenueService {
 
+    private final com.courtly.service.notification.VenueNotifier venueNotifier;
+
     static final String APPROVE_PERMISSION = "venue.approve";
     static final String REJECT_PERMISSION = "venue.reject";
 
@@ -150,6 +152,7 @@ public class AdminVenueService {
         venueRepository.saveAndFlush(venue);
         auditService.record(admin, "venue.approve", "venues", venue.getId(), before,
                 Map.of("approvalStatus", "approved", "status", "active", "venueName", venue.getName()));
+        venueNotifier.approved(venue);
         return toDetail(venue);
     }
 
@@ -203,6 +206,7 @@ public class AdminVenueService {
         auditService.record(admin, "venue.reject", "venues", venue.getId(), before,
                 Map.of("approvalStatus", "rejected", "status", "rejected", "reasonCode", reasonCode, "reason", reason,
                         "venueName", venue.getName()));
+        venueNotifier.rejected(venue, reason);
         return toDetail(venue);
     }
 

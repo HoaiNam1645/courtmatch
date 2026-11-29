@@ -95,6 +95,16 @@ public class NotificationService {
      * @return true neu vua gui, false neu da gui truoc do
      */
     @Transactional
+    /**
+     * S7 - chi danh dau mot moc nhac cho (type, refId, slot, userId); true neu day la lan dau. Dung khi gop nhieu doi tuong
+     * vao mot thong bao (vd nhieu khoan hoa hong cua cung chu san) ma van chong nhac lai tung doi tuong.
+     */
+    public boolean claimReminder(UUID userId, String type, UUID refId, String slot) {
+        return jdbc.update("""
+                INSERT INTO notification_reminders (type, ref_id, slot, user_id) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING
+                """, type, refId, slot, userId) > 0;
+    }
+
     public boolean sendReminderOnce(UUID userId, String type, UUID refId, String slot, String title, String content,
                                     String route, Map<String, Object> extra) {
         int inserted = jdbc.update("""

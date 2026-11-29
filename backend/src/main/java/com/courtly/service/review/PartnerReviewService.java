@@ -33,6 +33,7 @@ public class PartnerReviewService {
     private final PartnerReviewRepository reviewRepository;
     private final MatchRepository matchRepository;
     private final UserRepository userRepository;
+    private final com.courtly.service.notification.ReviewNotifier reviewNotifier;
 
     @Transactional
     public PartnerReviewResponse create(UUID reviewerId, CreatePartnerReviewRequest request) {
@@ -74,7 +75,9 @@ public class PartnerReviewService {
         review.setComment(normalizeComment(request.comment()));
         review.setStatus(ReviewStatus.VISIBLE);
         try {
-            return toResponse(reviewRepository.saveAndFlush(review));
+            PartnerReview saved = reviewRepository.saveAndFlush(review);
+            reviewNotifier.partnerReviewed(saved);
+            return toResponse(saved);
         } catch (DataIntegrityViolationException exception) {
             duplicateReview();
             throw exception;

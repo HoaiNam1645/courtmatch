@@ -51,6 +51,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OwnerVenueService {
 
+    private final com.courtly.service.notification.VenueNotifier venueNotifier;
+
     private static final int SLUG_MAX_LENGTH = 200;
 
     private final VenueRepository venueRepository;
@@ -154,6 +156,7 @@ public class OwnerVenueService {
                 "courtCount", venue.getCourts().size(),
                 "approvalStatus", venue.getApprovalStatus().getValue()));
         log.info("Chu san {} them san moi {} ({}), cho duyet", ownerId, venue.getId(), venue.getSlug());
+        venueNotifier.submitted(venue, false);
         return toDetail(venue);
     }
 
@@ -207,6 +210,7 @@ public class OwnerVenueService {
         venue.setStatus(VenueStatus.PENDING);
         auditService.record(venue.getOwner(), "venue.resubmit", "venues", venue.getId(),
                 Map.of("approvalStatus", "rejected"), Map.of("approvalStatus", "pending", "venueName", venue.getName()));
+        venueNotifier.submitted(venue, true);
         return toDetail(venue);
     }
 
