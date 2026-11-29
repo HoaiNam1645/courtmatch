@@ -44,6 +44,7 @@ public class AdminReviewReportService {
     static final String HIDDEN = "review_hidden";
     static final String KEPT = "review_kept";
 
+    private final com.courtly.service.notification.ReportNotifier reportNotifier;
     private final AdminAccessService accessService;
     private final AdminReportQueries reportQueries;
     private final ReportRepository reportRepository;
@@ -172,6 +173,7 @@ public class AdminReviewReportService {
         report.setHandledBy(admin);
         report.setHandledAt(Instant.now());
         reportRepository.saveAndFlush(report);
+        reportNotifier.concluded(report);
     }
 
     private void requireConcludable(User admin, Report report) {

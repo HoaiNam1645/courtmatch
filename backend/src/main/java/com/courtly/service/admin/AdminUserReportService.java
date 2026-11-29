@@ -45,6 +45,7 @@ public class AdminUserReportService {
             "account_banned", UserStatus.BANNED, "account_inactive", UserStatus.INACTIVE);
     private static final Set<String> RESOLVE_ACTIONS = Set.of("warning", "account_banned", "account_inactive", "other");
 
+    private final com.courtly.service.notification.ReportNotifier reportNotifier;
     private final AdminAccessService accessService;
     private final AdminReportQueries reportQueries;
     private final ReportRepository reportRepository;
@@ -153,6 +154,7 @@ public class AdminUserReportService {
         report.setHandledBy(admin);
         report.setHandledAt(Instant.now());
         reportRepository.saveAndFlush(report);
+        reportNotifier.concluded(report);
     }
 
     private void requireConcludable(User admin, Report report) {

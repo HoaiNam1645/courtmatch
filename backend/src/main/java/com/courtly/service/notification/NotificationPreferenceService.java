@@ -43,6 +43,7 @@ public class NotificationPreferenceService {
         META.put(NotificationType.VENUE_APPROVAL, new Meta("Duyệt sân", "Sân gửi duyệt, được duyệt hoặc bị từ chối."));
         META.put(NotificationType.COMMISSION_UPDATE, new Meta("Công nợ hoa hồng", "Chốt kỳ công nợ, hoa hồng sắp tới hạn hoặc quá hạn, chủ sân báo đã thanh toán."));
         META.put(NotificationType.PLAYER_RESTRICTED, new Meta("Người chơi bị khóa", "Người chơi có booking đang xử lý tại sân của bạn bị khóa tài khoản."));
+        META.put(NotificationType.REPORT_UPDATE, new Meta("Báo cáo vi phạm", "Bạn gửi báo cáo người chơi hoặc đánh giá và nhận kết luận; quản trị viên nhận báo cáo mới."));
         META.put(NotificationType.BOOKING_REMINDER, new Meta("Nhắc nhở đặt sân", "Nhắc trước giờ chơi của booking đã xác nhận."));
         META.put(NotificationType.PARTNER_REQUEST, new Meta("Yêu cầu ghép cặp", "Có người gửi lời mời ghép cặp cho bạn."));
         META.put(NotificationType.PARTNER_REQUEST_RESPONSE, new Meta("Phản hồi ghép cặp", "Lời mời ghép cặp của bạn được chấp nhận hoặc từ chối."));

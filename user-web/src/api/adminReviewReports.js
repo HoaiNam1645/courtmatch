@@ -1,3 +1,4 @@
+import { REPORT_REASON_LABEL } from './reports'
 /** 2.3.37 — xử lý báo cáo về đánh giá đối tác; 2.3.84 — về đánh giá sân (cùng quy trình, khác endpoint). */
 
 import { request } from './client'
@@ -49,7 +50,7 @@ export async function fetchReviewReports({ kind = 'partner', status = 'all', rea
       id: item.id,
       status: item.status,
       reason: item.reason,
-      reasonLabel: item.reasonLabel ?? item.reason,
+      reasonLabel: item.reasonLabel ?? REPORT_REASON_LABEL[item.reason] ?? item.reason,
       reporterName: item.reporterName,
       review: mapReview(item.review),
       createdAt: item.createdAt,
@@ -70,11 +71,11 @@ function mapDetail(data) {
     id: data.id,
     status: data.status,
     reason: data.reason,
-    reasonLabel: data.reasonLabel ?? data.reason,
+    reasonLabel: data.reasonLabel ?? REPORT_REASON_LABEL[data.reason] ?? data.reason,
     description: data.description ?? '',
     reporterName: data.reporterName,
     review: mapReview(data.review),
-    related: (data.related ?? []).map((item) => ({ ...item, reasonLabel: item.reasonLabel ?? item.reason })),
+    related: (data.related ?? []).map((item) => ({ ...item, reasonLabel: item.reasonLabel ?? REPORT_REASON_LABEL[item.reason] ?? item.reason })),
     totalReports: Number(data.totalReports ?? 0),
     createdAt: data.createdAt,
     handling: data.handling ?? null,

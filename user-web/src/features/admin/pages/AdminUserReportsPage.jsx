@@ -1,3 +1,4 @@
+import { REPORT_REASON_LABEL } from '../../../api/reports'
 import { useState } from 'react'
 import { CheckCircle2, ChevronRight, Search, X } from 'lucide-react'
 import { fetchUserReports, REPORT_TABS, reportStatusMeta } from '../../../api/adminReports'
@@ -49,7 +50,7 @@ function AdminUserReportsPage() {
           </label>
           <select className={inputClass} aria-label="Lọc theo lý do" value={filters.reason} onChange={(event) => setFilter({ reason: event.target.value })}>
             <option value="all">Tất cả lý do</option>
-            {(data?.reasons ?? []).map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+            {(data?.reasons ?? []).map((reason) => <option key={reason} value={reason}>{REPORT_REASON_LABEL[reason] ?? reason}</option>)}
             {filters.reason !== 'all' && !(data?.reasons ?? []).includes(filters.reason) && <option value={filters.reason}>{filters.reason}</option>}
           </select>
         </div>
@@ -68,7 +69,7 @@ function AdminUserReportsPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={classNames('rounded-full px-2.5 py-1 text-xs font-bold', meta.className)} data-testid="report-status">{meta.label}</span>
-                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" data-testid="report-reason">{item.reason}</span>
+                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" data-testid="report-reason">{item.reasonLabel ?? item.reason}</span>
                         </div>
                         <button type="button" className="inline-flex h-9 items-center gap-1 rounded-lg bg-slate-800 px-3 text-xs font-semibold text-white" aria-label={`Xem báo cáo về ${item.target.fullName || 'tài khoản đã xóa'}`} onClick={() => setSelectedId(item.id)}>{item.status === 'pending' ? 'Xem và xử lý' : 'Chi tiết'}<ChevronRight className="size-4" /></button>
                       </div>

@@ -25,6 +25,8 @@ public final class NotificationType {
     public static final String COMMISSION_UPDATE = "commission_update";
     /** S7 - nguoi choi co booking dang xu ly bi khoa tai khoan: bao chu san. */
     public static final String PLAYER_RESTRICTED = "player_restricted";
+    /** S8 - bao cao cua nguoi choi: admin nhan bao cao moi, nguoi bao cao nhan ket luan. */
+    public static final String REPORT_UPDATE = "report_update";
     public static final String PAYMENT_STATUS = "payment_status";
     public static final String PARTNER_REQUEST = "partner_request";
     public static final String PARTNER_REQUEST_RESPONSE = "partner_request_response";
@@ -68,6 +70,7 @@ public final class NotificationType {
             VENUE_APPROVAL,
             COMMISSION_UPDATE,
             PLAYER_RESTRICTED,
+            REPORT_UPDATE,
             PAYMENT_STATUS,
             PARTNER_REQUEST,
             PARTNER_REQUEST_RESPONSE,

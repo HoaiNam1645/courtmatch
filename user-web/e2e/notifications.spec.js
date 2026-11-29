@@ -134,7 +134,7 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     await loginByApi(page, PLAYER)
     await page.goto('/notifications?tab=settings')
     await expect(page.getByTestId('notif-tab-settings')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(28)
+    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(29)
     // S1: yêu cầu đặt sân mới là loại bắt buộc, không tắt được kênh trong ứng dụng.
     await expect(page.getByTestId('pref-booking_request').getByTestId('pref-in-app')).toBeDisabled()
     const restriction = page.getByTestId('pref-debt_restriction')
@@ -228,4 +228,18 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     }
     await shot(page, '2362-preferences-mobile')
   })
+})
+
+// Mọi loại thông báo server có thể gửi đều phải có nhãn ở giao diện; thiếu thì chuông hiện mã thô (vd "report_update").
+test('every notification type sent by the server has a Vietnamese label in the bell', async ({ request }) => {
+  // File API dùng biến môi trường của Vite nên không import được ở đây: đọc các khoá nhãn thẳng từ mã nguồn.
+  const source = (await import('node:fs')).readFileSync(new URL('../src/api/notifications.js', import.meta.url), 'utf8')
+  const block = source.slice(source.indexOf('NOTIFICATION_TYPE_META = {'), source.indexOf('\n}', source.indexOf('NOTIFICATION_TYPE_META = {')))
+  const NOTIFICATION_TYPE_META = Object.fromEntries([...block.matchAll(/^\s+([a-z_]+): \{ label:/gm)].map((match) => [match[1], true]))
+  const login = await request.post('http://127.0.0.1:8080/api/v1/auth/login', { data: { emailOrPhone: SEED_ADMIN_EMAIL, password: 'Courtly@123' } })
+  const token = (await login.json()).accessToken
+  const preferences = await (await request.get('http://127.0.0.1:8080/api/v1/notifications/preferences', { headers: { Authorization: `Bearer ${token}` } })).json()
+  const types = preferences.preferences.map((item) => item.type)
+  expect(types.length).toBeGreaterThan(20)
+  expect(types.filter((type) => !NOTIFICATION_TYPE_META[type])).toEqual([])
 })

@@ -1,3 +1,4 @@
+import { REPORT_REASON_LABEL } from './reports'
 /** 2.3.36 — quản trị viên xử lý báo cáo người dùng. */
 
 import { request } from './client'
@@ -46,6 +47,7 @@ export async function fetchUserReports({ status = 'all', reason = 'all', q = '',
       id: item.id,
       status: item.status,
       reason: item.reason,
+      reasonLabel: REPORT_REASON_LABEL[item.reason] ?? item.reason,
       descriptionPreview: item.descriptionPreview ?? '',
       reporter: mapPerson(item.reporter),
       target: mapTarget(item.target),
@@ -58,6 +60,7 @@ export async function fetchUserReports({ status = 'all', reason = 'all', q = '',
     totalElements: data.totalElements,
     statusCounts: data.statusCounts ?? {},
     reasons: data.reasons ?? [],
+    reasonLabels: REPORT_REASON_LABEL,
   }
 }
 
@@ -66,6 +69,7 @@ function mapDetail(data) {
     id: data.id,
     status: data.status,
     reason: data.reason,
+    reasonLabel: REPORT_REASON_LABEL[data.reason] ?? data.reason,
     description: data.description ?? '',
     reporter: mapPerson(data.reporter),
     target: mapTarget(data.target),

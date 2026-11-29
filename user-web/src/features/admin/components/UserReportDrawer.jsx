@@ -1,3 +1,4 @@
+import { REPORT_REASON_LABEL } from '../../../api/reports'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, X } from 'lucide-react'
 import { ApiError } from '../../../api/client'
@@ -145,7 +146,7 @@ function UserReportDrawer({ reportId, onClose, onChanged }) {
             <section>
               <div className="flex flex-wrap items-center gap-2">
                 <span className={classNames('rounded-full px-2.5 py-1 text-xs font-bold', meta.className)} data-testid="report-drawer-status">{meta.label}</span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" data-testid="report-drawer-reason">{data.reason}</span>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700" data-testid="report-drawer-reason">{data.reasonLabel ?? data.reason}</span>
               </div>
               <p className="mt-3 whitespace-pre-line text-sm font-medium text-slate-700" data-testid="report-drawer-description">{data.description || 'Người báo cáo không nhập mô tả.'}</p>
               <p className="mt-2 text-xs font-medium text-slate-500">Gửi lúc {formatDateTime(data.createdAt)}</p>
@@ -176,7 +177,7 @@ function UserReportDrawer({ reportId, onClose, onChanged }) {
                 <ul className="mt-2 grid gap-2" data-testid="report-related">
                   {data.related.map((item) => (
                     <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 text-sm">
-                      <span className="font-semibold text-slate-800">{item.reason} <span className="font-medium text-slate-500">· {item.reporterName}</span></span>
+                      <span className="font-semibold text-slate-800">{REPORT_REASON_LABEL[item.reason] ?? item.reason} <span className="font-medium text-slate-500">· {item.reporterName}</span></span>
                       <span className="flex items-center gap-2 text-xs font-medium text-slate-500">{formatDateTime(item.createdAt)}<span className={classNames('rounded-full px-2 py-0.5 font-bold', reportStatusMeta(item.status).className)}>{reportStatusMeta(item.status).label}</span></span>
                     </li>
                   ))}
