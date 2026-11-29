@@ -115,7 +115,7 @@ public abstract class OwnerApiTestBase {
         venue.setSlug("kt-owner-" + UUID.randomUUID());
         venue.setAddress("12 Bach Dang");
         venue.setDistrict("Hải Châu");
-        venue.setProvince("Da Nang");
+        venue.setProvince(com.courtly.service.owner.VenueCatalog.PROVINCE);
         venue.setPhone("02363888999");
         venue.setStatus(VenueStatus.ACTIVE);
         venue.setApprovalStatus(ApprovalStatus.APPROVED);

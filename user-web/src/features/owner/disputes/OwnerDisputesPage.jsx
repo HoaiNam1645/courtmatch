@@ -35,7 +35,7 @@ function OwnerDisputesPage() {
 
   return (
     <OwnerLayout eyebrow="Báo cáo của khách" title="Báo cáo của khách" description="Báo cáo về đơn đặt sân thuộc sân của bạn. Giải trình trước hạn 48 giờ để quản trị viên xem xét; quá hạn thì hệ thống sẽ tự xử lý.">
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {counts && counts.awaiting > 0 && (
           <p className={classNames('flex items-center gap-2 rounded-xl border p-3 text-sm font-semibold', counts.overdue > 0 ? 'border-red-200 bg-red-50 text-red-800' : counts.expiringSoon > 0 ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-100 bg-white text-emerald-900')} data-testid="od-summary">
             <AlertTriangle className="size-4 shrink-0" />
@@ -43,7 +43,7 @@ function OwnerDisputesPage() {
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex gap-1 overflow-x-auto rounded-lg border border-emerald-100 bg-white p-1" role="tablist" aria-label="Trạng thái báo cáo">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-emerald-100 bg-white p-1" role="tablist" aria-label="Trạng thái báo cáo">
             {OWNER_DISPUTE_TABS.map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} data-testid={`od-tab-${id}`} onClick={() => { setTab(id); setPage(0) }}
                 className={classNames('h-9 shrink-0 whitespace-nowrap rounded-md px-3 text-sm font-semibold', tab === id ? 'bg-emerald-700 text-white' : 'text-stone-600 hover:bg-emerald-50')}>{label}</button>

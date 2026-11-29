@@ -26,7 +26,7 @@ function CompactVenueList({ venues = [] }) {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700">
                     <Star className="size-3 fill-amber-400 text-amber-400" />
-                    {venue.rating}
+                    {venue.ratingLabel ?? venue.rating}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">
                     <Clock3 className="size-3" />

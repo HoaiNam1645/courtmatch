@@ -203,7 +203,7 @@ function VenueDetailPage({ venue, db = {}, user, onLogout }) {
           </div>
         </div>
 
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
           <section className="min-w-0">
             <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_260px]">
               <div className="relative min-h-[300px] overflow-hidden rounded-md bg-emerald-950 shadow-[0_14px_34px_rgba(34,52,40,0.10)] md:min-h-[340px]">
@@ -212,7 +212,7 @@ function VenueDetailPage({ venue, db = {}, user, onLogout }) {
                 <div className="absolute left-5 top-5 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-white/14 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
                     <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                    {venue.rating} ({venue.reviewCount} đánh giá)
+                    <span data-testid="venue-rating-badge">{venue.reviewCount > 0 && venue.rating != null ? `${venue.ratingLabel} (${venue.reviewCount} đánh giá)` : 'Chưa có đánh giá'}</span>
                   </span>
                 </div>
                 <div className="absolute bottom-6 left-5 right-5">
@@ -227,7 +227,7 @@ function VenueDetailPage({ venue, db = {}, user, onLogout }) {
                     {venue.address}
                   </p>
                 </div>
-                <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                <div className="absolute right-4 top-4 flex items-center gap-2">
                   <button className="grid size-8 place-items-center rounded-full bg-white/16 text-white backdrop-blur" onClick={() => setActiveImageIndex((current) => (current - 1 + gallery.length) % gallery.length)} aria-label="Ảnh trước">
                     <ChevronRight className="size-4 rotate-180" />
                   </button>
@@ -367,7 +367,7 @@ function VenueDetailPage({ venue, db = {}, user, onLogout }) {
             <VenueReviewsSection venue={venue} user={user} />
           </section>
 
-          <aside id="booking" className="h-fit scroll-mt-24 rounded-md border border-emerald-100 bg-white p-5 shadow-[0_14px_34px_rgba(34,52,40,0.10)] xl:sticky xl:top-20">
+          <aside id="booking" className="min-w-0 h-fit scroll-mt-24 rounded-md border border-emerald-100 bg-white p-5 shadow-[0_14px_34px_rgba(34,52,40,0.10)] xl:sticky xl:top-20">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-emerald-600">
               <CalendarDays className="size-3.5" />
               Đặt lịch nhanh

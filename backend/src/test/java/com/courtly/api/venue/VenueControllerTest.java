@@ -422,7 +422,7 @@ class VenueControllerTest {
         venue.setSlug("kt-" + UUID.randomUUID());
         venue.setAddress(address);
         venue.setDistrict(district);
-        venue.setProvince("Da Nang");
+        venue.setProvince("Đà Nẵng");
         venue.setLatitude(BigDecimal.valueOf(latitude));
         venue.setLongitude(BigDecimal.valueOf(longitude));
         venue.setStatus(VenueStatus.ACTIVE);

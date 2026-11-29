@@ -176,7 +176,7 @@ public class BwfDatasetSeeder implements Seeder {
             location.setId(SeedIds.of("preferred-location:" + p.key()));
             location.setUser(user);
             location.setLabel("Gan nha");
-            location.setAddress(profile.location().district() + ", Da Nang");
+            location.setAddress(profile.location().district() + ", Đà Nẵng");
             location.setLatitude(BigDecimal.valueOf(profile.location().latitude()));
             location.setLongitude(BigDecimal.valueOf(profile.location().longitude()));
             location.setRadiusKm(BigDecimal.valueOf(profile.location().radiusKm()));

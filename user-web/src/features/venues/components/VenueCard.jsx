@@ -21,7 +21,7 @@ function VenueCard({ venue }) {
         <div className="absolute left-3 top-3 flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-3 py-1 text-sm font-semibold text-amber-700">
             <Star className="size-4 fill-amber-400 text-amber-400" />
-            {venue.rating}
+            {venue.ratingLabel ?? venue.rating}
           </span>
           <span className="rounded-md bg-emerald-500 px-3 py-1 text-sm font-semibold text-white">
             Đón ngày

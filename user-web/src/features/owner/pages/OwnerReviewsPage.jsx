@@ -129,12 +129,12 @@ function OwnerReviewsPage() {
 
   return (
     <OwnerLayout eyebrow="Đánh giá của khách" title="Đánh giá của khách" description="Đánh giá người chơi viết về sân của bạn. Trả lời công khai để cảm ơn hoặc giải thích; mỗi đánh giá chỉ có một câu trả lời.">
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex gap-1 rounded-lg border border-emerald-100 bg-white p-1" role="group" aria-label="Lọc theo trả lời">
+          <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-emerald-100 bg-white p-1" role="group" aria-label="Lọc theo trả lời">
             {FILTERS.map((item) => (
               <button key={item.id} type="button" aria-pressed={filter === item.id} data-testid={`or-filter-${item.id}`} onClick={() => change(setFilter)(item.id)}
-                className={classNames('h-9 whitespace-nowrap rounded-md px-3 text-sm font-semibold', filter === item.id ? 'bg-emerald-700 text-white' : 'text-stone-600 hover:bg-emerald-50')}>
+                className={classNames('h-9 shrink-0 whitespace-nowrap rounded-md px-3 text-sm font-semibold', filter === item.id ? 'bg-emerald-700 text-white' : 'text-stone-600 hover:bg-emerald-50')}>
                 {item.label}{item.id === 'unanswered' && data ? ` (${data.unanswered})` : ''}
               </button>
             ))}

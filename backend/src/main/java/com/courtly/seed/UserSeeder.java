@@ -234,7 +234,7 @@ public class UserSeeder implements Seeder {
         location.setId(SeedIds.of("preferred-location:" + seed.key()));
         location.setUser(player);
         location.setLabel("Gan nha");
-        location.setAddress(seed.district() + ", Da Nang");
+        location.setAddress(seed.district() + ", Đà Nẵng");
         location.setLatitude(BigDecimal.valueOf(seed.latitude()));
         location.setLongitude(BigDecimal.valueOf(seed.longitude()));
         location.setRadiusKm(BigDecimal.valueOf(7));

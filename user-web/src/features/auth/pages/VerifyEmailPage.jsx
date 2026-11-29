@@ -35,8 +35,8 @@ function VerifyEmailPage() {
 
   if (!pending?.email) {
     return (
-      <main className="login-bg relative grid min-h-screen place-items-center px-4 text-emerald-950">
-        <div className="w-full max-w-[460px] overflow-hidden rounded-xl bg-white p-8 text-center shadow-[0_18px_44px_rgba(4,72,42,0.24)]">
+      <main className="login-bg relative grid min-h-screen place-items-center overflow-hidden px-4 text-emerald-950">
+        <div className="relative z-10 w-full max-w-[460px] overflow-hidden rounded-xl bg-white p-8 text-center shadow-[0_18px_44px_rgba(4,72,42,0.24)]" data-testid="verify-no-request">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-700">
             <MailCheck className="size-7" />
           </span>
@@ -51,6 +51,7 @@ function VerifyEmailPage() {
             Về trang đăng ký
             <ChevronRight className="size-4" />
           </a>
+          <a className="mt-3 inline-flex text-sm font-semibold text-emerald-700 underline" href="/login">Đã có tài khoản? Đăng nhập</a>
         </div>
       </main>
     )

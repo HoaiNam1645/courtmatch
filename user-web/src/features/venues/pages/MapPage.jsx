@@ -30,7 +30,7 @@ function MapVenueDetail({ venue, onBack, onClose }) {
         <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/70 to-transparent" />
         <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-lg">
           <Star className="size-4 fill-white" />
-          {venue.rating} ({venue.reviewCount} đánh giá)
+          {venue.reviewCount > 0 ? `${venue.ratingLabel ?? venue.rating} (${venue.reviewCount} đánh giá)` : 'Chưa có đánh giá'}
         </span>
         <a href={`${detailHref}#booking`} className="absolute right-4 top-4 rounded-md bg-lime-300 px-4 py-3 text-sm font-semibold text-emerald-950 shadow-lg">
           Đặt lịch
@@ -132,7 +132,7 @@ function MapListPanel({ query, setQuery, venues, selectedVenue, onSelect, onClos
           >
             <span className="relative h-24 overflow-hidden rounded-lg bg-emerald-900">
               <img className="h-full w-full object-cover" src={venue.image} alt="" />
-              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-amber-700">★ {venue.rating}</span>
+              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-amber-700">★ {venue.ratingLabel ?? venue.rating}</span>
             </span>
             <span className="min-w-0 py-0.5">
               <span className="flex items-start justify-between gap-3"><span className="line-clamp-1 text-base font-semibold text-emerald-950">{venue.name}</span><ChevronRight className="mt-0.5 size-4 shrink-0 text-emerald-600" /></span>

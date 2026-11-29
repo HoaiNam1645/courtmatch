@@ -45,15 +45,15 @@ public class ReviewSeeder implements Seeder {
 
     private static final List<VenueReviewSeed> VENUE_REVIEWS = List.of(
             new VenueReviewSeed("venue-review-01", "venue-03", "player-03", "booking-03",
-                    5, 9, ReviewStatus.VISIBLE, "San sach, den sang, chu san than thien."),
+                    5, 9, ReviewStatus.VISIBLE, "Sân sạch, đèn sáng, chủ sân thân thiện."),
             new VenueReviewSeed("venue-review-02", "venue-06", "player-07", "booking-07",
-                    4, 19, ReviewStatus.VISIBLE, "Gia tot nhung bai xe hoi chat vao gio cao diem."),
+                    4, 19, ReviewStatus.VISIBLE, "Giá tốt nhưng bãi xe hơi chật vào giờ cao điểm."),
             new VenueReviewSeed("venue-review-03", "venue-01", "player-01", null,
-                    5, 25, ReviewStatus.VISIBLE, "San VIP mat go rat dep, dat lich de."),
+                    5, 25, ReviewStatus.VISIBLE, "Sân VIP mặt gỗ rất đẹp, đặt lịch dễ."),
             new VenueReviewSeed("venue-review-04", "venue-04", "player-04", null,
-                    3, 6, ReviewStatus.VISIBLE, "San ok nhung hom do dieu hoa khong mat."),
+                    3, 6, ReviewStatus.VISIBLE, "Sân ổn nhưng hôm đó điều hoà không mát."),
             new VenueReviewSeed("venue-review-05", "venue-02", "player-02", null,
-                    2, 4, ReviewStatus.REPORTED, "Nhan vien tra loi khong lich su."));
+                    2, 4, ReviewStatus.REPORTED, "Nhân viên trả lời không lịch sự."));
 
     private record PartnerReviewSeed(String key, String reviewerKey, String reviewedKey,
                                      String matchKey, int rating, int daysAgo, String comment) {
@@ -61,13 +61,13 @@ public class ReviewSeeder implements Seeder {
 
     private static final List<PartnerReviewSeed> PARTNER_REVIEWS = List.of(
             new PartnerReviewSeed("partner-review-01", "player-01", "player-05", "match-01",
-                    5, 19, "Ban danh chac tay, phoi hop tot o khu vuc luoi."),
+                    5, 19, "Bạn đánh chắc tay, phối hợp tốt ở khu vực lưới."),
             new PartnerReviewSeed("partner-review-02", "player-05", "player-01", "match-01",
-                    4, 19, "Cu tan cong tot, can giu suc o set 3."),
+                    4, 19, "Cú tấn công tốt, cần giữ sức ở set 3."),
             new PartnerReviewSeed("partner-review-03", "player-06", "player-03", "match-06",
-                    5, 2, "Trinh do cao, huong dan them nhieu cho toi."),
+                    5, 2, "Trình độ cao, hướng dẫn thêm nhiều cho tôi."),
             new PartnerReviewSeed("partner-review-04", "player-08", "player-01", "match-06",
-                    3, 2, "Danh tot nhung it giao tiep trong tran."));
+                    3, 2, "Đánh tốt nhưng ít giao tiếp trong trận."));
 
     @Override
     public String name() {
@@ -86,6 +86,10 @@ public class ReviewSeeder implements Seeder {
         VENUE_REVIEWS.forEach(this::seedVenueReview);
         PARTNER_REVIEWS.forEach(this::seedPartnerReview);
         seedReports();
+        // Diem san chi lay tu danh gia that (venues.json de 0), khong de diem gia.
+        venueReviewRepository.flush();
+        VENUE_REVIEWS.stream().map(VenueReviewSeed::venueKey).distinct()
+                .forEach(key -> venueReviewRepository.recalculateVenueRating(SeedIds.of("venue:" + key)));
 
         log.info("  [reviews] {} danh gia san, {} danh gia doi tac, 2 bao cao",
                 VENUE_REVIEWS.size(), PARTNER_REVIEWS.size());

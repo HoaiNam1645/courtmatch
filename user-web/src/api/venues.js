@@ -10,6 +10,12 @@ function formatPriceLabel(minPricePerHour) {
   return `${priceFormatter.format(Number(minPricePerHour))}đ/giờ`
 }
 
+/** Thứ trong tuần theo giờ Việt Nam, 1 = Thứ hai ... 7 = Chủ nhật (như day_of_week ở backend). */
+export function vietnamIsoDayOfWeek(now = new Date()) {
+  const name = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(now)
+  return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(name) + 1
+}
+
 /** Giờ mở cửa của hôm nay, do backend trả theo thứ hiện tại. */
 function formatOpenHours(venue) {
   if (venue.closedToday) return 'Hôm nay nghỉ'
@@ -36,6 +42,8 @@ function toUiVenue(venue) {
     image: venue.coverImageUrl ?? null,
     rating: venue.averageRating == null ? null : Number(venue.averageRating),
     reviewCount: venue.reviewCount ?? 0,
+    // Sân chưa có đánh giá thật thì không hiện điểm.
+    ratingLabel: venue.reviewCount > 0 && venue.averageRating != null ? Number(venue.averageRating).toFixed(1) : 'Mới',
     courtCount: venue.courtCount ?? 0,
     minPricePerHour: venue.minPricePerHour == null ? null : Number(venue.minPricePerHour),
     priceLabel: formatPriceLabel(venue.minPricePerHour),
@@ -182,8 +190,16 @@ export async function fetchQuote({ courtId, startTime, durationMinutes }) {
 /** Chi tiết một sân (2.1.18). Nhận slug hoặc id. */
 export async function fetchVenueDetail(slugOrId) {
   const data = await request(`/api/v1/venues/${encodeURIComponent(slugOrId)}`, { auth: false })
+  // API chi tiết không có các trường tóm tắt của trang tìm kiếm; tính từ sân con và giờ mở cửa 7 ngày.
+  const today = (data.operatingHours ?? []).find((hours) => hours.dayOfWeek === vietnamIsoDayOfWeek())
   return {
-    ...toUiVenue(data),
+    ...toUiVenue({
+      ...data,
+      courtCount: data.courtCount ?? (data.courts ?? []).length,
+      closedToday: data.closedToday ?? Boolean(today?.closed),
+      todayOpenTime: data.todayOpenTime ?? today?.openTime,
+      todayCloseTime: data.todayCloseTime ?? today?.closeTime,
+    }),
     description: data.description ?? '',
     ward: data.ward ?? '',
     province: data.province ?? '',

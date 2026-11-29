@@ -12,7 +12,7 @@ import java.util.Map;
  */
 public final class VenueCatalog {
 
-    public static final String PROVINCE = "Da Nang";
+    public static final String PROVINCE = "Đà Nẵng";
 
     /** Cac quan/huyen cua Da Nang, viet dung nhu cot venues.district dang luu. */
     public static final List<String> DISTRICTS = List.of(

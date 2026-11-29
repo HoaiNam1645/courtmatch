@@ -62,7 +62,7 @@ class OwnerVenueCreateTest extends OwnerApiTestBase {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("pending"))
                 .andExpect(jsonPath("$.approvalStatus").value("pending"))
-                .andExpect(jsonPath("$.province").value("Da Nang"))
+                .andExpect(jsonPath("$.province").value("Đà Nẵng"))
                 .andExpect(jsonPath("$.phone").value("02363888777"))
                 .andExpect(jsonPath("$.courts", hasSize(2)))
                 .andExpect(jsonPath("$.courts[0].courtCode").value("A"))
