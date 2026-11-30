@@ -45,7 +45,7 @@ test.describe.serial('2.3.5 owner updates court prices', () => {
     const overlap = page.waitForResponse((response) => response.url().endsWith(`/courts/${courtA.id}/price-rules`) && response.request().method() === 'POST')
     await form.getByRole('button', { name: 'Lưu quy tắc giá' }).click()
     expect((await overlap).status()).toBe(409)
-    await expect(form.getByRole('alert')).toContainText('chong lan voi quy tac Moi ngay 05:00-23:00')
+    await expect(form.getByRole('alert')).toContainText('chồng lấn với quy tắc Mọi ngày 05:00-23:00')
     await form.getByRole('button', { name: 'Hủy' }).click()
 
     // Rút khung cả ngày về 05:00–17:00 rồi thêm giờ cao điểm.

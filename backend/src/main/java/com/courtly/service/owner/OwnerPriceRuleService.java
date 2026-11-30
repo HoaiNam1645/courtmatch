@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OwnerPriceRuleService {
 
-    private static final String[] DAY_LABELS = {"", "Thu hai", "Thu ba", "Thứ tư", "Thu nam", "Thứ sáu", "Thu bay", "Chu nhat"};
+    private static final String[] DAY_LABELS = {"", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"};
 
     private final OwnedVenueLookup ownedVenueLookup;
     private final CourtPriceRuleRepository priceRuleRepository;
@@ -201,7 +201,7 @@ public class OwnerPriceRuleService {
 
     private static String describe(CourtPriceRule rule) {
         String day = rule.getDayOfWeek() == null ? "Mọi ngày" : DAY_LABELS[rule.getDayOfWeek()];
-        return "quy tac %s %s-%s".formatted(day, format(rule.getStartTime()), format(rule.getEndTime()));
+        return "quy tắc %s %s-%s".formatted(day, format(rule.getStartTime()), format(rule.getEndTime()));
     }
 
     private static String format(LocalTime time) {

@@ -35,7 +35,7 @@ test.describe('partner search', () => {
     const assertNoRuntimeErrors = watchRuntimeErrors(page)
     await openPartnerSearch(page)
 
-    await expect(page.getByLabel('Khu vực chơi')).toContainText('Gan nha')
+    await expect(page.getByLabel('Khu vực chơi')).toContainText('Gần nhà')
     const { payload } = await searchFromUi(page)
     expect(payload.content.length).toBeGreaterThan(0)
     await expect(page.getByText(payload.content[0].fullName).first()).toBeVisible()

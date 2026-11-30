@@ -65,7 +65,11 @@ test.describe.serial('2.3.38 admin views system statistics', () => {
     await expect(bars).toHaveCount(7)
     await page.getByTestId('stats-preset-year').click()
     await expect(page.getByTestId('stats-granularity-month')).toHaveAttribute('aria-pressed', 'true')
-    await expect(bars).toHaveCount(13)
+    // 365 ngày gần nhất phủ 12 hoặc 13 tháng tùy ngày chạy (vd 30/11: từ 01/12 năm trước = đúng 12 tháng).
+    const vn = new Date(Date.now() + 7 * 3600000)
+    const start = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() - 364))
+    const months = (vn.getUTCFullYear() - start.getUTCFullYear()) * 12 + vn.getUTCMonth() - start.getUTCMonth() + 1
+    await expect(bars).toHaveCount(months)
     await page.getByTestId('stats-granularity-day').click()
     await expect(bars).toHaveCount(365)
     await page.getByTestId('stats-preset-30d').click()

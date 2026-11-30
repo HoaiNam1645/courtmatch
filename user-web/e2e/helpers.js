@@ -249,3 +249,28 @@ export const SEED_FEE_POLICY_ID = 'a62ebf89-b950-3039-bd0e-156a7523a800'
 export function deleteE2eFeePolicies() {
   runSql(`DELETE FROM platform_fee_configs WHERE name LIKE 'E2E %' AND id <> '${SEED_FEE_POLICY_ID}'`)
 }
+
+/**
+ * S12: hoa hồng thật của chủ sân mẫu (vd booking mẫu được job tự hoàn thành) làm lệch số nợ mà các E2E công nợ mong đợi.
+ * Tạm cất các khoản không thuộc sân E2E sang bảng phụ trong lúc chạy spec, rồi trả lại nguyên trạng.
+ * Không có khoá ngoại nào trỏ tới booking_commissions nên cất/trả an toàn; chạy lại nhiều lần vẫn đúng.
+ */
+export function parkSeedOwnerCommissions() {
+  runSql(`
+    CREATE TABLE IF NOT EXISTS e2e_parked_commissions (LIKE booking_commissions INCLUDING DEFAULTS);
+    WITH moved AS (
+      DELETE FROM booking_commissions c USING bookings b, venues v, users u
+      WHERE b.id = c.booking_id AND v.id = b.venue_id AND u.id = c.owner_id
+        AND u.email = '${SEED_OWNER_EMAIL}' AND v.name NOT LIKE 'E2E %'
+      RETURNING c.*)
+    INSERT INTO e2e_parked_commissions SELECT * FROM moved;
+  `)
+}
+
+export function restoreSeedOwnerCommissions() {
+  runSql(`
+    CREATE TABLE IF NOT EXISTS e2e_parked_commissions (LIKE booking_commissions INCLUDING DEFAULTS);
+    INSERT INTO booking_commissions SELECT * FROM e2e_parked_commissions ON CONFLICT DO NOTHING;
+    DELETE FROM e2e_parked_commissions;
+  `)
+}

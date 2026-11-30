@@ -6,6 +6,11 @@ import com.courtly.domain.match.MatchPlayer;
 import com.courtly.domain.match.MatchRepository;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.ArrayList;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,14 +45,54 @@ public class PlayerDataQualityService {
                     match.setExcludedFromRating(false);
                     match.setExclusionReason(null);
                 });
-        matchRepository.saveAllAndFlush(matches);
 
+        // Tinh trong bo nho theo dung thu tu tran (scheduledAt, createdAt), giong het countPriorRatedMeetings:
+        // moi cap doi thu giu cac tran da tinh Elo truoc do, dem nhung tran trong 7 ngay truoc gio thi dau.
+        Map<String, List<Match>> ratedByPair = new HashMap<>();
         for (Match match : matches) {
-            if (!match.isExcludedFromRating()) {
-                evaluate(match);
-                matchRepository.saveAndFlush(match);
+            if (match.isExcludedFromRating()) {
+                continue;
+            }
+            if (match.getDataSource() == MatchDataSource.MANUAL) {
+                match.setExcludedFromRating(true);
+                match.setExclusionReason(MANUAL_MATCH_REASON);
+                continue;
+            }
+            if (match.getScheduledAt() == null || match.getCreatedAt() == null) {
+                continue;
+            }
+            List<String> pairs = opponentPairs(match);
+            Instant windowStart = match.getScheduledAt().minus(7, ChronoUnit.DAYS);
+            boolean exceeded = pairs.stream().anyMatch(pair -> ratedByPair.getOrDefault(pair, List.of()).stream()
+                    .filter(prior -> !prior.getScheduledAt().isBefore(windowStart) && isBefore(prior, match))
+                    .count() >= MAX_RATED_MEETINGS);
+            if (exceeded) {
+                match.setExcludedFromRating(true);
+                match.setExclusionReason(PAIR_LIMIT_REASON);
+                continue;
+            }
+            pairs.forEach(pair -> ratedByPair.computeIfAbsent(pair, key -> new ArrayList<>()).add(match));
+        }
+        matchRepository.saveAll(matches);
+        matchRepository.flush();
+    }
+
+    private static boolean isBefore(Match prior, Match match) {
+        return prior.getScheduledAt().isBefore(match.getScheduledAt())
+                || (prior.getScheduledAt().equals(match.getScheduledAt()) && prior.getCreatedAt().isBefore(match.getCreatedAt()));
+    }
+
+    /** Cac cap (nguoi doi 1, nguoi doi 2), khong phan biet thu tu. */
+    private static List<String> opponentPairs(Match match) {
+        List<String> pairs = new ArrayList<>();
+        for (MatchPlayer first : playersOf(match, (short) 1)) {
+            for (MatchPlayer second : playersOf(match, (short) 2)) {
+                UUID a = first.getUser().getId();
+                UUID b = second.getUser().getId();
+                pairs.add(a.compareTo(b) < 0 ? a + ":" + b : b + ":" + a);
             }
         }
+        return pairs;
     }
 
     private void evaluate(Match match) {

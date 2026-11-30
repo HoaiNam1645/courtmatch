@@ -241,7 +241,7 @@ public class AdminRefundService {
         for (UUID id : allSettled) {
             if (!id.equals(commissionId)) {
                 auditService.record(admin, "commission.settle", "booking_commission", id, Map.of("status", "due"),
-                        Map.of("reason", "Hoan tien " + refundId));
+                        Map.of("reason", "Hoàn tiền " + refundId));
             }
         }
 

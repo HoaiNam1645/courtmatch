@@ -49,7 +49,7 @@ test.describe.serial('2.3.29 admin assigns roles', () => {
     const roles = drawer.getByTestId('user-roles')
     await roles.getByLabel('Chọn vai trò để gán').selectOption('owner')
     await roles.getByTestId('role-assign').click()
-    await expect(roles.getByRole('alert')).toContainText('He thong chi co mot chu san')
+    await expect(roles.getByRole('alert')).toContainText('Hệ thống chỉ có một chủ sân')
     await expect(roles.getByTestId('role-chip-owner')).toHaveCount(0)
   })
 

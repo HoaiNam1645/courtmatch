@@ -117,10 +117,12 @@ test.describe.serial('2.3.55 payment status notifications reach the owner, the p
 
   test('failed actions notify nobody: confirming the same report again', async ({ page }) => {
     const before = countFor(SEED_OWNER_EMAIL)
+    // Admin đã có thông báo "chủ sân báo đã thanh toán" từ bước trước (S7); thao tác thất bại không được sinh thêm.
+    const adminBefore = countFor(SEED_ADMIN_EMAIL)
     const id = runSql(`SELECT id FROM commission_payment_reports WHERE reference_code = 'E2E-NOTI-OK'`)
     expect((await page.request.post(`${API}/api/v1/admin/finance/commission-payments/${id}/confirm`, { headers: authed(admin.token), data: {} })).status()).toBe(409)
     expect(countFor(SEED_OWNER_EMAIL)).toBe(before)
-    expect(countFor(SEED_ADMIN_EMAIL)).toBe(0)
+    expect(countFor(SEED_ADMIN_EMAIL)).toBe(adminBefore)
   })
 
   test('a restriction notice shows in the owner’s history as mandatory and can be switched off by email only', async ({ page }) => {

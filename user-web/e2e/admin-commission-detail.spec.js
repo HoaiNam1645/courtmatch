@@ -60,7 +60,7 @@ test.describe.serial('2.3.44 admin views the reconciliation detail of a booking'
     runSql(`
       INSERT INTO refunds (payment_id, booking_id, amount, status, reason) VALUES ('${paymentId}', '${bookings[3].id}', 50000, 'confirmed', 'Sân ngưng hoạt động');
       INSERT INTO booking_disputes (booking_id, payment_id, reporter_id, category, description, status)
-        SELECT '${bookings[3].id}', '${paymentId}', b.user_id, 'payment', 'Chưa nhận được sân', 'reviewing' FROM bookings b WHERE b.id = '${bookings[3].id}';
+        SELECT '${bookings[3].id}', '${paymentId}', b.user_id, 'venue_closed', 'Đến nơi sân đóng cửa, không chơi được', 'reviewing' FROM bookings b WHERE b.id = '${bookings[3].id}';
       INSERT INTO audit_logs (actor_id, action, entity_type, entity_id, old_data, new_data, created_at)
         SELECT id, 'commission.adjust', 'booking_commission', '${commissionIds[3]}', '{"commissionAmount": 18000}'::jsonb, '{"commissionAmount": 12000}'::jsonb, now() - interval '2 hours'
         FROM users WHERE email = '${SEED_ADMIN_EMAIL}'`)

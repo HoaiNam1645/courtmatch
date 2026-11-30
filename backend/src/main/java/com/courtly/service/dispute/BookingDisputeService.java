@@ -76,7 +76,7 @@ public class BookingDisputeService {
         String description = request.description() == null ? "" : request.description().trim();
         if (description.length() < category.minDescriptionLength()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng mô tả rõ hơn.",
-                    Map.of("description", "Mo ta it nhat " + category.minDescriptionLength() + " ký tự"));
+                    Map.of("description", "Mô tả ít nhất " + category.minDescriptionLength() + " ký tự"));
         }
         if (description.length() > MAX_DESCRIPTION) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mo ta qua dai.",
