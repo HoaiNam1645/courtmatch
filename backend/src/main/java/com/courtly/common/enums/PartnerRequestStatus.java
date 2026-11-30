@@ -31,6 +31,6 @@ public enum PartnerRequestStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho PartnerRequestStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho PartnerRequestStatus");
     }
 }

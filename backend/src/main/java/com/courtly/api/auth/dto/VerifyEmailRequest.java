@@ -7,11 +7,11 @@ import jakarta.validation.constraints.Size;
 /** Nhap ma xac minh email sau khi dang ky (2.1.1). */
 public record VerifyEmailRequest(
 
-        @NotBlank(message = "Thieu email da dang ky")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @NotBlank(message = "Thiếu email đã đăng ký")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String email,
 
-        @NotBlank(message = "Vui long nhap ma xac minh")
-        @Pattern(regexp = "^\\d{6}$", message = "Ma xac minh gom 6 chu so")
+        @NotBlank(message = "Vui lòng nhập mã xác minh")
+        @Pattern(regexp = "^\\d{6}$", message = "Mã xác minh gồm 6 chữ số")
         String code) {
 }

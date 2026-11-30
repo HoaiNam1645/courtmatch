@@ -34,7 +34,7 @@ public class DisputeRefundController {
 
     private final DisputeRefundService service;
 
-    public record ComplaintRequest(@NotBlank(message = "Hay nhap ly do") @Size(min = 5, max = 1000, message = "Ly do tu 5 den 1000 ky tu") String reason) {
+    public record ComplaintRequest(@NotBlank(message = "Hãy nhập lý do") @Size(min = 5, max = 1000, message = "Lý do từ 5 đến 1000 ký tự") String reason) {
     }
 
     private static UUID id(Jwt jwt) {

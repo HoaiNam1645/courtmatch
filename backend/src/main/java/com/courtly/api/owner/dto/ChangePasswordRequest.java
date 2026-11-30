@@ -13,21 +13,21 @@ import jakarta.validation.constraints.Size;
  */
 public record ChangePasswordRequest(
 
-        @NotBlank(message = "Vui long nhap mat khau hien tai")
-        @Size(max = 72, message = "Mat khau toi da 72 ky tu")
+        @NotBlank(message = "Vui lòng nhập mật khẩu hiện tại")
+        @Size(max = 72, message = "Mật khẩu tối đa 72 ký tự")
         String currentPassword,
 
-        @NotBlank(message = "Vui long nhap mat khau moi")
-        @Size(min = 8, max = 72, message = "Mat khau tu 8 den 72 ky tu")
+        @NotBlank(message = "Vui lòng nhập mật khẩu mới")
+        @Size(min = 8, max = 72, message = "Mật khẩu từ 8 đến 72 ký tự")
         @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
-                message = "Mat khau phai co it nhat mot chu cai va mot chu so")
+                message = "Mật khẩu phải có ít nhất một chữ cái và một chữ số")
         String newPassword,
 
-        @NotBlank(message = "Vui long nhap lai mat khau moi")
+        @NotBlank(message = "Vui lòng nhập lại mật khẩu mới")
         String confirmPassword) {
 
     @JsonIgnore
-    @AssertTrue(message = "Mat khau nhap lai khong khop")
+    @AssertTrue(message = "Mật khẩu nhập lại không khớp")
     public boolean isPasswordConfirmed() {
         return newPassword != null && newPassword.equals(confirmPassword);
     }

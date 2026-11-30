@@ -75,12 +75,12 @@ public class OwnerBookingHistoryService {
                                                       LocalDate from, LocalDate to, int page, int size) {
         List<BookingStatus> statuses = GROUPS.get(group == null ? "all" : group);
         if (statuses == null) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nhom trang thai khong hop le.",
-                    Map.of("group", "Chi nhan " + String.join(", ", GROUPS.keySet())));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nhóm trạng thái không hợp lệ.",
+                    Map.of("group", "Chỉ nhận " + String.join(", ", GROUPS.keySet())));
         }
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         List<UUID> venueIds;
         if (venueId == null) {
@@ -112,7 +112,7 @@ public class OwnerBookingHistoryService {
     public OwnerBookingDetailResponse get(UUID ownerId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
                 .filter(item -> item.getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
         Payment payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId).orElse(null);
 
         return new OwnerBookingDetailResponse(

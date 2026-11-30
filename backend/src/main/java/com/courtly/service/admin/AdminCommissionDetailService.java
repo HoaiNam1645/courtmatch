@@ -67,7 +67,7 @@ public class AdminCommissionDetailService {
                 WHERE bc.id = ?
                 """, (rs, index) -> new Row(rs), commissionId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay giao dich doi soat.");
+            throw ApiException.notFound("Không tìm thấy giao dịch đối soát.");
         }
         Row r = found.getFirst();
         UUID bookingId = r.rs.bookingId;

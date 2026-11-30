@@ -13,14 +13,14 @@ import java.math.BigDecimal;
  */
 public record VenueServiceInput(
 
-        @NotBlank(message = "Thieu ma tien ich")
-        @Size(max = 80, message = "Ma tien ich khong hop le")
+        @NotBlank(message = "Thiếu mã tiện ích")
+        @Size(max = 80, message = "Mã tiện ích không hợp lệ")
         String code,
 
-        @DecimalMin(value = "0", message = "Gia tien ich khong duoc am")
-        @DecimalMax(value = "10000000", message = "Gia tien ich toi da 10.000.000d")
+        @DecimalMin(value = "0", message = "Giá tiện ích không được âm")
+        @DecimalMax(value = "10000000", message = "Giá tiện ích tối đa 10.000.000đ")
         BigDecimal price,
 
-        @Size(max = 255, message = "Ghi chu toi da 255 ky tu")
+        @Size(max = 255, message = "Ghi chú tối đa 255 ký tự")
         String note) {
 }

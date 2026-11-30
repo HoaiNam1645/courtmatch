@@ -58,23 +58,23 @@ public class AdminOwnerAccountService {
         User admin = accessService.requirePermission(adminId, AdminUserService.PERMISSION);
         if (!ownerQueries.findOwners().isEmpty()) {
             throw ApiException.conflict(ErrorCode.OWNER_ACCOUNT_INVALID,
-                    "He thong chi co mot chu san va da co tai khoan chu san.", Map.of("email", "Da co tai khoan chu san"));
+                    "Hệ thống chỉ có một chủ sân và đã có tài khoản chủ sân.", Map.of("email", "Đã có tài khoản chủ sân"));
         }
         String phone = PhoneNumbers.normalize(request.phone());
         if (!PhoneNumbers.isMobile(phone)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So dien thoai khong hop le.",
-                    Map.of("phone", "So dien thoai di dong Viet Nam gom 10 so, bat dau bang 03, 05, 07, 08 hoac 09"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số điện thoại không hợp lệ.",
+                    Map.of("phone", "Số điện thoại di động Việt Nam gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09"));
         }
         if (userRepository.existsByEmailIgnoreCase(request.email())) {
-            throw ApiException.conflict(ErrorCode.EMAIL_ALREADY_EXISTS, "Email nay da duoc tai khoan khac su dung.",
-                    Map.of("email", "Email da ton tai"));
+            throw ApiException.conflict(ErrorCode.EMAIL_ALREADY_EXISTS, "Email này đã được tài khoản khác sử dụng.",
+                    Map.of("email", "Email đã tồn tại"));
         }
         if (userRepository.existsByPhone(phone)) {
-            throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS, "So dien thoai nay da duoc tai khoan khac su dung.",
-                    Map.of("phone", "So dien thoai da ton tai"));
+            throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS, "Số điện thoại này đã được tài khoản khác sử dụng.",
+                    Map.of("phone", "Số điện thoại đã tồn tại"));
         }
         Role ownerRole = roleRepository.findByCode(Role.OWNER)
-                .orElseThrow(() -> new IllegalStateException("Chua co vai tro owner."));
+                .orElseThrow(() -> new IllegalStateException("Chưa có vai trò chủ sân."));
 
         String temporaryPassword = generatePassword();
         User owner = new User();
@@ -119,7 +119,7 @@ public class AdminOwnerAccountService {
     private User requireOwner() {
         List<User> owners = ownerQueries.findOwners();
         if (owners.isEmpty()) {
-            throw ApiException.notFound("He thong chua co tai khoan chu san.");
+            throw ApiException.notFound("Hệ thống chưa có tài khoản chủ sân.");
         }
         return owners.getFirst();
     }

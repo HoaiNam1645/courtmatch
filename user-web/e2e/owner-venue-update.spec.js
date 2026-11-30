@@ -61,7 +61,7 @@ test.describe.serial('2.3.4 owner updates venue information', () => {
     const duplicate = page.waitForResponse((response) => response.url().endsWith(`/api/v1/owner/venues/${venue.id}/courts`))
     await page.getByRole('button', { name: 'Thêm sân con' }).click()
     expect((await duplicate).status()).toBe(409)
-    await expect(page.getByText('Ma san con da ton tai trong san nay', { exact: true })).toBeVisible()
+    await expect(page.getByText('Mã sân con đã tồn tại trong sân này', { exact: true })).toBeVisible()
 
     await page.getByLabel('Tên sân con mới').fill('Sân B')
     await page.getByLabel('Mã sân con mới').fill('b')
@@ -97,7 +97,7 @@ test.describe.serial('2.3.4 owner updates venue information', () => {
     const rejected = page.waitForResponse((response) => response.url().endsWith(`/courts/${courtA.id}`))
     await editorA.getByRole('button', { name: 'Lưu sân con' }).click()
     expect((await rejected).status()).toBe(409)
-    await expect(editorA.getByRole('alert')).toContainText('khung gio da duoc dat chua choi')
+    await expect(editorA.getByRole('alert')).toContainText('khung giờ đã được đặt chưa chơi')
     await expect(editorA.getByTestId('court-status')).toHaveText('Hoạt động')
     assertNoErrors()
   })

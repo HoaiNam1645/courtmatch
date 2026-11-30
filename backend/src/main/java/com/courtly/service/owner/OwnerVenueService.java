@@ -113,7 +113,7 @@ public class OwnerVenueService {
     @Transactional
     public OwnerVenueDetailResponse create(UUID ownerId, CreateVenueRequest request) {
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan chu san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản chủ sân."));
 
         String phone = validateContact(request.district(), request.latitude(), request.longitude(), request.phone());
         Map<String, Service> services = resolveServices(request.services());
@@ -203,8 +203,8 @@ public class OwnerVenueService {
     public OwnerVenueDetailResponse resubmit(UUID ownerId, UUID venueId) {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         if (venue.getApprovalStatus() != ApprovalStatus.REJECTED) {
-            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chi gui duyet lai duoc san da bi tu choi.",
-                    Map.of("approvalStatus", "San khong o trang thai bi tu choi"));
+            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chỉ gửi duyệt lại được sân đã bị từ chối.",
+                    Map.of("approvalStatus", "Sân không ở trạng thái bị từ chối"));
         }
         venue.setApprovalStatus(ApprovalStatus.PENDING);
         venue.setStatus(VenueStatus.PENDING);
@@ -219,7 +219,7 @@ public class OwnerVenueService {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         if (venue.getCourts().size() >= VenueCatalog.MAX_COURTS) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Moi san co toi da " + VenueCatalog.MAX_COURTS + " san con.", Map.of());
+                    "Mỗi sân có tối đa " + VenueCatalog.MAX_COURTS + " san con.", Map.of());
         }
         validateCourt(input, "");
         requireUniqueCourtCode(venue, input.courtCode(), null);
@@ -255,9 +255,9 @@ public class OwnerVenueService {
             long upcoming = bookingItemRepository.countUpcomingForCourt(court.getId(), java.time.Instant.now());
             if (upcoming > 0) {
                 throw ApiException.conflict(ErrorCode.COURT_HAS_UPCOMING_BOOKINGS,
-                        "San con con " + upcoming + " khung gio da duoc dat chua choi. "
-                                + "Hay xu ly cac booking nay truoc khi tam ngung san con.",
-                        Map.of("status", "San con con " + upcoming + " khung gio da duoc dat"));
+                        "Sân con còn " + upcoming + " khung giờ đã được đặt chưa chơi. "
+                                + "Hãy xử lý các booking này trước khi tạm ngừng sân con.",
+                        Map.of("status", "Sân con còn " + upcoming + " khung giờ đã được đặt"));
             }
         }
 
@@ -277,8 +277,8 @@ public class OwnerVenueService {
                 .anyMatch(other -> !other.getId().equals(exceptCourtId)
                         && other.getCourtCode().equalsIgnoreCase(courtCode));
         if (taken) {
-            throw ApiException.conflict(ErrorCode.VALIDATION_FAILED, "Ma san con da ton tai trong san nay.",
-                    Map.of("courtCode", "Ma san con da ton tai trong san nay"));
+            throw ApiException.conflict(ErrorCode.VALIDATION_FAILED, "Mã sân con đã tồn tại trong sân này.",
+                    Map.of("courtCode", "Mã sân con đã tồn tại trong sân này"));
         }
     }
 
@@ -290,18 +290,18 @@ public class OwnerVenueService {
     String validateContact(String district, BigDecimal latitude, BigDecimal longitude, String rawPhone) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (!VenueCatalog.DISTRICTS.contains(district)) {
-            errors.put("district", "He thong chi phuc vu cac quan/huyen cua Da Nang");
+            errors.put("district", "Hệ thống chỉ phục vụ các quận/huyện của Đà Nẵng");
         }
         if (!VenueCatalog.isInDaNang(latitude, longitude)) {
-            errors.put("latitude", "Vi tri san phai nam trong thanh pho Da Nang");
+            errors.put("latitude", "Vị trí sân phải nằm trong thành phố Đà Nẵng");
         }
         String phone = PhoneNumbers.normalize(rawPhone);
         if (!PhoneNumbers.isContactNumber(phone)) {
-            errors.put("phone", "So dien thoai di dong 10 so hoac so co dinh 11 so (vd 0236 3xxx xxx)");
+            errors.put("phone", "Số điện thoại di động 10 số hoặc số cố định 11 số (vd 0236 3xxx xxx)");
         }
         if (!errors.isEmpty()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Thong tin san chua hop le, vui long kiem tra lai.", errors);
+                    "Thông tin sân chưa hợp lệ, vui lòng kiểm tra lại.", errors);
         }
         return phone;
     }
@@ -310,16 +310,16 @@ public class OwnerVenueService {
         Set<String> codes = new HashSet<>();
         for (int i = 0; i < inputs.size(); i++) {
             if (!codes.add(inputs.get(i).code())) {
-                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Tien ich bi chon trung.",
-                        Map.of("services[" + i + "].code", "Tien ich nay da duoc chon"));
+                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Tiện ích bị chọn trùng.",
+                        Map.of("services[" + i + "].code", "Tiện ích này đã được chọn"));
             }
         }
         Map<String, Service> found = serviceRepository.findByCodeIn(codes).stream()
                 .collect(Collectors.toMap(Service::getCode, Function.identity()));
         for (int i = 0; i < inputs.size(); i++) {
             if (!found.containsKey(inputs.get(i).code())) {
-                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Tien ich khong ton tai.",
-                        Map.of("services[" + i + "].code", "Tien ich khong co trong danh muc"));
+                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Tiện ích không tồn tại.",
+                        Map.of("services[" + i + "].code", "Tiện ích không có trong danh mục"));
             }
         }
         return found;
@@ -330,20 +330,20 @@ public class OwnerVenueService {
         for (int i = 0; i < courts.size(); i++) {
             validateCourt(courts.get(i), "courts[" + i + "].");
             if (!codes.add(courts.get(i).courtCode())) {
-                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ma san con bi trung.",
-                        Map.of("courts[" + i + "].courtCode", "Ma san con da ton tai trong san nay"));
+                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mã sân con bị trùng.",
+                        Map.of("courts[" + i + "].courtCode", "Mã sân con đã tồn tại trong sân này"));
             }
         }
     }
 
     void validateCourt(CourtInput court, String fieldPrefix) {
         if (!VenueCatalog.COURT_TYPES.containsKey(court.courtType())) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loai san khong hop le.",
-                    Map.of(fieldPrefix + "courtType", "Chi nhan " + String.join(", ", VenueCatalog.COURT_TYPES.keySet())));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loại sân không hợp lệ.",
+                    Map.of(fieldPrefix + "courtType", "Chỉ nhận " + String.join(", ", VenueCatalog.COURT_TYPES.keySet())));
         }
         if (court.surfaceType() != null && !VenueCatalog.SURFACE_TYPES.containsKey(court.surfaceType())) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mat san khong hop le.",
-                    Map.of(fieldPrefix + "surfaceType", "Chi nhan " + String.join(", ", VenueCatalog.SURFACE_TYPES.keySet())));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mặt sân không hợp lệ.",
+                    Map.of(fieldPrefix + "surfaceType", "Chỉ nhận " + String.join(", ", VenueCatalog.SURFACE_TYPES.keySet())));
         }
     }
 

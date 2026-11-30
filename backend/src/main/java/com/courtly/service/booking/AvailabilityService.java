@@ -60,20 +60,20 @@ public class AvailabilityService {
     public AvailabilityResponse getAvailability(UUID venueId, LocalDate date, int durationMinutes) {
         LocalDate today = LocalDate.now(ZONE);
         if (date.isBefore(today)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khong xem duoc lich cua ngay da qua.",
-                    Map.of("date", "Ngay phai tu hom nay tro di"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Không xem được lịch của ngày đã qua.",
+                    Map.of("date", "Ngày phải từ hôm nay trở đi"));
         }
         if (date.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Chi xem duoc lich trong vong " + MAX_DAYS_AHEAD + " ngay toi.",
-                    Map.of("date", "Ngay qua xa"));
+                    "Chỉ xem được lịch trong vòng " + MAX_DAYS_AHEAD + " ngày tới.",
+                    Map.of("date", "Ngày quá xa"));
         }
 
         Venue venue = venueRepository.findById(venueId)
                 .filter(item -> item.getStatus() == VenueStatus.ACTIVE
                         && item.getApprovalStatus() == ApprovalStatus.APPROVED
                         && !restrictionService.isHidden(item))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân này."));
 
         short dayOfWeek = (short) date.getDayOfWeek().getValue();
         Optional<VenueOperatingHours> hours = operatingHoursRepository

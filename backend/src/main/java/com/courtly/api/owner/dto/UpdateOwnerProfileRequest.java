@@ -12,33 +12,33 @@ import jakarta.validation.constraints.Size;
  */
 public record UpdateOwnerProfileRequest(
 
-        @NotBlank(message = "Vui long nhap ten nguoi lien he")
-        @Size(min = 2, max = 150, message = "Ten nguoi lien he tu 2 den 150 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên người liên hệ")
+        @Size(min = 2, max = 150, message = "Tên người liên hệ từ 2 đến 150 ký tự")
         String fullName,
 
         // Kiem tra long o day; chuan hoa va kiem tra chat o service.
-        @NotBlank(message = "Vui long nhap so dien thoai lien he")
-        @Pattern(regexp = "^[0-9+ .\\-()]{9,20}$", message = "So dien thoai khong dung dinh dang")
+        @NotBlank(message = "Vui lòng nhập số điện thoại liên hệ")
+        @Pattern(regexp = "^[0-9+ .\\-()]{9,20}$", message = "Số điện thoại không đúng định dạng")
         String phone,
 
-        @NotBlank(message = "Vui long nhap ten doanh nghiep hoac ho kinh doanh")
-        @Size(max = 200, message = "Ten doanh nghiep toi da 200 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên doanh nghiệp hoặc hộ kinh doanh")
+        @Size(max = 200, message = "Tên doanh nghiệp tối đa 200 ký tự")
         String businessName,
 
         @Pattern(regexp = "^$|^\\d{10}(-\\d{3})?$",
-                message = "Ma so thue gom 10 so, hoac 10 so kem -3 so chi nhanh")
+                message = "Mã số thuế gồm 10 số, hoặc 10 số kèm -3 số chi nhánh")
         String taxCode,
 
-        @NotBlank(message = "Vui long nhap ten ngan hang")
-        @Size(max = 100, message = "Ten ngan hang toi da 100 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên ngân hàng")
+        @Size(max = 100, message = "Tên ngân hàng tối đa 100 ký tự")
         String bankName,
 
-        @NotBlank(message = "Vui long nhap so tai khoan")
-        @Pattern(regexp = "^\\d{6,20}$", message = "So tai khoan gom 6 den 20 chu so")
+        @NotBlank(message = "Vui lòng nhập số tài khoản")
+        @Pattern(regexp = "^\\d{6,20}$", message = "Số tài khoản gồm 6 đến 20 chữ số")
         String bankAccountNo,
 
-        @NotBlank(message = "Vui long nhap ten chu tai khoan")
-        @Size(max = 150, message = "Ten chu tai khoan toi da 150 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên chủ tài khoản")
+        @Size(max = 150, message = "Tên chủ tài khoản tối đa 150 ký tự")
         String bankAccountName) {
 
     public UpdateOwnerProfileRequest {

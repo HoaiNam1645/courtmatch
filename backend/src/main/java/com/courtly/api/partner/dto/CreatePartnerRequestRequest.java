@@ -7,10 +7,10 @@ import java.util.UUID;
 
 /** Loi nhan moi choi gui toi mot ung vien doi tac (2.2.31). */
 public record CreatePartnerRequestRequest(
-        @NotNull(message = "Hay chon nguoi nhan")
+        @NotNull(message = "Hãy chọn người nhận")
         UUID receiverId,
 
-        @NotBlank(message = "Hay nhap loi nhan")
-        @Size(max = 500, message = "Loi nhan toi da 500 ky tu")
+        @NotBlank(message = "Hãy nhập lời nhắn")
+        @Size(max = 500, message = "Lời nhắn tối đa 500 ký tự")
         String message) {
 }

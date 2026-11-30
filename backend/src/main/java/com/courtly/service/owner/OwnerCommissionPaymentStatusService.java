@@ -69,7 +69,7 @@ public class OwnerCommissionPaymentStatusService {
     @Transactional(readOnly = true)
     public CommissionPaymentResponse getPayment(UUID ownerId, UUID paymentId) {
         CommissionPaymentReport report = reportRepository.findByIdAndOwnerId(paymentId, ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay lan thanh toan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy lần thanh toán."));
         return OwnerCommissionPaymentService.toResponse(report);
     }
 

@@ -30,6 +30,6 @@ public enum MatchStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho MatchStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho MatchStatus");
     }
 }

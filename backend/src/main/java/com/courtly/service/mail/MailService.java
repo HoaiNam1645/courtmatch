@@ -37,7 +37,7 @@ public class MailService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onEmailVerificationCodeIssued(EmailVerificationCodeIssued event) {
         send(event.email(), event.code(),
-                event.code() + " la ma xac minh tai khoan Courtly cua ban",
+                event.code() + " là mã xác minh tài khoản Courtly của bạn",
                 """
                 Xin chao %s,
 
@@ -51,7 +51,7 @@ public class MailService {
                         "Nhập mã bên dưới để kích hoạt tài khoản Courtly của bạn.",
                         "Nếu bạn không đăng ký Courtly, hãy bỏ qua email này. "
                                 + "Không chia sẻ mã cho bất kỳ ai."),
-                "ma xac minh email");
+                "mã xác minh email");
     }
 
     // --- Dat lai mat khau (2.1.5) ------------------------------------------
@@ -60,7 +60,7 @@ public class MailService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onPasswordResetCodeIssued(PasswordResetCodeIssued event) {
         send(event.email(), event.code(),
-                event.code() + " la ma xac minh Courtly cua ban",
+                event.code() + " là mã xác minh Courtly của bạn",
                 """
                 Xin chao %s,
 
@@ -74,7 +74,7 @@ public class MailService {
                         "Dùng mã bên dưới để xác minh danh tính và đặt lại mật khẩu.",
                         "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. "
                                 + "Không chia sẻ mã cho bất kỳ ai, kể cả người tự xưng là nhân viên Courtly."),
-                "ma dat lai mat khau");
+                "mã đặt lại mật khẩu");
     }
 
     // --- Thong bao he thong (2.3.53 - 2.3.60) ------------------------------
@@ -84,9 +84,9 @@ public class MailService {
     public void onNotificationEmailRequested(NotificationEmailRequested event) {
         String body = event.content() == null ? "" : event.content();
         send(event.email(), "-", event.title(),
-                "Xin chao " + event.fullName() + ",\n\n" + body + "\n\nMo Courtly de xem chi tiet.",
+                "Xin chao " + event.fullName() + ",\n\n" + body + "\n\nMở Courtly để xem chi tiết.",
                 notificationHtml(event.fullName(), event.title(), body),
-                "thong bao");
+                "thông báo");
     }
 
     private String notificationHtml(String fullName, String title, String content) {

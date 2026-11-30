@@ -31,6 +31,6 @@ public enum ModelType implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho ModelType");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho ModelType");
     }
 }

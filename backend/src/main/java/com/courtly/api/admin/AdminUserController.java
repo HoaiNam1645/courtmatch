@@ -33,13 +33,13 @@ public class AdminUserController {
     @GetMapping
     public ResponseEntity<AdminUserResponses.ListResponse> list(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestParam(required = false) @Size(max = 100, message = "Tu khoa toi da 100 ky tu") String q,
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tối đa 100 ký tự") String q,
             @RequestParam(defaultValue = "all") String role,
             @RequestParam(defaultValue = "all") String status,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-            @Max(value = 100, message = "Kich thuoc trang tu 1 den 100") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
         return ResponseEntity.ok(userService.list(AdminJwt.adminId(jwt), q, role, status, page, size));
     }
 

@@ -53,7 +53,7 @@ public class NotificationPreferenceService {
         META.put(NotificationType.VENUE_REVIEW_HIDDEN, new Meta("Đánh giá sân bị ẩn", "Quản trị viên ẩn đánh giá sân bạn đã viết vì nội dung không phù hợp."));
         META.put(NotificationType.BOOKING_DISPUTE_OPENED, new Meta("Báo cáo về đơn đặt sân", "Người chơi báo cáo vấn đề về đơn đặt sân của sân bạn, kèm hạn giải trình."));
         META.put(NotificationType.BOOKING_DISPUTE_UPDATED, new Meta("Bổ sung báo cáo đơn đặt sân", "Người chơi bổ sung thông tin cho báo cáo đang chờ bạn giải trình."));
-        META.put(NotificationType.BOOKING_DISPUTE_CANCELLED, new Meta("Báo cáo đơn bị huỷ", "Người chơi huỷ báo cáo về đơn đặt sân, bạn không cần giải trình nữa."));
+        META.put(NotificationType.BOOKING_DISPUTE_CANCELLED, new Meta("Báo cáo đơn bị hủy", "Người chơi hủy báo cáo về đơn đặt sân, bạn không cần giải trình nữa."));
         META.put(NotificationType.BOOKING_DISPUTE_RESPONDED, new Meta("Chủ sân giải trình báo cáo", "Chủ sân đã giải trình về báo cáo đơn đặt sân của bạn, quản trị viên sẽ xem xét."));
         META.put(NotificationType.BOOKING_DISPUTE_RESOLVED, new Meta("Kết luận báo cáo đơn đặt sân", "Quản trị viên có kết luận về báo cáo đơn đặt sân của bạn hoặc của sân bạn, kèm số tiền phải hoàn nếu có."));
         META.put(NotificationType.BOOKING_DISPUTE_REMINDER, new Meta("Nhắc giải trình báo cáo", "Nhắc chủ sân giải trình báo cáo trước khi hết hạn 48 giờ."));
@@ -94,17 +94,17 @@ public class NotificationPreferenceService {
         Map<String, String> errors = new LinkedHashMap<>();
         for (UpdatePreferencesRequest.Item item : request.preferences()) {
             if (!META.containsKey(item.type())) {
-                errors.put("preferences", "Loai thong bao khong hop le: " + item.type());
+                errors.put("preferences", "Loại thông báo không hợp lệ: " + item.type());
             } else if (!seen.add(item.type())) {
-                errors.put("preferences", "Loai thong bao bi lap: " + item.type());
+                errors.put("preferences", "Loại thông báo bị lặp: " + item.type());
             } else if (NotificationType.MANDATORY.contains(item.type()) && !item.inAppEnabled()) {
-                errors.put("preferences", "Khong tat duoc thong bao bat buoc: " + item.type());
+                errors.put("preferences", "Không tắt được thông báo bắt buộc: " + item.type());
             }
         }
         if (!errors.isEmpty()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, errors.values().iterator().next(), errors);
         }
-        User user = userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+        User user = userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         for (UpdatePreferencesRequest.Item item : request.preferences()) {
             NotificationPreference preference = preferenceRepository.findById(new NotificationPreferenceId(userId, item.type()))
                     .orElseGet(() -> new NotificationPreference(user, item.type()));

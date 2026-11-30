@@ -51,20 +51,20 @@ public class QuoteService {
     public QuoteResponse quote(QuoteRequest request) {
         if (!ALLOWED_DURATIONS.contains(request.durationMinutes())) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Thoi luong khong hop le.",
-                    Map.of("durationMinutes", "Chi nhan 60, 90 hoac 120 phut"));
+                    "Thời lượng không hợp lệ.",
+                    Map.of("durationMinutes", "Chỉ nhận 60, 90 hoặc 120 phút"));
         }
 
         Court court = courtRepository.findById(request.courtId())
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san con nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân con này."));
         Venue venue = court.getVenue();
         if (venue.getStatus() != VenueStatus.ACTIVE || venue.getApprovalStatus() != ApprovalStatus.APPROVED
                 || restrictionService.isHidden(venue)) {
-            throw ApiException.notFound("Khong tim thay san nay.");
+            throw ApiException.notFound("Không tìm thấy sân này.");
         }
         // 2.3.4 - chu san dua san con vao bao tri / ngung thi khong nhan dat moi.
         if (court.getStatus() != CourtStatus.ACTIVE) {
-            throw ApiException.notFound("San con nay dang tam ngung nhan dat san.");
+            throw ApiException.notFound("Sân con này đang tạm ngừng nhận đặt sân.");
         }
 
         Instant startAt = request.startTime();
@@ -79,7 +79,7 @@ public class QuoteService {
         BigDecimal total = PricingCalculator.calculate(court.getPriceRules(), date, startTime, endTime)
                 .orElse(null);
         if (total == null && unavailableReason == null) {
-            unavailableReason = "Khung gio nay chua co bang gia.";
+            unavailableReason = "Khung giờ này chưa có bảng giá.";
         }
 
         return new QuoteResponse(
@@ -94,7 +94,7 @@ public class QuoteService {
                                      Instant startAt, Instant endAt) {
         // Khung gio ket thuc sang ngay hom sau thi khong nam tron trong mot ngay mo cua.
         if (!endTime.isAfter(startTime)) {
-            return "Khung gio vuot qua nua dem, vui long chon gio khac.";
+            return "Khung giờ vượt quá nửa đêm, vui lòng chọn giờ khác.";
         }
 
         short dayOfWeek = (short) date.getDayOfWeek().getValue();
@@ -104,19 +104,19 @@ public class QuoteService {
                 .findFirst();
 
         if (hours.isEmpty() || hours.get().isClosed()) {
-            return "San nghi vao ngay nay.";
+            return "Sân nghỉ vào ngày này.";
         }
         if (startTime.isBefore(hours.get().getOpenTime()) || endTime.isAfter(hours.get().getCloseTime())) {
-            return "Khung gio nam ngoai gio mo cua.";
+            return "Khung giờ nằm ngoài giờ mở cửa.";
         }
 
         List<CourtBlock> blocks = courtBlockRepository
                 .findActiveOverlapping(List.of(court.getId()), startAt, endAt);
         if (blocks.stream().anyMatch(block -> block.getStatus() == BlockStatus.ACTIVE)) {
-            return "San dang bi khoa trong khung gio nay.";
+            return "Sân đang bị khóa trong khung giờ này.";
         }
         if (bookingItemRepository.existsOverlapping(court.getId(), startAt, endAt)) {
-            return "Khung gio nay vua co nguoi dat.";
+            return "Khung giờ này vừa có người đặt.";
         }
         return null;
     }

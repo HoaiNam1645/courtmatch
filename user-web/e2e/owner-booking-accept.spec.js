@@ -98,7 +98,7 @@ test.describe.serial('2.3.13 owner accepts a booking request', () => {
     const conflict = page.waitForResponse((response) => response.url().endsWith(`/booking-requests/${booking.id}/accept`))
     await card.getByRole('button', { name: 'Chấp nhận' }).click()
     expect((await conflict).status()).toBe(409)
-    await expect(page.getByRole('alert')).toContainText('khong con cho chu san duyet')
+    await expect(page.getByRole('alert')).toContainText('không còn chờ chủ sân duyệt')
     await expect(page.getByTestId(`booking-request-${booking.bookingCode}`)).toHaveCount(0)
     assertNoErrors()
   })

@@ -48,8 +48,8 @@ public class AdminUserService {
         List<UserStatus> statuses = parseStatuses(status);
         boolean anyRole = role == null || role.isBlank() || "all".equals(role);
         if (!anyRole && !List.of(Role.PLAYER, Role.OWNER, Role.STAFF, Role.ADMIN).contains(role)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vai tro khong hop le.",
-                    Map.of("role", "Chi nhan all, player, owner, staff hoac admin"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vai trò không hợp lệ.",
+                    Map.of("role", "Chỉ nhận all, player, owner, staff hoặc admin"));
         }
         String keyword = "%" + (q == null ? "" : q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")) + "%";
 
@@ -78,20 +78,20 @@ public class AdminUserService {
         UserStatus current = user.getStatus();
 
         if (user.getId().equals(admin.getId())) {
-            throw ApiException.conflict(ErrorCode.USER_STATE_INVALID, "Ban khong the doi trang thai tai khoan cua chinh minh.",
-                    Map.of("status", "Khong the tu doi trang thai"));
+            throw ApiException.conflict(ErrorCode.USER_STATE_INVALID, "Bạn không thể đổi trạng thái tài khoản của chính mình.",
+                    Map.of("status", "Không thể tự đổi trạng thái"));
         }
         if (current == target) {
-            throw ApiException.conflict(ErrorCode.USER_STATE_INVALID, "Tai khoan da o trang thai nay.",
-                    Map.of("status", "Tai khoan da o trang thai nay"));
+            throw ApiException.conflict(ErrorCode.USER_STATE_INVALID, "Tài khoản đã ở trạng thái này.",
+                    Map.of("status", "Tài khoản đã ở trạng thái này"));
         }
         if (current == UserStatus.PENDING && target == UserStatus.ACTIVE) {
             throw ApiException.conflict(ErrorCode.USER_STATE_INVALID,
-                    "Tai khoan chua xac minh email nen chua the kich hoat.", Map.of("status", "Tai khoan chua xac minh email"));
+                    "Tài khoản chưa xác minh email nên chưa thể kích hoạt.", Map.of("status", "Tài khoản chưa xác minh email"));
         }
         if (target != UserStatus.ACTIVE && (reason == null || reason.length() < MIN_REASON)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long nhap ly do (it nhat 3 ky tu).",
-                    Map.of("reason", "Bat buoc nhap ly do khi khoa hoac ngung tai khoan"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập lý do (ít nhất 3 ký tự).",
+                    Map.of("reason", "Bắt buộc nhập lý do khi khóa hoặc ngừng tài khoản"));
         }
 
         user.setStatus(target);
@@ -108,7 +108,7 @@ public class AdminUserService {
     }
 
     private User requireUser(UUID userId) {
-        return userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+        return userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
     }
 
     private static List<UserStatus> parseStatuses(String status) {
@@ -118,8 +118,8 @@ public class AdminUserService {
         try {
             return List.of(UserStatus.from(status));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai tai khoan khong hop le.",
-                    Map.of("status", "Chi nhan all, active, inactive, banned hoac pending"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái tài khoản không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, active, inactive, banned hoặc pending"));
         }
     }
 
@@ -132,8 +132,8 @@ public class AdminUserService {
         } catch (IllegalArgumentException exception) {
             // roi xuong thong bao chung
         }
-        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai khong hop le.",
-                Map.of("status", "Chi nhan active, inactive hoac banned"));
+        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái không hợp lệ.",
+                Map.of("status", "Chỉ nhận active, inactive hoặc banned"));
     }
 
     static AdminUserResponses.Summary toSummary(User user) {

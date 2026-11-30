@@ -21,8 +21,8 @@ final class AdminReportSupport {
         try {
             return List.of(ReportStatus.from(status));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai bao cao khong hop le.",
-                    Map.of("status", "Chi nhan all, pending, reviewing, resolved hoac rejected"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái báo cáo không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, pending, reviewing, resolved hoặc rejected"));
         }
     }
 
@@ -34,8 +34,8 @@ final class AdminReportSupport {
     static String cleanNote(String note) {
         String trimmed = note == null ? "" : note.trim();
         if (trimmed.length() < 3) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long nhap ghi chu (it nhat 3 ky tu).",
-                    Map.of("note", "Bat buoc nhap ghi chu khi ket luan"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập ghi chú (ít nhất 3 ký tự).",
+                    Map.of("note", "Bắt buộc nhập ghi chú khi kết luận"));
         }
         return trimmed;
     }

@@ -33,6 +33,6 @@ public abstract class AbstractEnumConverter<E extends Enum<E> & PersistableEnum>
             }
         }
         throw new IllegalArgumentException(
-                "Gia tri '" + dbData + "' khong hop le cho " + enumType.getSimpleName());
+                "Giá trị '" + dbData + "' không hợp lệ cho " + enumType.getSimpleName());
     }
 }

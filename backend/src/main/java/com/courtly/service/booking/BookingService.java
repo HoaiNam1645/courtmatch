@@ -105,11 +105,11 @@ public class BookingService {
         }
         if (quote.totalAmount() == null) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Khung gio nay chua co bang gia.", Map.of());
+                    "Khung giờ này chưa có bảng giá.", Map.of());
         }
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         Court court = courtRepository.findById(request.courtId()).orElseThrow();
         Venue venue = court.getVenue();
         // B2 - chu san co cong no hoa hong qua han vuot nguong thi khong nhan booking moi.
@@ -157,7 +157,7 @@ public class BookingService {
         booking.getItems().add(item);
 
         addHistory(booking, null, BookingStatus.PENDING_OWNER_CONFIRMATION,
-                "Da gui yeu cau cho chu san", user, now);
+                "Đã gửi yêu cầu cho chủ sân", user, now);
 
         try {
             bookingRepository.saveAndFlush(booking);
@@ -166,8 +166,8 @@ public class BookingService {
             // van co the cung vuot qua. Exclusion constraint la chot chan cuoi cung.
             log.info("Dat trung khung gio tren san {}", court.getId());
             throw ApiException.conflict(ErrorCode.BOOKING_SLOT_TAKEN,
-                    "Khung gio nay vua co nguoi dat. Vui long chon gio khac.",
-                    Map.of("startTime", "Khung gio vua bi giu"));
+                    "Khung giờ này vừa có người đặt. Vui lòng chọn giờ khác.",
+                    Map.of("startTime", "Khung giờ vừa bị giữ"));
         }
 
         if (voucher != null) {
@@ -185,8 +185,8 @@ public class BookingService {
         User partner = userRepository.findById(partnerId).orElse(null);
         if (partner == null || partner.getId().equals(user.getId()) || partner.getStatus() != com.courtly.common.enums.UserStatus.ACTIVE
                 || !userRepository.hasPlayerRole(partnerId)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nguoi choi cung khong hop le.",
-                    Map.of("partnerUserId", "Chi chon duoc nguoi choi khac dang hoat dong"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Người chơi cùng không hợp lệ.",
+                    Map.of("partnerUserId", "Chỉ chọn được người chơi khác đang hoạt động"));
         }
         return partner;
     }
@@ -197,8 +197,8 @@ public class BookingService {
         List<BookingStatus> statuses = TABS.get(tab == null ? "all" : tab);
         if (statuses == null) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Tab khong hop le.",
-                    Map.of("tab", "Chi nhan upcoming, pending, completed, cancelled hoac all"));
+                    "Tab không hợp lệ.",
+                    Map.of("tab", "Chỉ nhận upcoming, pending, completed, cancelled hoặc all"));
         }
 
         // "%" nghia la khong loc. Khong truyen NULL - xem ghi chu o BookingRepository.
@@ -245,7 +245,7 @@ public class BookingService {
                 statuses = List.of(BookingStatus.from(status));
             } catch (IllegalArgumentException exception) {
                 throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                        "Trang thai booking khong hop le.", Map.of("status", exception.getMessage()));
+                        "Trạng thái booking không hợp lệ.", Map.of("status", exception.getMessage()));
             }
         }
         Page<Booking> bookings = bookingRepository.findForOwner(
@@ -260,7 +260,7 @@ public class BookingService {
     @Transactional(readOnly = true)
     public BookingDetailResponse getDetail(UUID userId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
         if (booking.getUser().getId().equals(userId)) {
             return toDetail(booking, Instant.now(), true);
         }
@@ -268,7 +268,7 @@ public class BookingService {
         if (isInvitedPartner(booking, userId)) {
             return toDetail(booking, Instant.now(), false, userId);
         }
-        throw ApiException.notFound("Khong tim thay don dat san.");
+        throw ApiException.notFound("Không tìm thấy đơn đặt sân.");
     }
 
     private static boolean isInvitedPartner(Booking booking, UUID userId) {
@@ -284,9 +284,9 @@ public class BookingService {
     @Transactional
     public BookingDetailResponse respondAsPartner(UUID userId, UUID bookingId, boolean join, String reason) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
         if (!isInvitedPartner(booking, userId)) {
-            throw ApiException.notFound("Khong tim thay don dat san.");
+            throw ApiException.notFound("Không tìm thấy đơn đặt sân.");
         }
         Instant now = Instant.now();
         boolean active = booking.getStatus() == BookingStatus.PENDING_OWNER_CONFIRMATION
@@ -349,10 +349,10 @@ public class BookingService {
 
     private Booking requireOwnBooking(UUID userId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
         if (!booking.getUser().getId().equals(userId)) {
             // Khong tiet lo don co ton tai hay khong.
-            throw ApiException.notFound("Khong tim thay don dat san.");
+            throw ApiException.notFound("Không tìm thấy đơn đặt sân.");
         }
         return booking;
     }
@@ -375,7 +375,7 @@ public class BookingService {
                 return code;
             }
         }
-        throw new IllegalStateException("Khong sinh duoc ma don sau " + MAX_CODE_ATTEMPTS + " lan thu.");
+        throw new IllegalStateException("Không sinh được mã đơn sau " + MAX_CODE_ATTEMPTS + " lan thu.");
     }
 
     private void addHistory(Booking booking, BookingStatus from, BookingStatus to,
@@ -504,16 +504,16 @@ public class BookingService {
         Booking booking = requireOwnerBooking(ownerId, bookingId);
         if (booking.getStatus() != BookingStatus.PENDING_OWNER_CONFIRMATION) {
             throw ApiException.conflict(ErrorCode.BOOKING_REVIEW_INVALID,
-                    "Booking khong con cho chu san duyet.", Map.of());
+                    "Booking không còn chờ chủ sân duyệt.", Map.of());
         }
 
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan chu san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản chủ sân."));
         Instant now = Instant.now();
         if (booking.getOwnerResponseExpiresAt() != null
                 && !booking.getOwnerResponseExpiresAt().isAfter(now)) {
             throw ApiException.conflict(ErrorCode.BOOKING_REVIEW_INVALID,
-                    "Yeu cau da qua han phan hoi.", Map.of());
+                    "Yêu cầu đã quá hạn phản hồi.", Map.of());
         }
         booking.setStatus(BookingStatus.AWAITING_PAYMENT);
         booking.setOwnerRespondedAt(now);
@@ -521,7 +521,7 @@ public class BookingService {
         booking.setOwnerResponseExpiresAt(null);
         booking.setPaymentExpiresAt(now.plus(PaymentService.PAYMENT_WINDOW_MINUTES, ChronoUnit.MINUTES));
         addHistory(booking, BookingStatus.PENDING_OWNER_CONFIRMATION, BookingStatus.AWAITING_PAYMENT,
-                "Chu san da chap nhan, cho nguoi choi thanh toan", owner, now);
+                "Chủ sân đã chấp nhận, chờ người chơi thanh toán", owner, now);
         paymentService.createFor(booking, now);
         bookingNotifier.accepted(booking, PaymentService.PAYMENT_WINDOW_MINUTES);
         return toDetail(booking, now);
@@ -533,11 +533,11 @@ public class BookingService {
         Booking booking = requireOwnerBooking(ownerId, bookingId);
         if (booking.getStatus() != BookingStatus.PENDING_OWNER_CONFIRMATION) {
             throw ApiException.conflict(ErrorCode.BOOKING_REVIEW_INVALID,
-                    "Booking khong con cho chu san duyet.", Map.of());
+                    "Booking không còn chờ chủ sân duyệt.", Map.of());
         }
 
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan chu san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản chủ sân."));
         Instant now = Instant.now();
         booking.setStatus(BookingStatus.REJECTED);
         voucherService.release(booking);
@@ -565,8 +565,8 @@ public class BookingService {
             voucherService.release(booking);
             booking.getItems().forEach(item -> item.setStatus(BookingItemStatus.EXPIRED));
             String reason = previous == BookingStatus.PENDING_OWNER_CONFIRMATION
-                    ? "Chu san khong phan hoi dung han"
-                    : "Qua han thanh toan";
+                    ? "Chủ sân không phản hồi đúng hạn"
+                    : "Quá hạn thanh toán";
             addHistory(booking, previous, BookingStatus.EXPIRED, reason, null, now);
             bookingNotifier.expired(booking, previous == BookingStatus.PENDING_OWNER_CONFIRMATION);
         }
@@ -590,11 +590,11 @@ public class BookingService {
         Instant now = Instant.now();
         int count = 0;
         for (Booking booking : bookingRepository.findConfirmedFinished(now)) {
-            complete(booking, "Khung gio choi da ket thuc", now);
+            complete(booking, "Khung giờ chơi đã kết thúc", now);
             count++;
         }
         for (Booking booking : bookingRepository.findUnconfirmedFinished(now)) {
-            complete(booking, "Khung gio choi da ket thuc, chu san chua xac nhan thu tien", now);
+            complete(booking, "Khung giờ chơi đã kết thúc, chủ sân chưa xác nhận thu tiền", now);
             count++;
         }
         return count;
@@ -614,9 +614,9 @@ public class BookingService {
 
     private Booking requireOwnerBooking(UUID ownerId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
         if (!booking.getVenue().getOwner().getId().equals(ownerId)) {
-            throw ApiException.notFound("Khong tim thay don dat san.");
+            throw ApiException.notFound("Không tìm thấy đơn đặt sân.");
         }
         return booking;
     }

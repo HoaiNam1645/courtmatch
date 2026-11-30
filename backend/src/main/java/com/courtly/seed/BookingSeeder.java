@@ -102,7 +102,7 @@ public class BookingSeeder implements Seeder {
         history.setBooking(booking);
         history.setNewStatus(status);
         history.setReason(status == BookingStatus.PENDING_OWNER_CONFIRMATION
-                ? "Da gui yeu cau cho chu san" : "Chu san da chap nhan, cho thanh toan");
+                ? "Đã gửi yêu cầu cho chủ sân" : "Chủ sân đã chấp nhận, chờ người chơi thanh toán");
         history.setChangedBy(status == BookingStatus.PENDING_OWNER_CONFIRMATION
                 ? player : court.getVenue().getOwner());
         history.setCreatedAt(booking.getCreatedAt());
@@ -132,7 +132,7 @@ public class BookingSeeder implements Seeder {
         history.setId(SeedIds.of("payment-history:" + booking.getBookingCode()));
         history.setPayment(payment);
         history.setNewStatus(PaymentStatus.AWAITING_PAYMENT);
-        history.setReason("Chu san da chap nhan booking");
+        history.setReason("Chủ sân đã chấp nhận booking");
         history.setChangedBy(owner);
         history.setCreatedAt(payment.getCreatedAt());
         paymentHistoryRepository.save(history);

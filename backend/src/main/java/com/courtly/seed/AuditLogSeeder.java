@@ -71,7 +71,7 @@ public class AuditLogSeeder implements Seeder {
                 new AuditSeed("audit-06", "owner-01", "court_block.create", "court_blocks",
                         SeedIds.of("court-block:venue-01-vip"),
                         null,
-                        Map.of("reason", "Bao tri mat san dinh ky", "status", "active"), 1),
+                        Map.of("reason", "Bảo trì mặt sân định kỳ", "status", "active"), 1),
                 new AuditSeed("audit-07", null, "booking.expire", "bookings",
                         SeedIds.of("booking:booking-05"),
                         Map.of("status", "pending_owner_confirmation"),

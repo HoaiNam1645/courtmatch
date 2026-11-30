@@ -66,41 +66,41 @@ public class BookingDisputeService {
     public DisputeResponse create(UUID userId, UUID bookingId, CreateDisputeRequest request) {
         Booking booking = bookingRepository.findById(bookingId)
                 .filter(item -> item.getUser().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân này."));
 
         DisputeCategoryResponse category = DisputeCategories.find(request.category());
         if (category == null) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loai bao cao khong hop le.",
-                    Map.of("category", "Hay chon mot loai trong danh muc"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loại báo cáo không hợp lệ.",
+                    Map.of("category", "Hãy chọn một loại trong danh mục"));
         }
         String description = request.description() == null ? "" : request.description().trim();
         if (description.length() < category.minDescriptionLength()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long mo ta ro hon.",
-                    Map.of("description", "Mo ta it nhat " + category.minDescriptionLength() + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng mô tả rõ hơn.",
+                    Map.of("description", "Mo ta it nhat " + category.minDescriptionLength() + " ký tự"));
         }
         if (description.length() > MAX_DESCRIPTION) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mo ta qua dai.",
-                    Map.of("description", "Mo ta toi da " + MAX_DESCRIPTION + " ky tu"));
+                    Map.of("description", "Mô tả tối đa " + MAX_DESCRIPTION + " ký tự"));
         }
 
         boolean wantsRefund = Boolean.TRUE.equals(request.refundRequested());
         if (!wantsRefund && request.refundAmount() != null) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So tien hoan chi nhap khi yeu cau hoan tien.",
-                    Map.of("refundAmount", "Hay danh dau yeu cau hoan tien hoac bo trong so tien"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số tiền hoàn chỉ nhập khi yêu cầu hoàn tiền.",
+                    Map.of("refundAmount", "Hãy đánh dấu yêu cầu hoàn tiền hoặc bỏ trống số tiền"));
         }
 
         Instant now = Instant.now();
         if (!REPORTABLE.contains(booking.getStatus())) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Chi bao cao duoc don da xac nhan hoac da hoan thanh.", Map.of());
+                    "Chỉ báo cáo được đơn đã xác nhận hoặc đã hoàn thành.", Map.of());
         }
         if (!now.isBefore(reportDeadline(booking))) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Da qua " + windowDays + " ngay ke tu gio ket thuc, khong the bao cao don nay nua.", Map.of());
+                    "Đã quá " + windowDays + " ngày kể từ giờ kết thúc, không thể báo cáo đơn này nữa.", Map.of());
         }
         if (disputeRepository.findActiveByBooking(bookingId).isPresent()) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Don nay da co bao cao dang duoc xu ly.", Map.of());
+                    "Đơn này đã có báo cáo đang được xử lý.", Map.of());
         }
 
         Payment payment = latestPayment(bookingId);
@@ -129,15 +129,15 @@ public class BookingDisputeService {
      */
     private static BigDecimal requireRefundAmount(Booking booking, Payment payment, BigDecimal requested) {
         if (payment == null || payment.getStatus() != PaymentStatus.CONFIRMED) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Don chua co khoan thanh toan duoc xac nhan nen khong the yeu cau hoan tien.",
-                    Map.of("refundRequested", "Chi yeu cau hoan tien khi chu san da xac nhan nhan tien"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Đơn chưa có khoản thanh toán được xác nhận nên không thể yêu cầu hoàn tiền.",
+                    Map.of("refundRequested", "Chỉ yêu cầu hoàn tiền khi chủ sân đã xác nhận nhận tiền"));
         }
         BigDecimal paid = booking.getPayableAmount();
         BigDecimal amount = requested == null ? paid : requested.setScale(2, RoundingMode.HALF_UP);
         if (amount.compareTo(MIN_REFUND) < 0 || amount.compareTo(paid) > 0) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So tien hoan khong hop le.",
-                    Map.of("refundAmount", "So tien tu " + MIN_REFUND.stripTrailingZeros().toPlainString() + "d toi "
-                            + paid.stripTrailingZeros().toPlainString() + "d (so tien da tra)"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số tiền hoàn không hợp lệ.",
+                    Map.of("refundAmount", "Số tiền từ " + MIN_REFUND.stripTrailingZeros().toPlainString() + "đ tới "
+                            + paid.stripTrailingZeros().toPlainString() + "đ (số tiền đã trả)"));
         }
         return amount;
     }
@@ -150,10 +150,10 @@ public class BookingDisputeService {
     public DisputeDetailResponse cancel(UUID userId, UUID disputeId) {
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
                 .filter(item -> item.getReporter().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         if (!"awaiting_owner_response".equals(dispute.getStatus()) || dispute.getOwnerResponse() != null) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Chi huy duoc bao cao khi chu san chua giai trinh.", Map.of());
+                    "Chỉ hủy được báo cáo khi chủ sân chưa giải trình.", Map.of());
         }
         dispute.setStatus("cancelled");
         disputeRepository.saveAndFlush(dispute);
@@ -161,7 +161,7 @@ public class BookingDisputeService {
                 Map.of("status", "awaiting_owner_response"),
                 Map.of("status", "cancelled", "bookingId", dispute.getBooking().getId().toString(),
                         "refundRequested", dispute.isRefundRequested()));
-        commissionService.restore(dispute.getBooking().getId(), dispute.getId(), "Nguoi choi huy bao cao");
+        commissionService.restore(dispute.getBooking().getId(), dispute.getId(), "Người chơi hủy báo cáo");
         disputeNotifier.cancelled(dispute);
         return DisputeQueryService.toDetail(dispute);
     }

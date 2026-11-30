@@ -34,16 +34,16 @@ public class AdminDisputeVenueStatsService {
     public VenueStatsResponse list(UUID adminId, LocalDate from, LocalDate to, String q, String sort, int page, int size) {
         accessService.requirePermission(adminId, AdminDisputeService.PERMISSION);
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         String order = switch (sort == null || sort.isBlank() ? "lost" : sort) {
             case "lost" -> "lost DESC, total DESC";
             case "total" -> "total DESC, lost DESC";
             case "rate" -> "lost_rate DESC, total DESC";
             case "refund" -> "refund_amount DESC, lost DESC";
-            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Cach sap xep khong hop le.",
-                    Map.of("sort", "Chi nhan lost, total, rate hoac refund"));
+            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Cách sắp xếp không hợp lệ.",
+                    Map.of("sort", "Chỉ nhận lost, total, rate hoặc refund"));
         };
         List<Object> args = new ArrayList<>();
         StringBuilder where = new StringBuilder("o.email NOT LIKE '%@bwf.example'");

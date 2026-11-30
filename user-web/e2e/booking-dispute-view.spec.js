@@ -160,7 +160,7 @@ test.describe.serial('2.3.89 - 2.3.90 player lists and opens own booking reports
     runSql(`UPDATE booking_disputes SET status = 'reviewing' WHERE id = '${ids.d5}'`)
     const remaining = runSql(`SELECT reporter_evidences_json -> 0 ->> 'id' FROM booking_disputes WHERE id = '${ids.d5}'`)
     await page.getByTestId(`evidence-delete-${remaining}`).click()
-    await expect(page.getByTestId('evidence-manager-errors')).toContainText('cho chu san giai trinh')
+    await expect(page.getByTestId('evidence-manager-errors')).toContainText('chờ chủ sân giải trình')
     expect(runSql(`SELECT jsonb_array_length(reporter_evidences_json) FROM booking_disputes WHERE id = '${ids.d5}'`)).toBe('1')
   })
 

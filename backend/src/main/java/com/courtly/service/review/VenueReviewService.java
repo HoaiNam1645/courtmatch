@@ -46,18 +46,18 @@ public class VenueReviewService {
     public MyVenueReviewResponse create(UUID userId, UUID bookingId, VenueReviewRequest request) {
         Booking booking = bookingRepository.findById(bookingId)
                 .filter(item -> item.getUser().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân này."));
         if (booking.getStatus() != BookingStatus.COMPLETED) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Chi danh gia duoc don da hoan thanh.", java.util.Map.of());
+                    "Chỉ đánh giá được đơn đã hoàn thành.", java.util.Map.of());
         }
         if (reviewRepository.findByBookingAndUser(bookingId, userId).isPresent()) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Ban da danh gia don nay roi.", java.util.Map.of());
+                    "Bạn đã đánh giá đơn này rồi.", java.util.Map.of());
         }
         if (!Instant.now().isBefore(reviewDeadline(booking))) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Da qua " + windowDays + " ngay ke tu khi don hoan thanh, khong the danh gia nua.", java.util.Map.of());
+                    "Đã quá " + windowDays + " ngày kể từ khi đơn hoàn thành, không thể đánh giá nữa.", java.util.Map.of());
         }
 
         VenueReview review = new VenueReview();
@@ -99,19 +99,19 @@ public class VenueReviewService {
 
     private VenueReview requireEditable(UUID userId, UUID reviewId) {
         VenueReview review = reviewRepository.findOwnedByUser(reviewId, userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay danh gia nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đánh giá này."));
         if (review.getStatus() != ReviewStatus.VISIBLE) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
                     review.getStatus() == ReviewStatus.REPORTED
-                            ? "Danh gia dang bi bao cao nen tam thoi khong the sua hoac xoa."
-                            : "Danh gia da bi quan tri vien an nen khong the sua hoac xoa.",
+                            ? "Đánh giá đang bị báo cáo nên tạm thời không thể sửa hoặc xoá."
+                            : "Đánh giá đã bị quản trị viên ẩn nên không thể sửa hoặc xoá.",
                     java.util.Map.of());
         }
         // Chu san da bao cao va dang cho xu ly: khoa sua/xoa de khong ne kiem duyet (danh gia van hien thi cong khai).
         if (reportRepository.existsByTargetTypeAndTargetIdAndStatusIn(com.courtly.common.enums.ReportTargetType.VENUE_REVIEW,
                 reviewId, UNDER_REVIEW)) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Danh gia dang bi bao cao nen tam thoi khong the sua hoac xoa.", java.util.Map.of());
+                    "Đánh giá đang bị báo cáo nên tạm thời không thể sửa hoặc xoá.", java.util.Map.of());
         }
         return review;
     }

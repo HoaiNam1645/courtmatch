@@ -48,7 +48,7 @@ public class AdminRefundService {
         User admin = accessService.requirePermission(adminId, AdminSettlementService.MANAGE);
         String cleanReason = reason.trim();
         if (cleanReason.length() < 5) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do hoan tien qua ngan.", Map.of("reason", "Ly do tu 5 den 500 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do hoàn tiền quá ngắn.", Map.of("reason", "Lý do từ 5 đến 500 ký tự"));
         }
 
         List<Map<String, Object>> found = jdbc.queryForList("""
@@ -56,7 +56,7 @@ public class AdminRefundService {
                 FROM booking_commissions WHERE id = ? FOR UPDATE
                 """, commissionId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay giao dich doi soat.");
+            throw ApiException.notFound("Không tìm thấy giao dịch đối soát.");
         }
         Map<String, Object> commission = found.getFirst();
         UUID bookingId = (UUID) commission.get("booking_id");
@@ -67,8 +67,8 @@ public class AdminRefundService {
         BigDecimal oldOwed = (BigDecimal) commission.get("courtly_owed");
         String oldStatus = (String) commission.get("status");
         if ("waived".equals(oldStatus) || "suspended".equals(oldStatus)) {
-            throw conflict("Hoa hong dang " + ("waived".equals(oldStatus) ? "duoc mien" : "tam hoan do tranh chap")
-                    + ", khong dieu chinh theo hoan tien duoc.");
+            throw conflict("Hoa hồng đang " + ("waived".equals(oldStatus) ? "được miễn" : "tam hoan do tranh chap")
+                    + ", không điều chỉnh theo hoàn tiền được.");
         }
 
         List<Map<String, Object>> payments = jdbc.queryForList("""
@@ -76,7 +76,7 @@ public class AdminRefundService {
                 ORDER BY created_at DESC LIMIT 1 FOR UPDATE
                 """, bookingId);
         if (payments.isEmpty()) {
-            throw conflict("Booking chua co khoan thanh toan nao duoc chu san xac nhan da thu, khong the ghi nhan hoan tien.");
+            throw conflict("Booking chưa có khoản thanh toán nào được chủ sân xác nhận đã thu, không thể ghi nhận hoàn tiền.");
         }
         UUID paymentId = (UUID) payments.getFirst().get("id");
         BigDecimal paid = (BigDecimal) payments.getFirst().get("amount");
@@ -84,7 +84,7 @@ public class AdminRefundService {
                 BigDecimal.class, paymentId);
         BigDecimal refundedAfter = refundedBefore.add(amount);
         if (refundedAfter.compareTo(paid) > 0) {
-            throw conflict("So tien hoan vuot so da thu (con co the hoan " + paid.subtract(refundedBefore).stripTrailingZeros().toPlainString()
+            throw conflict("Số tiền hoàn vượt số đã thu (còn có thể hoàn " + paid.subtract(refundedBefore).stripTrailingZeros().toPlainString()
                     + " dong).");
         }
 

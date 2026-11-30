@@ -139,7 +139,7 @@ class OwnerBookingHistoryTest extends OwnerApiTestBase {
         mockMvc.perform(post("/api/v1/owner/booking-requests/" + rejected + "/reject").header("Authorization", bearer(ownerToken))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"reasonCode\":\"private_event\"}")).andExpect(status().isOk());
         mockMvc.perform(get(PATH + "/" + rejected).header("Authorization", bearer(ownerToken)))
-                .andExpect(jsonPath("$.rejectionReason").value("San dang phuc vu su kien hoac giai dau"))
+                .andExpect(jsonPath("$.rejectionReason").value("Sân đang phục vụ sự kiện hoặc giải đấu"))
                 .andExpect(jsonPath("$.payment").doesNotExist());
     }
 

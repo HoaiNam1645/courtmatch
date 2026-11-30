@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Du lieu gui len chua hop le, vui long kiem tra lai cac o duoc danh dau.",
+                "Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.",
                 fieldErrors));
     }
 
@@ -63,7 +63,7 @@ public class GlobalExceptionHandler {
      */
     private String readableMessage(FieldError error) {
         if (Arrays.asList(error.getCodes() == null ? new String[0] : error.getCodes()).contains(TYPE_MISMATCH)) {
-            return "Gia tri khong hop le";
+            return "Giá trị không hợp lệ";
         }
         return error.getDefaultMessage();
     }
@@ -73,8 +73,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Du lieu gui len chua hop le, vui long kiem tra lai cac o duoc danh dau.",
-                Map.of(exception.getName(), "Gia tri khong hop le")));
+                "Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.",
+                Map.of(exception.getName(), "Giá trị không hợp lệ")));
     }
 
     /** Bean Validation tren query/path parameter cua controller @Validated. */
@@ -88,7 +88,7 @@ public class GlobalExceptionHandler {
         });
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Du lieu gui len chua hop le, vui long kiem tra lai cac o duoc danh dau.",
+                "Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.",
                 fieldErrors));
     }
 
@@ -105,14 +105,14 @@ public class GlobalExceptionHandler {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         String field = extractFieldPath(exception);
         if (field != null) {
-            fieldErrors.put(field, "Gia tri khong hop le");
+            fieldErrors.put(field, "Giá trị không hợp lệ");
         }
 
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
                 fieldErrors.isEmpty()
-                        ? "Du lieu gui len khong doc duoc."
-                        : "Du lieu gui len chua hop le, vui long kiem tra lai cac o duoc danh dau.",
+                        ? "Dữ liệu gửi lên không đọc được."
+                        : "Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.",
                 fieldErrors));
     }
 
@@ -146,7 +146,7 @@ public class GlobalExceptionHandler {
         log.warn("Vi pham rang buoc database", exception);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Du lieu bi trung hoac xung dot, vui long tai lai trang va thu lai.",
+                "Dữ liệu bị trùng hoặc xung đột, vui lòng tải lại trang và thử lại.",
                 Map.of()));
     }
 
@@ -158,8 +158,8 @@ public class GlobalExceptionHandler {
                 : ((MissingServletRequestParameterException) exception).getParameterName();
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Du lieu gui len chua hop le, vui long kiem tra lai cac o duoc danh dau.",
-                Map.of(name, "Thieu du lieu bat buoc")));
+                "Dữ liệu gửi lên chưa hợp lệ, vui lòng kiểm tra lại các ô được đánh dấu.",
+                Map.of(name, "Thiếu dữ liệu bắt buộc")));
     }
 
     /** 2.3.6 - file tai len vuot gioi han multipart (5MB). */
@@ -167,8 +167,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUploadTooLarge(MaxUploadSizeExceededException exception) {
         return ResponseEntity.badRequest().body(ApiError.of(
                 ErrorCode.IMAGE_INVALID,
-                "Anh vuot qua dung luong toi da 5MB.",
-                Map.of("file", "Anh toi da 5MB")));
+                "Ảnh vượt quá dung lượng tối đa 5MB.",
+                Map.of("file", "Ảnh tối đa 5MB")));
     }
 
     /** Goi sai HTTP method, vd POST vao endpoint chi co GET/PUT: loi phia client, khong phai 500. */
@@ -176,7 +176,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMethodNotSupported(HttpRequestMethodNotSupportedException exception) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(ApiError.of(
                 ErrorCode.METHOD_NOT_ALLOWED,
-                "Thao tac nay khong duoc ho tro.",
+                "Thao tác này không được hỗ trợ.",
                 Map.of()));
     }
 
@@ -184,7 +184,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException exception) {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(ApiError.of(
                 ErrorCode.VALIDATION_FAILED,
-                "Dinh dang du lieu gui len khong duoc ho tro.",
+                "Định dạng dữ liệu gửi lên không được hỗ trợ.",
                 Map.of()));
     }
 
@@ -193,7 +193,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of(
                 ErrorCode.NOT_FOUND,
-                "Khong tim thay duong dan yeu cau.",
+                "Không tìm thấy đường dẫn yêu cầu.",
                 Map.of()));
     }
 
@@ -201,7 +201,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of(
                 ErrorCode.FORBIDDEN,
-                "Ban khong co quyen thuc hien thao tac nay.",
+                "Bạn không có quyền thực hiện thao tác này.",
                 Map.of()));
     }
 
@@ -210,7 +210,7 @@ public class GlobalExceptionHandler {
         log.error("Loi khong luong truoc tai {} {}", request.getMethod(), request.getRequestURI(), exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiError.of(
                 ErrorCode.INTERNAL_ERROR,
-                "He thong dang gap su co, vui long thu lai sau.",
+                "Hệ thống đang gặp sự cố, vui lòng thử lại sau.",
                 Map.of()));
     }
 }

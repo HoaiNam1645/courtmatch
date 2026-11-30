@@ -30,6 +30,6 @@ public enum ReportStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho ReportStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho ReportStatus");
     }
 }

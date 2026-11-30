@@ -30,6 +30,6 @@ public enum JoinedStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho JoinedStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho JoinedStatus");
     }
 }

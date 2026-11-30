@@ -34,7 +34,7 @@ test.describe.serial('2.3.33 admin creates, locks and resets the owner account',
     await form.getByLabel('Email chủ sân').fill('an.nguyen@example.com')
     await form.getByLabel('Số điện thoại chủ sân').fill('0912345678')
     await form.getByRole('button', { name: 'Cấp tài khoản chủ sân' }).click()
-    await expect(form.getByText('Email da ton tai')).toBeVisible()
+    await expect(form.getByText('Email đã tồn tại')).toBeVisible()
 
     await form.getByLabel('Email chủ sân').fill('e2e-chusan@example.com')
     const created = page.waitForResponse((response) => response.url().endsWith('/owner/account') && response.request().method() === 'POST')

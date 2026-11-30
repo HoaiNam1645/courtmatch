@@ -103,7 +103,7 @@ class OwnerBookingAcceptTest extends OwnerApiTestBase {
         bookingRepository.saveAndFlush(lateBooking);
         mockMvc.perform(post(path(late)).header("Authorization", bearer(ownerToken)))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("qua han")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("quá hạn")));
         assertThat(bookingRepository.findById(UUID.fromString(late)).orElseThrow().getStatus())
                 .isEqualTo(BookingStatus.PENDING_OWNER_CONFIRMATION);
 

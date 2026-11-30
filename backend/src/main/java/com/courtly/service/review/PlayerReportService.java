@@ -44,7 +44,7 @@ public class PlayerReportService {
     @Transactional
     public PlayerReportResponse create(UUID reporterId, CreatePlayerReportRequest request) {
         User reporter = userRepository.findById(reporterId).filter(user -> user.getStatus() == UserStatus.ACTIVE)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         boolean review = "partner_review".equals(request.targetType());
         ReportTargetType type = review ? ReportTargetType.PARTNER_REVIEW : ReportTargetType.USER;
         Map<String, String> catalog = review ? PlayerReportReasons.PARTNER_REVIEW : PlayerReportReasons.USER;

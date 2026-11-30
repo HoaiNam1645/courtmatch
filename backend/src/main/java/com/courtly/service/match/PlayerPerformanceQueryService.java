@@ -138,11 +138,11 @@ public class PlayerPerformanceQueryService {
 
     private void requirePlayer(UUID userId) {
         if (!userRepository.existsById(userId)) {
-            throw ApiException.notFound("Khong tim thay tai khoan.");
+            throw ApiException.notFound("Không tìm thấy tài khoản.");
         }
         if (!userRepository.hasPlayerRole(userId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Chi tai khoan nguoi choi moi xem duoc hieu suat thi dau.");
+                    "Chỉ tài khoản người chơi mới xem được hiệu suất thi đấu.");
         }
     }
 
@@ -151,7 +151,7 @@ public class PlayerPerformanceQueryService {
             return "Moi bat dau";
         }
         if (rating.compareTo(BigDecimal.valueOf(1100)) < 0) {
-            return "Co ban";
+            return "Cơ bản";
         }
         if (rating.compareTo(BigDecimal.valueOf(1300)) < 0) {
             return "Kha";
@@ -159,6 +159,6 @@ public class PlayerPerformanceQueryService {
         if (rating.compareTo(BigDecimal.valueOf(1500)) < 0) {
             return "Tot";
         }
-        return "Nang cao";
+        return "Nâng cao";
     }
 }

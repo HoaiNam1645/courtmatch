@@ -102,14 +102,14 @@ public class SecurityConfig {
                         // dung hinh dang ApiError o day.
                         .authenticationEntryPoint((request, response, exception) -> writeError(
                                 response, HttpServletResponse.SC_UNAUTHORIZED, ErrorCode.UNAUTHORIZED,
-                                "Ban can dang nhap de thuc hien thao tac nay."))
+                                "Bạn cần đăng nhập để thực hiện thao tác này."))
                         .accessDeniedHandler((request, response, exception) -> writeError(
                                 response, HttpServletResponse.SC_FORBIDDEN, ErrorCode.FORBIDDEN,
-                                "Ban khong co quyen thuc hien thao tac nay.")))
+                                "Bạn không có quyền thực hiện thao tác này.")))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint((request, response, exception) -> writeError(
                                 response, HttpServletResponse.SC_UNAUTHORIZED, ErrorCode.UNAUTHORIZED,
-                                "Ban can dang nhap de thuc hien thao tac nay.")))
+                                "Bạn cần đăng nhập để thực hiện thao tác này.")))
                 .build();
     }
 

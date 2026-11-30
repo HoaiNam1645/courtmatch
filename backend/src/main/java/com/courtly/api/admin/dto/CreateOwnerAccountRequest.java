@@ -6,17 +6,17 @@ import jakarta.validation.constraints.Size;
 
 /** 2.3.33 - cap tai khoan chu san: ten, email dang nhap va so dien thoai lien he. */
 public record CreateOwnerAccountRequest(
-        @NotBlank(message = "Vui long nhap ho ten")
-        @Size(min = 2, max = 150, message = "Ho ten tu 2 den 150 ky tu")
+        @NotBlank(message = "Vui lòng nhập họ tên")
+        @Size(min = 2, max = 150, message = "Họ tên từ 2 đến 150 ký tự")
         String fullName,
 
-        @NotBlank(message = "Vui long nhap email")
-        @Email(message = "Email khong dung dinh dang")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @NotBlank(message = "Vui lòng nhập email")
+        @Email(message = "Email không đúng định dạng")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String email,
 
-        @NotBlank(message = "Vui long nhap so dien thoai")
-        @Size(max = 20, message = "So dien thoai toi da 20 ky tu")
+        @NotBlank(message = "Vui lòng nhập số điện thoại")
+        @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
         String phone) {
 
     public CreateOwnerAccountRequest {

@@ -72,7 +72,7 @@ test.describe.serial('2.3.78 - 2.3.79 player edits and deletes own venue review'
     runSql(`UPDATE venue_reviews SET status = 'reported' WHERE id = '${editReview}'`)
     await page.getByTestId('review-star-1').click()
     await page.getByTestId('review-submit').click()
-    await expect(page.getByTestId('review-dialog')).toContainText('bi bao cao')
+    await expect(page.getByTestId('review-dialog')).toContainText('bị báo cáo')
     expect(runSql(`SELECT rating FROM venue_reviews WHERE id = '${editReview}'`)).toBe('2')
     await page.keyboard.press('Escape')
     runSql(`UPDATE venue_reviews SET status = 'visible' WHERE id = '${editReview}'`)

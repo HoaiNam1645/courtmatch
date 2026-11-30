@@ -31,6 +31,6 @@ public enum BookingItemStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho BookingItemStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho BookingItemStatus");
     }
 }

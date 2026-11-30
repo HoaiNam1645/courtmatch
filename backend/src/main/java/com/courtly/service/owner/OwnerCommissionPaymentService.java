@@ -52,12 +52,12 @@ public class OwnerCommissionPaymentService {
         BigDecimal payable;
         if (request.settlementId() != null) {
             settlement = settlementRepository.findByIdAndOwnerId(request.settlementId(), ownerId)
-                    .orElseThrow(() -> ApiException.notFound("Khong tim thay ky doi soat."));
+                    .orElseThrow(() -> ApiException.notFound("Không tìm thấy kỳ đối soát."));
             if ("paid".equals(settlement.getStatus()) || "disputed".equals(settlement.getStatus())) {
                 throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,
                         "paid".equals(settlement.getStatus())
-                                ? "Ky doi soat nay da thanh toan xong." : "Ky doi soat dang tranh chap, chua the thanh toan.",
-                        Map.of("settlementId", "Ky doi soat khong o trang thai co the thanh toan"));
+                                ? "Kỳ đối soát này đã thanh toán xong." : "Kỳ đối soát đang tranh chấp, chưa thể thanh toán.",
+                        Map.of("settlementId", "Kỳ đối soát không ở trạng thái có thể thanh toán"));
             }
             payable = settlement.getAmountDue().subtract(settlement.getAmountPaid())
                     .subtract(reportRepository.sumPendingForSettlement(settlement.getId()));
@@ -69,20 +69,20 @@ public class OwnerCommissionPaymentService {
         }
         if (payable.signum() <= 0) {
             throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,
-                    "Khong con khoan nao can thanh toan hoac cac khoan con lai da duoc gui va dang cho xac nhan.",
-                    Map.of("amount", "Khong con so tien can thanh toan"));
+                    "Không còn khoản nào cần thanh toán hoặc các khoản còn lại đã được gửi và đang chờ xác nhận.",
+                    Map.of("amount", "Không còn số tiền cần thanh toán"));
         }
         if (request.amount().compareTo(payable) > 0) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So tien vuot qua so con phai thanh toan.",
-                    Map.of("amount", "Toi da " + payable.stripTrailingZeros().toPlainString() + " dong"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số tiền vượt quá số còn phải thanh toán.",
+                    Map.of("amount", "Tối đa " + payable.stripTrailingZeros().toPlainString() + " dong"));
         }
         if (reportRepository.referenceInUse(ownerId, request.referenceCode())) {
             throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,
-                    "Ma tham chieu nay da duoc dung cho mot lan thanh toan khac.",
-                    Map.of("referenceCode", "Ma tham chieu da duoc su dung"));
+                    "Mã tham chiếu này đã được dùng cho một lần thanh toán khác.",
+                    Map.of("referenceCode", "Mã tham chiếu đã được sử dụng"));
         }
 
-        User owner = userRepository.findById(ownerId).orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+        User owner = userRepository.findById(ownerId).orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         Instant now = Instant.now();
         CommissionPaymentReport report = new CommissionPaymentReport();
         report.setId(UUID.randomUUID());
@@ -100,8 +100,8 @@ public class OwnerCommissionPaymentService {
         } catch (DataIntegrityViolationException exception) {
             // Hai yeu cau cung ma tham chieu den dong thoi: rang buoc duy nhat o DB chan lai.
             throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,
-                    "Ma tham chieu nay da duoc dung cho mot lan thanh toan khac.",
-                    Map.of("referenceCode", "Ma tham chieu da duoc su dung"));
+                    "Mã tham chiếu này đã được dùng cho một lần thanh toán khác.",
+                    Map.of("referenceCode", "Mã tham chiếu đã được sử dụng"));
         }
 
         if (settlement != null && ("open".equals(settlement.getStatus()) || "overdue".equals(settlement.getStatus())
@@ -127,12 +127,12 @@ public class OwnerCommissionPaymentService {
     private static void validatePaidOn(LocalDate paidOn) {
         LocalDate today = LocalDate.now(AvailabilityService.ZONE);
         if (paidOn.isAfter(today)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay thanh toan khong duoc o tuong lai.",
-                    Map.of("paidOn", "Ngay thanh toan khong duoc sau hom nay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày thanh toán không được ở tương lai.",
+                    Map.of("paidOn", "Ngày thanh toán không được sau hôm nay"));
         }
         if (paidOn.isBefore(today.minusDays(MAX_DAYS_BACK))) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay thanh toan qua xa.",
-                    Map.of("paidOn", "Chi nhan thanh toan trong " + MAX_DAYS_BACK + " ngay gan day"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày thanh toán quá xa.",
+                    Map.of("paidOn", "Chỉ nhận thanh toán trong " + MAX_DAYS_BACK + " ngày gần đây"));
         }
     }
 

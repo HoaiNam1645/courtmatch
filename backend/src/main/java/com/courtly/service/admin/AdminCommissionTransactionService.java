@@ -57,18 +57,18 @@ public class AdminCommissionTransactionService {
                                                    LocalDate from, LocalDate to, boolean overdueOnly, int page, int size) {
         accessService.requirePermission(adminId, PERMISSION);
         if (status != null && !status.isBlank() && !"all".equals(status) && !STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai hoa hong khong hop le.",
-                    Map.of("status", "Chi nhan all, pending, due, adjusted, suspended, waived hoac settled"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái hoa hồng không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, pending, due, adjusted, suspended, waived hoặc settled"));
         }
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (venueId != null && !exists("venues", venueId)) {
-            throw ApiException.notFound("Khong tim thay san.");
+            throw ApiException.notFound("Không tìm thấy sân.");
         }
         if (settlementId != null && !exists("commission_settlements", settlementId)) {
-            throw ApiException.notFound("Khong tim thay ky doi soat.");
+            throw ApiException.notFound("Không tìm thấy kỳ đối soát.");
         }
 
         Timestamp now = Timestamp.from(Instant.now());

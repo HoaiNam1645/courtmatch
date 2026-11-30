@@ -16,18 +16,18 @@ import java.util.UUID;
  */
 public record CreateCourtBlockRequest(
 
-        @NotEmpty(message = "Vui long chon it nhat mot san con")
-        @Size(max = 30, message = "Toi da 30 san con")
-        List<@NotNull(message = "Ma san con khong hop le") UUID> courtIds,
+        @NotEmpty(message = "Vui lòng chọn ít nhất một sân con")
+        @Size(max = 30, message = "Tối đa 30 sân con")
+        List<@NotNull(message = "Mã sân con không hợp lệ") UUID> courtIds,
 
-        @NotNull(message = "Vui long nhap thoi diem bat dau")
+        @NotNull(message = "Vui lòng nhập thời điểm bắt đầu")
         Instant startTime,
 
-        @NotNull(message = "Vui long nhap thoi diem ket thuc")
+        @NotNull(message = "Vui lòng nhập thời điểm kết thúc")
         Instant endTime,
 
-        @NotBlank(message = "Vui long nhap ly do khoa")
-        @Size(min = 3, max = 255, message = "Ly do tu 3 den 255 ky tu")
+        @NotBlank(message = "Vui lòng nhập lý do khóa")
+        @Size(min = 3, max = 255, message = "Lý do từ 3 đến 255 ký tự")
         String reason) {
 
     public CreateCourtBlockRequest {

@@ -70,26 +70,26 @@ public class PartnerRequestService {
         expire(request, now);
         requestRepository.flush();
         return ApiException.conflict(ErrorCode.PARTNER_REQUEST_STATE_INVALID,
-                "Yeu cau ghep cap nay da het han.", Map.of());
+                "Yêu cầu ghép cặp này đã hết hạn.", Map.of());
     }
 
     @Transactional(noRollbackFor = ApiException.class)
     public PartnerRequestResponse create(UUID requesterId, CreatePartnerRequestRequest input) {
-        User requester = requireActivePlayer(requesterId, "Tai khoan cua ban khong the gui yeu cau ghep cap.");
+        User requester = requireActivePlayer(requesterId, "Tài khoản của bạn không thể gửi yêu cầu ghép cặp.");
         if (requesterId.equals(input.receiverId())) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Ban khong the gui yeu cau ghep cap cho chinh minh.",
-                    Map.of("receiverId", "Hay chon mot nguoi choi khac"));
+                    "Bạn không thể gửi yêu cầu ghép cặp cho chính mình.",
+                    Map.of("receiverId", "Hãy chọn một người chơi khác"));
         }
-        User receiver = requireActivePlayer(input.receiverId(), "Nguoi choi nay hien khong the nhan loi moi.");
+        User receiver = requireActivePlayer(input.receiverId(), "Người chơi này hiện không thể nhận lời mời.");
         expireOverdue(Instant.now(), requesterId);
         if (receiver.getEmail() != null && receiver.getEmail().toLowerCase().endsWith("@bwf.example")) {
-            throw ApiException.notFound("Khong tim thay nguoi choi.");
+            throw ApiException.notFound("Không tìm thấy người chơi.");
         }
         if (connectionRepository.existsByUserIdAndPartnerIdAndStatus(
                 requesterId, receiver.getId(), ConnectionStatus.ACTIVE)) {
             throw ApiException.conflict(ErrorCode.PARTNER_ALREADY_CONNECTED,
-                    "Hai ban da la doi tac cua nhau.", Map.of("receiverId", "Doi tac da duoc ket noi"));
+                    "Hai bạn đã là đối tác của nhau.", Map.of("receiverId", "Đối tác đã được kết nối"));
         }
         if (requestRepository.existsBetweenUsersWithStatus(
                 requesterId, receiver.getId(), PartnerRequestStatus.PENDING)) {
@@ -113,7 +113,7 @@ public class PartnerRequestService {
     @Transactional
     public PageResponse<PartnerRequestResponse> received(
             UUID receiverId, String statusValue, int page, int size) {
-        requireActivePlayer(receiverId, "Tai khoan cua ban khong the xem yeu cau ghep cap.");
+        requireActivePlayer(receiverId, "Tài khoản của bạn không thể xem yêu cầu ghép cặp.");
         expireOverdue(Instant.now(), receiverId);
         PartnerRequestStatus status = parseOptionalStatus(statusValue);
         Page<PartnerRequest> requests = requestRepository.findReceived(
@@ -127,7 +127,7 @@ public class PartnerRequestService {
     @Transactional
     public PageResponse<PartnerRequestResponse> sent(
             UUID requesterId, String statusValue, int page, int size) {
-        requireActivePlayer(requesterId, "Tai khoan cua ban khong the xem yeu cau ghep cap.");
+        requireActivePlayer(requesterId, "Tài khoản của bạn không thể xem yêu cầu ghép cặp.");
         expireOverdue(Instant.now(), requesterId);
         PartnerRequestStatus status = parseOptionalStatus(statusValue);
         Page<PartnerRequest> requests = requestRepository.findSent(
@@ -163,7 +163,7 @@ public class PartnerRequestService {
             return toResponse(saved);
         } catch (DataIntegrityViolationException exception) {
             throw ApiException.conflict(ErrorCode.PARTNER_ALREADY_CONNECTED,
-                    "Hai ban da la doi tac cua nhau.", Map.of());
+                    "Hai bạn đã là đối tác của nhau.", Map.of());
         }
     }
 
@@ -182,14 +182,14 @@ public class PartnerRequestService {
     @Transactional(noRollbackFor = ApiException.class)
     public PartnerRequestResponse cancel(UUID requesterId, UUID requestId) {
         PartnerRequest request = requestRepository.findDetailByIdForUpdate(requestId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay yeu cau ghep cap."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy yêu cầu ghép cặp."));
         if (!request.getRequester().getId().equals(requesterId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Chi nguoi gui moi co the huy yeu cau nay.");
+                    "Chỉ người gửi mới có thể hủy yêu cầu này.");
         }
         if (request.getStatus() != PartnerRequestStatus.PENDING) {
             throw ApiException.conflict(ErrorCode.PARTNER_REQUEST_STATE_INVALID,
-                    "Yeu cau nay khong con o trang thai cho huy.", Map.of());
+                    "Yêu cầu này không còn ở trạng thái chờ hủy.", Map.of());
         }
         if (isOverdue(request, Instant.now())) {
             throw expiredNow(request);
@@ -201,7 +201,7 @@ public class PartnerRequestService {
 
     private User requireActivePlayer(UUID userId, String unavailableMessage) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay nguoi choi."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy người chơi."));
         if (user.getStatus() != UserStatus.ACTIVE || !userRepository.hasPlayerRole(userId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN, unavailableMessage);
         }
@@ -210,14 +210,14 @@ public class PartnerRequestService {
 
     private PartnerRequest requirePendingRequestForReceiver(UUID receiverId, UUID requestId) {
         PartnerRequest request = requestRepository.findDetailByIdForUpdate(requestId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay yeu cau ghep cap."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy yêu cầu ghép cặp."));
         if (!request.getReceiver().getId().equals(receiverId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Chi nguoi nhan moi co the xu ly yeu cau nay.");
+                    "Chỉ người nhận mới có thể xử lý yêu cầu này.");
         }
         if (request.getStatus() != PartnerRequestStatus.PENDING) {
             throw ApiException.conflict(ErrorCode.PARTNER_REQUEST_STATE_INVALID,
-                    "Yeu cau nay khong con o trang thai cho xu ly.", Map.of());
+                    "Yêu cầu này không còn ở trạng thái chờ xử lý.", Map.of());
         }
         if (isOverdue(request, Instant.now())) {
             throw expiredNow(request);
@@ -227,8 +227,8 @@ public class PartnerRequestService {
 
     private static ApiException duplicateRequest() {
         return ApiException.conflict(ErrorCode.PARTNER_REQUEST_DUPLICATE,
-                "Giua hai ban da co mot yeu cau dang cho xu ly.",
-                Map.of("receiverId", "Hay cho yeu cau hien tai duoc xu ly"));
+                "Giữa hai bạn đã có một yêu cầu đang chờ xử lý.",
+                Map.of("receiverId", "Hãy chờ yêu cầu hiện tại được xử lý"));
     }
 
     private static PartnerRequestStatus parseOptionalStatus(String value) {
@@ -237,8 +237,8 @@ public class PartnerRequestService {
             return PartnerRequestStatus.from(value);
         } catch (IllegalArgumentException exception) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Trang thai yeu cau khong hop le.",
-                    Map.of("status", "Hay chon mot trang thai hop le"));
+                    "Trạng thái yêu cầu không hợp lệ.",
+                    Map.of("status", "Hãy chọn một trạng thái hợp lệ"));
         }
     }
 

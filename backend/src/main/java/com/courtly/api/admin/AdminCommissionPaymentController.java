@@ -38,16 +38,16 @@ public class AdminCommissionPaymentController {
     @GetMapping
     public ResponseEntity<AdminPaymentResponses.ListResponse> list(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestParam(required = false) @Size(max = 100, message = "Tu khoa toi da 100 ky tu") String q,
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tối đa 100 ký tự") String q,
             @RequestParam(defaultValue = "all") String status,
             @RequestParam(required = false) UUID ownerId,
             @RequestParam(required = false) UUID settlementId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-            @Max(value = 100, message = "Kich thuoc trang tu 1 den 100") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
         return ResponseEntity.ok(paymentService.list(AdminJwt.adminId(jwt), q, status, ownerId, settlementId, from, to, page, size));
     }
 

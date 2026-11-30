@@ -11,7 +11,7 @@ import java.math.BigDecimal;
  * @param feeType  percentage (feeValue tu 0 den 100) hoac fixed (so tien VND moi booking)
  */
 public record CreateFeePolicyRequest(
-        @NotBlank(message = "Vui long nhap ten chinh sach") @Size(min = 2, max = 150, message = "Ten chinh sach tu 2 den 150 ky tu") String name,
-        @NotBlank(message = "Vui long chon loai phi") String feeType,
-        @NotNull(message = "Vui long nhap gia tri phi") BigDecimal feeValue) {
+        @NotBlank(message = "Vui lòng nhập tên chính sách") @Size(min = 2, max = 150, message = "Tên chính sách từ 2 đến 150 ký tự") String name,
+        @NotBlank(message = "Vui lòng chọn loại phí") String feeType,
+        @NotNull(message = "Vui lòng nhập giá trị phí") BigDecimal feeValue) {
 }

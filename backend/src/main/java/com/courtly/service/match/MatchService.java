@@ -172,7 +172,7 @@ public class MatchService {
             booking = requireCompletedOwnBooking(userId, request.bookingId());
             if (matchRepository.existsByBookingIdAndStatusNot(booking.getId(), MatchStatus.CANCELLED)) {
                 throw ApiException.conflict(ErrorCode.MATCH_ALREADY_RECORDED,
-                        "Booking nay da duoc ghi nhan thanh tran dau.", Map.of());
+                        "Booking này đã được ghi nhận thành trận đấu.", Map.of());
             }
             requireKnownPlayers(booking, userId, players.keySet());
             venue = booking.getVenue();
@@ -180,12 +180,12 @@ public class MatchService {
                     .map(BookingItem::getStartTime)
                     .min(Comparator.naturalOrder())
                     .orElseThrow(() -> ApiException.badRequest(ErrorCode.MATCH_STATE_INVALID,
-                            "Booking khong co khung gio choi.", Map.of()));
+                            "Booking không có khung giờ chơi.", Map.of()));
             source = MatchDataSource.BOOKING;
         } else {
             if (request.scheduledAt() == null) {
                 throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                        "Can nhap thoi gian tran dau.", Map.of("scheduledAt", "Khong duoc de trong"));
+                        "Cần nhập thời gian trận đấu.", Map.of("scheduledAt", "Không được để trống"));
             }
             scheduledAt = request.scheduledAt();
             venue = request.venueId() == null ? null : requireActiveVenue(request.venueId());
@@ -193,8 +193,8 @@ public class MatchService {
         }
         if (scheduledAt.isAfter(now)) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Chi ghi ket qua cho tran da dien ra.",
-                    Map.of("scheduledAt", "Thoi gian khong duoc o tuong lai"));
+                    "Chỉ ghi kết quả cho trận đã diễn ra.",
+                    Map.of("scheduledAt", "Thời gian không được ở tương lai"));
         }
 
         Match match = new Match();
@@ -214,7 +214,7 @@ public class MatchService {
         } catch (DataIntegrityViolationException exception) {
             if (booking != null) {
                 throw ApiException.conflict(ErrorCode.MATCH_ALREADY_RECORDED,
-                        "Booking nay vua duoc ghi nhan thanh tran dau.", Map.of());
+                        "Booking này vừa được ghi nhận thành trận đấu.", Map.of());
             }
             throw exception;
         }
@@ -227,12 +227,12 @@ public class MatchService {
         Match match = requireParticipantMatch(userId, matchId);
         requireCreator(match, userId);
         if (match.getStatus() == MatchStatus.COMPLETED || match.getStatus() == MatchStatus.CANCELLED) {
-            invalidState("Tran da ket thuc nen khong sua duoc ty so.");
+            invalidState("Trận đã kết thúc nên không sửa được tỷ số.");
         }
         if (match.getScheduledAt() != null && match.getScheduledAt().isAfter(Instant.now())) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Chi ghi ket qua sau khi tran da dien ra.",
-                    Map.of("games", "Tran dau chua den thoi gian thi dau"));
+                    "Chỉ ghi kết quả sau khi trận đã diễn ra.",
+                    Map.of("games", "Trận đấu chưa đến thời gian thi đấu"));
         }
         short winningTeam = scoreValidator.validateAndFindWinner(request.games());
         match.getGames().clear();
@@ -263,7 +263,7 @@ public class MatchService {
     public MatchResponse confirm(UUID userId, UUID matchId) {
         Match match = requireParticipantMatch(userId, matchId);
         if (match.getStatus() != MatchStatus.SCHEDULED || match.getResult() == null) {
-            invalidState("Tran nay khong o trang thai cho xac nhan.");
+            invalidState("Trận này không ở trạng thái chờ xác nhận.");
         }
         MatchPlayer current = participant(match, userId);
         if (current.getResultConfirmedAt() == null) {
@@ -287,7 +287,7 @@ public class MatchService {
     public MatchResponse dispute(UUID userId, UUID matchId, DisputeMatchRequest request) {
         Match match = requireParticipantMatch(userId, matchId);
         if (match.getStatus() != MatchStatus.SCHEDULED || match.getResult() == null) {
-            invalidState("Tran nay khong con nhan bao sai.");
+            invalidState("Trận này không còn nhận báo sai.");
         }
         MatchPlayer current = participant(match, userId);
         current.setResultConfirmedAt(null);
@@ -307,10 +307,10 @@ public class MatchService {
     public void withdraw(UUID userId, UUID matchId) {
         Match match = requireParticipantMatch(userId, matchId);
         if (match.getCreatedBy() != null && match.getCreatedBy().getId().equals(userId)) {
-            invalidState("Nguoi tao tran hay dung chuc nang huy tran.");
+            invalidState("Người tạo trận hãy dùng chức năng hủy trận.");
         }
         if (match.getStatus() == MatchStatus.COMPLETED || match.getStatus() == MatchStatus.CANCELLED) {
-            invalidState("Tran da chot hoac da huy nen khong rut khoi tran duoc.");
+            invalidState("Trận đã chốt hoặc đã hủy nên không rút khỏi trận được.");
         }
         match.setStatus(MatchStatus.CANCELLED);
         matchRepository.save(match);
@@ -324,7 +324,7 @@ public class MatchService {
         if (match.getStatus() == MatchStatus.COMPLETED
                 || match.getStatus() == MatchStatus.CANCELLED
                 || match.getResult() != null && match.getResult().getConfirmedAt() != null) {
-            invalidState("Tran da xac nhan hoac da huy nen khong huy lai duoc.");
+            invalidState("Trận đã xác nhận hoặc đã hủy nên không hủy lại được.");
         }
         match.setStatus(MatchStatus.CANCELLED);
         matchRepository.save(match);
@@ -343,7 +343,7 @@ public class MatchService {
                 continue;
             }
             match.getPlayers().forEach(player -> player.setResultConfirmedAt(now));
-            complete(match, now, "Tu dong xac nhan sau 72 gio khong co bao sai.");
+            complete(match, now, "Tự động xác nhận sau 72 giờ không có báo sai.");
             matchRepository.saveAndFlush(match);
             performanceService.processConfirmedMatch(match.getId());
             matchNotifier.confirmed(match, true);
@@ -386,34 +386,34 @@ public class MatchService {
 
     private Booking requireCompletedOwnBooking(UUID userId, UUID bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay booking."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy booking."));
         // S5 - doi tac B da tham gia cung ghi tran tu booking duoc.
         boolean acceptedPartner = booking.getPartner() != null && booking.getPartner().getId().equals(userId)
                 && booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED;
         if (!booking.getUser().getId().equals(userId) && !acceptedPartner) {
-            throw ApiException.notFound("Khong tim thay booking.");
+            throw ApiException.notFound("Không tìm thấy booking.");
         }
         if (booking.getStatus() != BookingStatus.COMPLETED) {
-            invalidState("Chi booking da hoan thanh moi co the ghi ket qua.");
+            invalidState("Chỉ booking đã hoàn thành mới có thể ghi kết quả.");
         }
         return booking;
     }
 
     private User requireActiveUser(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         if (user.getStatus() != UserStatus.ACTIVE || !userRepository.hasPlayerRole(userId)) {
-            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Tai khoan khong hoat dong.");
+            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Tài khoản không hoạt động.");
         }
         return user;
     }
 
     private Venue requireActiveVenue(UUID venueId) {
         Venue venue = venueRepository.findById(venueId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân."));
         if (venue.getStatus() != VenueStatus.ACTIVE) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "San khong hoat dong.", Map.of("venueId", "San khong hoat dong"));
+                    "Sân không hoạt động.", Map.of("venueId", "Sân không hoạt động"));
         }
         return venue;
     }
@@ -427,8 +427,8 @@ public class MatchService {
                 .anyMatch(user -> user.getStatus() != UserStatus.ACTIVE
                         || !userRepository.hasPlayerRole(user.getId()))) {
             throw ApiException.badRequest(ErrorCode.MATCH_PLAYERS_INVALID,
-                    "Danh sach nguoi choi co tai khoan khong ton tai hoac khong hoat dong.",
-                    Map.of("players", "Kiem tra lai nguoi tham gia"));
+                    "Danh sách người chơi có tài khoản không tồn tại hoặc không hoạt động.",
+                    Map.of("players", "Kiểm tra lại người tham gia"));
         }
         return players;
     }
@@ -438,18 +438,18 @@ public class MatchService {
         int teamSize = type == MatchType.SINGLE ? 1 : 2;
         if (team1.size() != teamSize || team2.size() != teamSize) {
             throw ApiException.badRequest(ErrorCode.MATCH_PLAYERS_INVALID,
-                    type == MatchType.SINGLE ? "Danh don phai dung 1 nguoi moi doi."
-                            : "Danh doi phai dung 2 nguoi moi doi.", Map.of("players", "Sai so nguoi"));
+                    type == MatchType.SINGLE ? "Đánh đơn phải đúng 1 người mỗi đội."
+                            : "Đánh đôi phải đúng 2 người mỗi đội.", Map.of("players", "Sai số người"));
         }
         List<UUID> all = new ArrayList<>(team1);
         all.addAll(team2);
         if (new HashSet<>(all).size() != all.size()) {
             throw ApiException.badRequest(ErrorCode.MATCH_PLAYERS_INVALID,
-                    "Mot nguoi khong the xuat hien o ca hai doi.", Map.of("players", "Nguoi choi bi trung"));
+                    "Một người không thể xuất hiện ở cả hai đội.", Map.of("players", "Người chơi bị trùng"));
         }
         if (!all.contains(creatorId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Nguoi tao bat buoc phai tham gia tran dau.");
+                    "Người tạo bắt buộc phải tham gia trận đấu.");
         }
     }
 
@@ -483,9 +483,9 @@ public class MatchService {
 
     private Match requireParticipantMatch(UUID userId, UUID matchId) {
         Match match = matchRepository.findById(matchId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tran dau."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy trận đấu."));
         if (match.getPlayers().stream().noneMatch(player -> player.getUser().getId().equals(userId))) {
-            throw ApiException.notFound("Khong tim thay tran dau.");
+            throw ApiException.notFound("Không tìm thấy trận đấu.");
         }
         return match;
     }
@@ -500,7 +500,7 @@ public class MatchService {
     private static void requireCreator(Match match, UUID userId) {
         if (match.getCreatedBy() == null || !match.getCreatedBy().getId().equals(userId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Chi nguoi tao tran moi duoc thuc hien thao tac nay.");
+                    "Chỉ người tạo trận mới được thực hiện thao tác này.");
         }
     }
 
@@ -602,8 +602,8 @@ public class MatchService {
         if (!Set.of("all", "pending", "scheduled", "completed", "disputed", "cancelled")
                 .contains(state)) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Trang thai loc lich su khong hop le.",
-                    Map.of("state", "Chi chap nhan all, pending, scheduled, completed, disputed, cancelled"));
+                    "Trạng thái lọc lịch sử không hợp lệ.",
+                    Map.of("state", "Chỉ chấp nhận all, pending, scheduled, completed, disputed, cancelled"));
         }
         return state;
     }

@@ -189,7 +189,7 @@ test.describe.serial('2.3.36 admin handles reported users', () => {
     expect(runSql("SELECT status FROM users WHERE email = 'e2e-bc-vi-pham-3@example.com'")).toBe('banned')
     const login = await page.request.post(`${API_BASE_URL}/api/v1/auth/login`, { data: { emailOrPhone: 'e2e-bc-vi-pham-3@example.com', password: 'Courtly@123' } })
     expect(login.ok()).toBeFalsy()
-    expect(runSql(`SELECT count(*) FROM audit_logs WHERE entity_type = 'users' AND action = 'user.status.change' AND new_data->>'reason' LIKE 'Xu ly bao cao%'`)).toBe('1')
+    expect(runSql(`SELECT count(*) FROM audit_logs WHERE entity_type = 'users' AND action = 'user.status.change' AND new_data->>'reason' LIKE 'Xử lý báo cáo%'`)).toBe('1')
 
     // Báo cáo khác về tài khoản đã khóa: không còn chọn được khóa / ngừng.
     await page.keyboard.press('Escape')
@@ -239,7 +239,7 @@ test.describe.serial('2.3.36 admin handles reported users', () => {
     await expect(drawer.getByTestId('report-start')).toBeVisible()
     runSql(`UPDATE reports SET status = 'reviewing' WHERE id = '${ids.closed}'`)
     await drawer.getByTestId('report-start').click()
-    await expect(drawer.getByText('Chi nhan xu ly duoc bao cao dang cho xu ly.')).toBeVisible()
+    await expect(drawer.getByText('Chỉ nhận xử lý được báo cáo đang chờ xử lý.')).toBeVisible()
     await expect(drawer.getByTestId('report-resolve-open')).toBeVisible()
   })
 

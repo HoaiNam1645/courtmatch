@@ -79,15 +79,15 @@ public class AdminSettlementService {
                              boolean overdueOnly, int page, int size) {
         accessService.requirePermission(adminId, VIEW);
         if (status != null && !status.isBlank() && !"all".equals(status) && !STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai ky doi soat khong hop le.",
-                    Map.of("status", "Chi nhan all hoac " + String.join(", ", STATUSES)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái kỳ đối soát không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc " + String.join(", ", STATUSES)));
         }
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ownerId != null && !exists("users", ownerId)) {
-            throw ApiException.notFound("Khong tim thay chu san.");
+            throw ApiException.notFound("Không tìm thấy chủ sân.");
         }
 
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
@@ -154,21 +154,21 @@ public class AdminSettlementService {
         User admin = accessService.requirePermission(adminId, MANAGE);
         LocalDate today = LocalDate.now(ZONE);
         if (request.periodTo().isBefore(request.periodFrom())) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("periodTo", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("periodTo", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (request.periodTo().isAfter(today)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khong the chot ky cho ngay chua toi.",
-                    Map.of("periodTo", "Ngay ket thuc khong duoc sau hom nay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Không thể chốt kỳ cho ngày chưa tới.",
+                    Map.of("periodTo", "Ngày kết thúc không được sau hôm nay"));
         }
         if (request.periodFrom().isBefore(today.minusYears(2))) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang thoi gian qua xa.",
-                    Map.of("periodFrom", "Chi chot ky trong 2 nam gan day"));
+                    Map.of("periodFrom", "Chỉ chốt kỳ trong 2 năm gần đây"));
         }
         Boolean isOwner = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM court_owner_profiles WHERE user_id = ?)", Boolean.class,
                 request.ownerId());
         if (!Boolean.TRUE.equals(isOwner)) {
-            throw ApiException.notFound("Khong tim thay chu san.");
+            throw ApiException.notFound("Không tìm thấy chủ sân.");
         }
 
         Timestamp start = Timestamp.from(request.periodFrom().atStartOfDay(ZONE).toInstant());
@@ -183,8 +183,8 @@ public class AdminSettlementService {
                 request.ownerId(), start, end);
         if (commissions.isEmpty()) {
             throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID,
-                    "Khong co hoa hong chua doi soat nao trong khoang thoi gian nay.",
-                    Map.of("periodFrom", "Khong co hoa hong chua doi soat trong khoang da chon"));
+                    "Không có hoa hồng chưa đối soát nào trong khoảng thời gian này.",
+                    Map.of("periodFrom", "Không có hoa hồng chưa đối soát trong khoảng đã chọn"));
         }
         BigDecimal total = commissions.stream().map(item -> (BigDecimal) item[1]).reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -197,8 +197,8 @@ public class AdminSettlementService {
                     """, id, request.ownerId(), java.sql.Date.valueOf(request.periodFrom()), java.sql.Date.valueOf(request.periodTo()),
                     total, total, note);
         } catch (DuplicateKeyException exception) {
-            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Chu san nay da co ky cung khoang thoi gian.",
-                    Map.of("periodFrom", "Ky doi soat cung khoang thoi gian da ton tai"));
+            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Chủ sân này đã có kỳ cùng khoảng thời gian.",
+                    Map.of("periodFrom", "Kỳ đối soát cùng khoảng thời gian đã tồn tại"));
         }
         List<UUID> commissionIds = commissions.stream().map(item -> (UUID) item[0]).toList();
         for (UUID commissionId : commissionIds) {
@@ -222,7 +222,7 @@ public class AdminSettlementService {
         accessService.requirePermission(adminId, VIEW);
         List<Row> found = jdbc.query(ROW_SELECT + " WHERE cs.id = ?", (rs, index) -> row(rs), settlementId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay ky doi soat.");
+            throw ApiException.notFound("Không tìm thấy kỳ đối soát.");
         }
         Row settlement = found.getFirst();
 

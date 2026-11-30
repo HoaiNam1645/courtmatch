@@ -61,11 +61,11 @@ public class AdminRoleService {
         Role role = requireRole(roleCode);
 
         if (hasRole(user, roleCode)) {
-            throw invalid("Tai khoan da co vai tro nay.", "role", "Tai khoan da co vai tro nay");
+            throw invalid("Tài khoản đã có vai trò này.", "role", "Tài khoản đã có vai trò này");
         }
         if (Role.OWNER.equals(roleCode) && roleRepository.existsOtherHolder(Role.OWNER, userId)) {
-            throw invalid("He thong chi co mot chu san, khong the gan them vai tro chu san.", "role",
-                    "Da co mot tai khoan chu san");
+            throw invalid("Hệ thống chỉ có một chủ sân, không thể gán thêm vai trò chủ sân.", "role",
+                    "Đã có một tài khoản chủ sân");
         }
 
         List<String> before = AdminUserService.rolesOf(user);
@@ -89,13 +89,13 @@ public class AdminRoleService {
         requireRole(roleCode);
 
         if (!hasRole(user, roleCode)) {
-            throw invalid("Tai khoan khong co vai tro nay.", "role", "Tai khoan khong co vai tro nay");
+            throw invalid("Tài khoản không có vai trò này.", "role", "Tài khoản không có vai trò này");
         }
         if (Role.ADMIN.equals(roleCode) && user.getId().equals(admin.getId())) {
-            throw invalid("Ban khong the tu go vai tro quan tri vien cua chinh minh.", "role", "Khong the tu go vai tro admin");
+            throw invalid("Bạn không thể tự gỡ vai trò quản trị viên của chính mình.", "role", "Không thể tự gỡ vai trò admin");
         }
         if (user.getUserRoles().size() <= 1) {
-            throw invalid("Tai khoan phai co it nhat mot vai tro.", "role", "Khong the go vai tro cuoi cung");
+            throw invalid("Tài khoản phải có ít nhất một vai trò.", "role", "Không thể gỡ vai trò cuối cùng");
         }
 
         List<String> before = AdminUserService.rolesOf(user);
@@ -115,12 +115,12 @@ public class AdminRoleService {
     }
 
     private User requireUser(UUID userId) {
-        return userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+        return userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
     }
 
     private Role requireRole(String code) {
         return roleRepository.findByCode(code).orElseThrow(() -> ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                "Vai tro khong hop le.", Map.of("role", "Chi nhan player, owner, staff hoac admin")));
+                "Vai trò không hợp lệ.", Map.of("role", "Chỉ nhận player, owner, staff hoặc admin")));
     }
 
     private static ApiException invalid(String message, String field, String fieldMessage) {

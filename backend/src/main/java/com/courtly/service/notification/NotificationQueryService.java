@@ -43,7 +43,7 @@ public class NotificationQueryService {
     @Transactional
     public NotificationResponses.Item markRead(UUID userId, UUID notificationId) {
         Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay thong bao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy thông báo."));
         if (notification.getReadAt() == null) {
             notification.setReadAt(Instant.now());
             notificationRepository.save(notification);
@@ -62,8 +62,8 @@ public class NotificationQueryService {
             return null;
         }
         if (!List.of(NotificationType.ALL).contains(type)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loai thong bao khong hop le.",
-                    Map.of("type", "Chi nhan all hoac " + String.join(", ", NotificationType.ALL)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loại thông báo không hợp lệ.",
+                    Map.of("type", "Chỉ nhận all hoặc " + String.join(", ", NotificationType.ALL)));
         }
         return type;
     }

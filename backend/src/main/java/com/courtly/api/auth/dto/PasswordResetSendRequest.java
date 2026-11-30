@@ -13,10 +13,10 @@ import jakarta.validation.constraints.Size;
  */
 public record PasswordResetSendRequest(
 
-        @NotNull(message = "Vui long chon cach nhan ma xac minh")
+        @NotNull(message = "Vui lòng chọn cách nhận mã xác minh")
         ResetChannel channel,
 
-        @NotBlank(message = "Vui long nhap email da dang ky")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @NotBlank(message = "Vui lòng nhập email đã đăng ký")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String destination) {
 }

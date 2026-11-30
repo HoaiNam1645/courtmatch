@@ -30,6 +30,6 @@ public enum ReportTargetType implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho ReportTargetType");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho ReportTargetType");
     }
 }

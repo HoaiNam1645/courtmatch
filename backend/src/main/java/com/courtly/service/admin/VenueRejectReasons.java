@@ -21,12 +21,12 @@ public final class VenueRejectReasons {
 
     private static Map<String, String> labels() {
         Map<String, String> map = new LinkedHashMap<>();
-        map.put("incomplete_info", "Thong tin san chua day du");
-        map.put("invalid_location", "Dia chi hoac toa do khong chinh xac");
-        map.put("duplicate_venue", "San bi trung voi san da co tren he thong");
-        map.put("inappropriate_content", "Noi dung hoac hinh anh khong phu hop");
-        map.put("invalid_pricing", "Bang gia hoac gio hoat dong khong hop le");
-        map.put(OTHER, "Ly do khac");
+        map.put("incomplete_info", "Thông tin sân chưa đầy đủ");
+        map.put("invalid_location", "Địa chỉ hoặc toạ độ không chính xác");
+        map.put("duplicate_venue", "Sân bị trùng với sân đã có trên hệ thống");
+        map.put("inappropriate_content", "Nội dung hoặc hình ảnh không phù hợp");
+        map.put("invalid_pricing", "Bảng giá hoặc giờ hoạt động không hợp lệ");
+        map.put(OTHER, "Lý do khác");
         return Collections.unmodifiableMap(map);
     }
 }

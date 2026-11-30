@@ -97,7 +97,7 @@ test.describe.serial('2.3.88 player attaches evidence images to a booking report
     await expect(page.getByTestId('dispute-done')).toBeVisible()
     await expect(page.getByTestId('dispute-upload-failed')).toContainText('1 ảnh chưa tải được')
     await expect(page.getByTestId('dispute-upload-failed')).toContainText('gia-mao.png')
-    await expect(page.getByTestId('dispute-upload-failed')).toContainText('Chi nhan anh JPEG, PNG hoac WebP')
+    await expect(page.getByTestId('dispute-upload-failed')).toContainText('Chỉ nhận ảnh JPEG, PNG hoặc WebP')
     expect(runSql(`SELECT jsonb_array_length(reporter_evidences_json) FROM booking_disputes WHERE booking_id = '${broken}'`)).toBe('1')
     await page.getByTestId('dispute-upload-retry').click()
     await expect(page.getByTestId('dispute-upload-failed')).toContainText('gia-mao.png')

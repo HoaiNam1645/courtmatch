@@ -13,14 +13,14 @@ import java.util.UUID;
  */
 public record QuoteRequest(
 
-        @NotNull(message = "Thieu san con")
+        @NotNull(message = "Thiếu sân con")
         UUID courtId,
 
-        @NotNull(message = "Thieu gio bat dau")
-        @Future(message = "Gio bat dau phai o tuong lai")
+        @NotNull(message = "Thiếu giờ bắt đầu")
+        @Future(message = "Giờ bắt đầu phải ở tương lai")
         Instant startTime,
 
-        @NotNull(message = "Thieu thoi luong")
-        @Min(value = 30, message = "Thoi luong toi thieu 30 phut")
+        @NotNull(message = "Thiếu thời lượng")
+        @Min(value = 30, message = "Thời lượng tối thiểu 30 phút")
         Integer durationMinutes) {
 }

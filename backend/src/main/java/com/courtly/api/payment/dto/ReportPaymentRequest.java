@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
 public record ReportPaymentRequest(
-        @NotBlank(message = "Vui long chon phuong thuc thanh toan")
-        @Pattern(regexp = "cash|owner_bank_transfer", message = "Phuong thuc thanh toan khong hop le")
+        @NotBlank(message = "Vui lòng chọn phương thức thanh toán")
+        @Pattern(regexp = "cash|owner_bank_transfer", message = "Phương thức thanh toán không hợp lệ")
         String method,
-        @Size(max = 1000, message = "Duong dan bang chung toi da 1000 ky tu") String proofUrl) {
+        @Size(max = 1000, message = "Đường dẫn bằng chứng tối đa 1000 ký tự") String proofUrl) {
 }

@@ -53,7 +53,7 @@ public class VoucherController {
         QuoteResponse quote = quoteService.quote(new QuoteRequest(request.courtId(), request.startTime(), request.durationMinutes()));
         if (!quote.available() || quote.totalAmount() == null) {
             throw ApiException.conflict(ErrorCode.BOOKING_SLOT_TAKEN, quote.unavailableReason() == null
-                    ? "Khung gio nay chua co gia." : quote.unavailableReason(), Map.of("startTime", "Khung gio khong dat duoc"));
+                    ? "Khung giờ này chưa có giá." : quote.unavailableReason(), Map.of("startTime", "Khung giờ không đặt được"));
         }
         VoucherService.Application application = voucherService.preview(userId, request.voucherCode(), quote.totalAmount());
         return ResponseEntity.ok(new Preview(application.voucher().getCode(), application.voucher().getName(),

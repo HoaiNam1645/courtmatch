@@ -66,7 +66,7 @@ test.describe.serial('2.3.32 admin manages the single owner account', () => {
     await page.getByLabel('Lý do xác minh').fill('Cần bổ sung hồ sơ')
     runSql(`UPDATE court_owner_profiles SET verification_status = 'pending' WHERE user_id = (SELECT id FROM users WHERE email = '${SEED_OWNER_EMAIL}')`)
     await page.getByRole('button', { name: 'Xác nhận', exact: true }).click()
-    await expect(page.getByRole('alert')).toContainText('Ho so da o trang thai nay')
+    await expect(page.getByRole('alert')).toContainText('Hồ sơ đã ở trạng thái này')
 
     await page.route('**/api/v1/admin/owner', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ owner: null, profile: null, overview: null }) }))
     await page.reload()

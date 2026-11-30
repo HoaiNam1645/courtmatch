@@ -99,7 +99,7 @@ test.describe.serial('B4 player uses a voucher when booking', () => {
 
   test('typing a code: lower case works; a wrong, locked, expired or too-demanding code shows a clear message and changes nothing', async ({ page }) => {
     await openCheckout(page)
-    for (const [code, message] of [['KHONG-CO-MA', 'Ma voucher khong ton tai'], ['E2E-KHOA', 'Voucher khong con hieu luc'], ['E2E-HETHAN', 'Voucher khong con hieu luc'], ['E2E-KHO', 'chua du dieu kien']]) {
+    for (const [code, message] of [['KHONG-CO-MA', 'Mã voucher không tồn tại'], ['E2E-KHOA', 'Voucher không còn hiệu lực'], ['E2E-HETHAN', 'Voucher không còn hiệu lực'], ['E2E-KHO', 'chưa đủ điều kiện']]) {
       await page.getByTestId('voucher-code').fill(code)
       await page.getByTestId('voucher-apply').click()
       await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible()
@@ -149,7 +149,7 @@ test.describe.serial('B4 player uses a voucher when booking', () => {
     await expect(page.getByTestId('voucher-E2E-GIAM20').getByTestId('voucher-unavailable')).toHaveText('Bạn đã dùng')
     await page.getByTestId('voucher-code').fill('E2E-GIAM20')
     await page.getByTestId('voucher-apply').click()
-    await expect(page.getByRole('alert').filter({ hasText: 'da dung voucher nay' })).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: 'đã dùng voucher này' })).toBeVisible()
     // Trang "Ưu đãi của tôi" xếp voucher đã dùng vào mục riêng.
     await page.goto('/uu-dai')
     await expect(page.getByTestId('vouchers-done').getByTestId('voucher-card-E2E-GIAM20')).toContainText('Bạn đã dùng ưu đãi này')

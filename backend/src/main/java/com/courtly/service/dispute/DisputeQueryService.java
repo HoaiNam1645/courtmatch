@@ -42,8 +42,8 @@ public class DisputeQueryService {
             case "all" -> union();
             case "active" -> ACTIVE;
             case "closed" -> CLOSED;
-            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai khong hop le.",
-                    Map.of("status", "Chi nhan all, active hoac closed"));
+            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, active hoặc closed"));
         };
         Page<BookingDispute> disputes = disputeRepository.findForReporter(userId, statuses, PageRequest.of(page, size));
         return PageResponse.from(disputes, disputes.getContent().stream().map(DisputeQueryService::toSummary).toList());
@@ -54,7 +54,7 @@ public class DisputeQueryService {
     public DisputeDetailResponse get(UUID userId, UUID disputeId) {
         BookingDispute dispute = disputeRepository.findWithParties(disputeId)
                 .filter(item -> item.getReporter().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         return toDetail(dispute);
     }
 

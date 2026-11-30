@@ -101,13 +101,13 @@ public class OwnerBookingRequestService {
         String label = RejectReasons.LABELS.get(request.reasonCode());
         Map<String, String> errors = new java.util.LinkedHashMap<>();
         if (label == null) {
-            errors.put("reasonCode", "Ly do khong co trong danh muc");
+            errors.put("reasonCode", "Lý do không có trong danh mục");
         } else if (RejectReasons.OTHER.equals(request.reasonCode())
                 && (request.note() == null || request.note().length() < 3)) {
-            errors.put("note", "Vui long nhap ghi chu (it nhat 3 ky tu) khi chon ly do khac");
+            errors.put("note", "Vui lòng nhập ghi chú (ít nhất 3 ký tự) khi chọn lý do khác");
         }
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do tu choi chua hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do từ chối chưa hợp lệ.", errors);
         }
         String reason = request.note() == null ? label : label + ": " + request.note();
 
@@ -129,7 +129,7 @@ public class OwnerBookingRequestService {
 
     private Booking reload(UUID bookingId) {
         return bookingRepository.findById(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay don dat san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đơn đặt sân."));
     }
 
     private static List<BookingStatus> parseStatuses(String status) {
@@ -142,8 +142,8 @@ public class OwnerBookingRequestService {
         try {
             return List.of(BookingStatus.from(status));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai booking khong hop le.",
-                    Map.of("status", "Chi nhan all hoac mot trang thai booking hop le"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái booking không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc một trạng thái booking hợp lệ"));
         }
     }
 

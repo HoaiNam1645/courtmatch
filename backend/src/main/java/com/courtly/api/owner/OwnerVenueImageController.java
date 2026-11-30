@@ -48,7 +48,7 @@ public class OwnerVenueImageController {
                                                  @PathVariable UUID venueId,
                                                  @RequestPart("file") MultipartFile file,
                                                  @RequestParam(value = "caption", required = false)
-                                                 @Size(max = 255, message = "Chu thich toi da 255 ky tu") String caption) {
+                                                 @Size(max = 255, message = "Chú thích tối đa 255 ký tự") String caption) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(imageService.upload(OwnerVenueController.ownerId(jwt), venueId, file, caption));
     }

@@ -12,9 +12,9 @@ import java.util.UUID;
  * @param description mo ta them, bat buoc tu 10 ky tu khi chon ly do khac
  */
 public record CreatePlayerReportRequest(
-        @NotBlank(message = "Hay chon doi tuong bao cao")
-        @Pattern(regexp = "user|partner_review", message = "Chi bao cao nguoi choi hoac danh gia doi tac") String targetType,
-        @NotNull(message = "Hay chon doi tuong bao cao") UUID targetId,
-        @NotBlank(message = "Hay chon ly do") String reason,
-        @Size(max = 1000, message = "Mo ta toi da 1000 ky tu") String description) {
+        @NotBlank(message = "Hãy chọn đối tượng báo cáo")
+        @Pattern(regexp = "user|partner_review", message = "Chỉ báo cáo người chơi hoặc đánh giá đối tác") String targetType,
+        @NotNull(message = "Hãy chọn đối tượng báo cáo") UUID targetId,
+        @NotBlank(message = "Hãy chọn lý do") String reason,
+        @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự") String description) {
 }

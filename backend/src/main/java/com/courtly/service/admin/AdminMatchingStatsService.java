@@ -72,8 +72,8 @@ public class AdminMatchingStatsService {
             for (Granularity item : values()) {
                 if (item.id.equals(value)) return item;
             }
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Don vi thoi gian khong hop le.",
-                    Map.of("granularity", "Chi nhan day, week hoac month"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Đơn vị thời gian không hợp lệ.",
+                    Map.of("granularity", "Chỉ nhận day, week hoặc month"));
         }
     }
 

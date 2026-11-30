@@ -92,14 +92,14 @@ public class OwnerScheduleService {
 
     private static void validateRange(LocalDate startDate, int days) {
         if (days != 1 && days != 7) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chi xem lich theo ngay hoac theo tuan.",
-                    Map.of("days", "Chi nhan 1 hoac 7"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chỉ xem lịch theo ngày hoặc theo tuần.",
+                    Map.of("days", "Chỉ nhận 1 hoặc 7"));
         }
         LocalDate today = LocalDate.now(AvailabilityService.ZONE);
         if (startDate.isBefore(today.minusDays(MAX_DAYS_BACK)) || startDate.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Chi xem duoc lich trong khoang " + MAX_DAYS_BACK + " ngay truoc den " + MAX_DAYS_AHEAD + " ngay toi.",
-                    Map.of("date", "Ngay nam ngoai pham vi xem lich"));
+                    "Chỉ xem được lịch trong khoảng " + MAX_DAYS_BACK + " ngày trước đến " + MAX_DAYS_AHEAD + " ngày tới.",
+                    Map.of("date", "Ngày nằm ngoài phạm vi xem lịch"));
         }
     }
 

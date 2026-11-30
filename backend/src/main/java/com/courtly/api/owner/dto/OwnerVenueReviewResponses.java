@@ -35,8 +35,8 @@ public final class OwnerVenueReviewResponses {
     }
 
     public record ReportRequest(
-            @NotBlank(message = "Vui long chon ly do bao cao") String reason,
-            @Size(max = 1000, message = "Mo ta toi da 1000 ky tu") String description) {
+            @NotBlank(message = "Vui lòng chọn lý do báo cáo") String reason,
+            @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự") String description) {
     }
 
     /** @param unanswered tong so danh gia hien thi chua tra loi cua moi san cua chu san (khong phu thuoc bo loc) */
@@ -44,7 +44,7 @@ public final class OwnerVenueReviewResponses {
     }
 
     public record ReplyRequest(
-            @NotBlank(message = "Vui long nhap noi dung tra loi")
-            @Size(max = 1000, message = "Cau tra loi toi da 1000 ky tu") String content) {
+            @NotBlank(message = "Vui lòng nhập nội dung trả lời")
+            @Size(max = 1000, message = "Câu trả lời tối đa 1000 ký tự") String content) {
     }
 }

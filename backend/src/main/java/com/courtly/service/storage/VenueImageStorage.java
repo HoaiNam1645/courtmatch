@@ -72,7 +72,7 @@ public class VenueImageStorage {
             Files.createDirectories(target.getParent());
             Files.write(target, bytes);
         } catch (IOException exception) {
-            throw new UncheckedIOException("Khong luu duoc anh san", exception);
+            throw new UncheckedIOException("Không lưu được ảnh sân", exception);
         }
         return publicBaseUrl + MEDIA_PATH + venueId + "/" + fileName;
     }
@@ -98,11 +98,11 @@ public class VenueImageStorage {
     /** Doc file de phuc vu cong khai; 404 cho moi ten file khong hop le hoac khong ton tai. */
     public Path resolveExisting(UUID venueId, String fileName) {
         if (!FILE_NAME.matcher(fileName).matches()) {
-            throw ApiException.notFound("Khong tim thay anh.");
+            throw ApiException.notFound("Không tìm thấy ảnh.");
         }
         Path file = venueDir(venueId).resolve(fileName).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
-            throw ApiException.notFound("Khong tim thay anh.");
+            throw ApiException.notFound("Không tìm thấy ảnh.");
         }
         return file;
     }

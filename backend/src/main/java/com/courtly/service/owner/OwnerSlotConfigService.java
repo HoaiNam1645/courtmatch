@@ -58,8 +58,8 @@ public class OwnerSlotConfigService {
     public SlotConfigResponse update(UUID ownerId, UUID venueId, int stepMinutes) {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         if (!ALLOWED_STEPS.contains(stepMinutes)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Buoc khung gio khong hop le.",
-                    Map.of("stepMinutes", "Chi nhan 30 hoac 60 phut"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Bước khung giờ không hợp lệ.",
+                    Map.of("stepMinutes", "Chỉ nhận 30 hoặc 60 phút"));
         }
         int before = venue.getSlotStepMinutes();
         if (before != stepMinutes) {

@@ -8,6 +8,6 @@ import jakarta.validation.constraints.Size;
  * account_inactive, other); tu choi bao cao thi bo qua.
  */
 public record ConcludeReportRequest(
-        @Size(max = 30, message = "Huong xu ly toi da 30 ky tu") String action,
-        @NotBlank(message = "Vui long nhap ghi chu") @Size(min = 3, max = 1000, message = "Ghi chu tu 3 den 1000 ky tu") String note) {
+        @Size(max = 30, message = "Hướng xử lý tối đa 30 ký tự") String action,
+        @NotBlank(message = "Vui lòng nhập ghi chú") @Size(min = 3, max = 1000, message = "Ghi chú từ 3 đến 1000 ký tự") String note) {
 }

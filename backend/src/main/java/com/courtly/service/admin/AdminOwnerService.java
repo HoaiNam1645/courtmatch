@@ -49,23 +49,23 @@ public class AdminOwnerService {
         try {
             target = VerificationStatus.from(statusValue);
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai xac minh khong hop le.",
-                    Map.of("status", "Chi nhan pending, verified hoac rejected"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái xác minh không hợp lệ.",
+                    Map.of("status", "Chỉ nhận pending, verified hoặc rejected"));
         }
         User owner = currentOwner();
         if (owner == null) {
-            throw ApiException.notFound("He thong chua co tai khoan chu san.");
+            throw ApiException.notFound("Hệ thống chưa có tài khoản chủ sân.");
         }
         CourtOwnerProfile profile = profileRepository.findById(owner.getId())
-                .orElseThrow(() -> ApiException.notFound("Chu san chua co ho so."));
+                .orElseThrow(() -> ApiException.notFound("Chủ sân chưa có hồ sơ."));
         VerificationStatus current = profile.getVerificationStatus();
         if (current == target) {
-            throw ApiException.conflict(ErrorCode.OWNER_ACCOUNT_INVALID, "Ho so da o trang thai nay.",
-                    Map.of("status", "Ho so da o trang thai nay"));
+            throw ApiException.conflict(ErrorCode.OWNER_ACCOUNT_INVALID, "Hồ sơ đã ở trạng thái này.",
+                    Map.of("status", "Hồ sơ đã ở trạng thái này"));
         }
         if (target != VerificationStatus.VERIFIED && (reason == null || reason.length() < 3)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long nhap ly do (it nhat 3 ky tu).",
-                    Map.of("reason", "Bat buoc nhap ly do khi tu choi hoac dat lai xac minh"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập lý do (ít nhất 3 ký tự).",
+                    Map.of("reason", "Bắt buộc nhập lý do khi từ chối hoặc đặt lại xác minh"));
         }
 
         Instant now = Instant.now();

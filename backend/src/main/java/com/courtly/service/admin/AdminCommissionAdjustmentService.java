@@ -45,8 +45,8 @@ public class AdminCommissionAdjustmentService {
         User admin = accessService.requirePermission(adminId, AdminSettlementService.MANAGE);
         String cleanReason = reason.trim();
         if (cleanReason.length() < 5) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do dieu chinh qua ngan.",
-                    Map.of("reason", "Ly do tu 5 den 500 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do điều chỉnh quá ngắn.",
+                    Map.of("reason", "Lý do từ 5 đến 500 ký tự"));
         }
 
         List<Object[]> found = jdbc.query("""
@@ -54,19 +54,19 @@ public class AdminCommissionAdjustmentService {
                 """, (rs, index) -> new Object[] {rs.getObject("owner_id", UUID.class), rs.getObject("settlement_id", UUID.class),
                 rs.getBigDecimal("commission_amount"), rs.getString("status")}, commissionId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay giao dich doi soat.");
+            throw ApiException.notFound("Không tìm thấy giao dịch đối soát.");
         }
         UUID ownerId = (UUID) found.getFirst()[0];
         UUID settlementId = (UUID) found.getFirst()[1];
         BigDecimal oldAmount = (BigDecimal) found.getFirst()[2];
         String oldStatus = (String) found.getFirst()[3];
         if (!List.of("pending", "due", "adjusted").contains(oldStatus)) {
-            throw conflict("Chi dieu chinh duoc hoa hong chua thu (khong phai da doi soat, duoc mien hoac tam hoan).");
+            throw conflict("Chỉ điều chỉnh được hoa hồng chưa thu (không phải đã đối soát, được miễn hoặc tạm hoãn).");
         }
         BigDecimal delta = newAmount.subtract(oldAmount);
         if (delta.signum() == 0) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So tien khong thay doi.",
-                    Map.of("newAmount", "So tien moi phai khac so hien tai"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số tiền không thay đổi.",
+                    Map.of("newAmount", "Số tiền mới phải khác số hiện tại"));
         }
 
         Instant now = Instant.now();
@@ -83,12 +83,12 @@ public class AdminCommissionAdjustmentService {
             BigDecimal adjustment = (BigDecimal) settlement.get("adjustment_total");
             String settlementStatus = (String) settlement.get("status");
             if ("paid".equals(settlementStatus)) {
-                throw conflict("Ky doi soat nay da thanh toan xong, khong dieu chinh duoc.");
+                throw conflict("Kỳ đối soát này đã thanh toán xong, không điều chỉnh được.");
             }
             BigDecimal newDue = due.add(delta);
             if (newDue.compareTo(paid) < 0) {
-                throw conflict("Sau dieu chinh so phai thu cua ky (" + newDue.stripTrailingZeros().toPlainString()
-                        + " dong) nho hon so da thu (" + paid.stripTrailingZeros().toPlainString() + " dong).");
+                throw conflict("Sau điều chỉnh số phải thu của kỳ (" + newDue.stripTrailingZeros().toPlainString()
+                        + " đồng) nhỏ hơn số đã thu (" + paid.stripTrailingZeros().toPlainString() + " dong).");
             }
             updateCommission(commissionId, newAmount);
             boolean fullyPaid = newDue.compareTo(paid) == 0;

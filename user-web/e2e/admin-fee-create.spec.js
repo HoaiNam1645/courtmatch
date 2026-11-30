@@ -134,15 +134,15 @@ test.describe.serial('2.3.39 admin creates a platform fee policy', () => {
       if (route.request().method() !== 'POST') return route.continue()
       posts += 1
       await new Promise((resolve) => setTimeout(resolve, 400))
-      if (mode === 'invalid') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'VALIDATION_FAILED', message: 'Thong tin chinh sach phi khong hop le.', fieldErrors: { feeValue: 'Gia tri phi khong hop le tu may chu' } }) })
-      return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Chinh sach phi vua duoc quan tri vien khac thay doi, vui long tai lai.' }) })
+      if (mode === 'invalid') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'VALIDATION_FAILED', message: 'Thông tin chính sách phí không hợp lệ.', fieldErrors: { feeValue: 'Gia tri phi khong hop le tu may chu' } }) })
+      return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Chính sách phí vừa được quản trị viên khác thay đổi, vui lòng tải lại.' }) })
     })
     await dialog.getByTestId('fee-submit').dblclick()
     await expect(dialog.getByText('Gia tri phi khong hop le tu may chu')).toBeVisible()
     expect(posts).toBe(1)
     mode = 'conflict'
     await dialog.getByTestId('fee-submit').click()
-    await expect(dialog.getByRole('alert')).toContainText('vua duoc quan tri vien khac thay doi')
+    await expect(dialog.getByRole('alert')).toContainText('vừa được quản trị viên khác thay đổi')
     await expect(page.getByTestId('fee-dialog')).toBeVisible()
     expect(runSql("SELECT count(*) FROM platform_fee_configs WHERE name = 'E2E Lỗi máy chủ'")).toBe('0')
   })

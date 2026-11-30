@@ -57,10 +57,10 @@ public class BookingDisputeController {
     public ResponseEntity<PageResponse<DisputeSummaryResponse>> list(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "all") String status,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 50")
-            @Max(value = 50, message = "Kich thuoc trang tu 1 den 50") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 50")
+            @Max(value = 50, message = "Kích thước trang từ 1 đến 50") int size) {
         return ResponseEntity.ok(queryService.list(UUID.fromString(jwt.getSubject()), status, page, size));
     }
 

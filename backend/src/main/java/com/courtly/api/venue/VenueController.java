@@ -72,10 +72,10 @@ public class VenueController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable String slugOrId,
             @RequestParam(required = false) Integer rating,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "10")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 50")
-            @Max(value = 50, message = "Kich thuoc trang tu 1 den 50") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 50")
+            @Max(value = 50, message = "Kích thước trang từ 1 đến 50") int size) {
         return ResponseEntity.ok(venueQueryService.listReviews(slugOrId, page, size, rating,
                 jwt == null ? null : java.util.UUID.fromString(jwt.getSubject())));
     }
@@ -97,8 +97,8 @@ public class VenueController {
             @PathVariable UUID venueId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(defaultValue = "60")
-            @Min(value = 30, message = "Thoi luong toi thieu 30 phut")
-            @Max(value = 300, message = "Thoi luong toi da 300 phut") int durationMinutes) {
+            @Min(value = 30, message = "Thời lượng tối thiểu 30 phút")
+            @Max(value = 300, message = "Thời lượng tối đa 300 phút") int durationMinutes) {
         return ResponseEntity.ok(availabilityService.getAvailability(venueId, date, durationMinutes));
     }
 }

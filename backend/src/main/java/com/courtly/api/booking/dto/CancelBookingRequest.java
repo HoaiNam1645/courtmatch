@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Size;
 /** Huy dat san (2.1.31). Giao dien co modal chon ly do. */
 public record CancelBookingRequest(
 
-        @NotBlank(message = "Vui long chon ly do huy")
-        @Size(max = 255, message = "Ly do toi da 255 ky tu")
+        @NotBlank(message = "Vui lòng chọn lý do hủy")
+        @Size(max = 255, message = "Lý do tối đa 255 ký tự")
         String reason) {
 
     public CancelBookingRequest {

@@ -50,33 +50,33 @@ public class DisputeEvidenceService {
     public DisputeEvidenceResponse upload(UUID userId, UUID disputeId, MultipartFile file, UUID supplementId) {
         BookingDispute dispute = requireOwn(userId, disputeId, true);
         if (supplementId == null) {
-            requireAwaitingOwner(dispute, "Chi tai them anh khi bao cao dang cho chu san giai trinh. Hay bo sung thong tin de gui them anh.");
+            requireAwaitingOwner(dispute, "Chỉ tải thêm ảnh khi báo cáo đang chờ chủ sân giải trình. Hãy bổ sung thông tin để gửi thêm ảnh.");
         } else {
             if (!DisputeSupplementService.OPEN_FOR_SUPPLEMENT.contains(dispute.getStatus())) {
-                throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID, "Bao cao da dong nen khong the them anh.", Map.of());
+                throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID, "Báo cáo đã đóng nên không thể thêm ảnh.", Map.of());
             }
             boolean known = dispute.getReporterUpdates() != null
                     && dispute.getReporterUpdates().stream().anyMatch(item -> supplementId.toString().equals(item.get("id")));
             if (!known) {
-                throw ApiException.notFound("Khong tim thay lan bo sung nay.");
+                throw ApiException.notFound("Không tìm thấy lần bổ sung này.");
             }
         }
         if (file == null || file.isEmpty()) {
-            throw invalidImage("File anh rong.");
+            throw invalidImage("File ảnh rỗng.");
         }
         if (file.getSize() > MAX_BYTES) {
-            throw invalidImage("Anh vuot qua dung luong toi da 5MB.");
+            throw invalidImage("Ảnh vượt quá dung lượng tối đa 5MB.");
         }
         List<Map<String, Object>> list = mutableEvidences(dispute);
         long initial = list.stream().filter(item -> item.get("supplementId") == null).count();
         if ((supplementId == null && initial >= MAX_INITIAL) || list.size() >= MAX_TOTAL) {
             throw ApiException.conflict(ErrorCode.IMAGE_LIMIT_REACHED,
-                    "Bao cao ban dau co toi da " + MAX_INITIAL + " anh (tong " + MAX_TOTAL + " anh cho ca bao cao). Hay xoa bot anh cu truoc.", Map.of());
+                    "Báo cáo ban đầu có tối đa " + MAX_INITIAL + " ảnh (tổng " + MAX_TOTAL + " ảnh cho cả báo cáo). Hãy xoá bớt ảnh cũ trước.", Map.of());
         }
 
         byte[] bytes = readBytes(file);
         String extension = VenueImageStorage.detectExtension(bytes)
-                .orElseThrow(() -> invalidImage("Chi nhan anh JPEG, PNG hoac WebP."));
+                .orElseThrow(() -> invalidImage("Chỉ nhận ảnh JPEG, PNG hoặc WebP."));
         String fileName = storage.store(disputeId, bytes, extension);
 
         Map<String, Object> item = new LinkedHashMap<>();
@@ -97,13 +97,13 @@ public class DisputeEvidenceService {
     @Transactional
     public void delete(UUID userId, UUID disputeId, UUID evidenceId) {
         BookingDispute dispute = requireOwn(userId, disputeId, true);
-        requireAwaitingOwner(dispute, "Chi xoa duoc anh khi bao cao dang cho chu san giai trinh.");
+        requireAwaitingOwner(dispute, "Chỉ xoá được ảnh khi báo cáo đang chờ chủ sân giải trình.");
         List<Map<String, Object>> list = mutableEvidences(dispute);
         Map<String, Object> target = list.stream().filter(item -> evidenceId.toString().equals(item.get("id"))).findFirst()
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay anh bang chung."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy ảnh bằng chứng."));
         if (target.get("supplementId") != null) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Anh trong phan bo sung khong xoa duoc de giu nguyen lich su.", Map.of());
+                    "Ảnh trong phần bổ sung không xoá được để giữ nguyên lịch sử.", Map.of());
         }
         list.remove(target);
         dispute.setReporterEvidences(list);
@@ -118,19 +118,19 @@ public class DisputeEvidenceService {
     public DisputeEvidenceResponse uploadOwner(UUID ownerId, UUID disputeId, MultipartFile file) {
         BookingDispute dispute = requireOwnerCanRespond(ownerId, disputeId);
         if (file == null || file.isEmpty()) {
-            throw invalidImage("File anh rong.");
+            throw invalidImage("File ảnh rỗng.");
         }
         if (file.getSize() > MAX_BYTES) {
-            throw invalidImage("Anh vuot qua dung luong toi da 5MB.");
+            throw invalidImage("Ảnh vượt quá dung lượng tối đa 5MB.");
         }
         List<Map<String, Object>> list = dispute.getOwnerEvidences() == null ? new ArrayList<>() : new ArrayList<>(dispute.getOwnerEvidences());
         if (list.size() >= MAX_OWNER) {
             throw ApiException.conflict(ErrorCode.IMAGE_LIMIT_REACHED,
-                    "Giai trinh co toi da " + MAX_OWNER + " anh. Hay xoa bot anh cu truoc.", Map.of());
+                    "Giải trình có tối đa " + MAX_OWNER + " ảnh. Hãy xoá bớt ảnh cũ trước.", Map.of());
         }
         byte[] bytes = readBytes(file);
         String extension = VenueImageStorage.detectExtension(bytes)
-                .orElseThrow(() -> invalidImage("Chi nhan anh JPEG, PNG hoac WebP."));
+                .orElseThrow(() -> invalidImage("Chỉ nhận ảnh JPEG, PNG hoặc WebP."));
         String fileName = storage.store(disputeId, bytes, extension);
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", UUID.randomUUID().toString());
@@ -152,7 +152,7 @@ public class DisputeEvidenceService {
         BookingDispute dispute = requireOwnerCanRespond(ownerId, disputeId);
         List<Map<String, Object>> list = dispute.getOwnerEvidences() == null ? new ArrayList<>() : new ArrayList<>(dispute.getOwnerEvidences());
         Map<String, Object> target = list.stream().filter(item -> evidenceId.toString().equals(item.get("id"))).findFirst()
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay anh bang chung."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy ảnh bằng chứng."));
         list.remove(target);
         dispute.setOwnerEvidences(list);
         disputeRepository.saveAndFlush(dispute);
@@ -162,7 +162,7 @@ public class DisputeEvidenceService {
     private BookingDispute requireOwnerCanRespond(UUID ownerId, UUID disputeId) {
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
                 .filter(item -> item.getBooking().getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         OwnerDisputeService.requireCanRespond(dispute, Instant.now());
         return dispute;
     }
@@ -171,15 +171,15 @@ public class DisputeEvidenceService {
     @Transactional(readOnly = true)
     public EvidenceFile file(UUID userId, UUID disputeId, UUID evidenceId) {
         BookingDispute dispute = disputeRepository.findWithParties(disputeId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay anh bang chung."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy ảnh bằng chứng."));
         boolean party = dispute.getReporter().getId().equals(userId)
                 || dispute.getBooking().getVenue().getOwner().getId().equals(userId);
         if (!party && !isActiveAdmin(userId)) {
-            throw ApiException.notFound("Khong tim thay anh bang chung.");
+            throw ApiException.notFound("Không tìm thấy ảnh bằng chứng.");
         }
         Map<String, Object> item = allEvidences(dispute).stream()
                 .filter(entry -> evidenceId.toString().equals(entry.get("id"))).findFirst()
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay anh bang chung."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy ảnh bằng chứng."));
         String fileName = (String) item.get("fileName");
         return new EvidenceFile(storage.resolveExisting(disputeId, fileName), VenueImageStorage.contentTypeOf(fileName));
     }
@@ -228,7 +228,7 @@ public class DisputeEvidenceService {
     private BookingDispute requireOwn(UUID userId, UUID disputeId, boolean forUpdate) {
         return (forUpdate ? disputeRepository.findByIdForUpdate(disputeId) : disputeRepository.findWithParties(disputeId))
                 .filter(item -> item.getReporter().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
     }
 
     private static void requireAwaitingOwner(BookingDispute dispute, String message) {
@@ -241,7 +241,7 @@ public class DisputeEvidenceService {
         try {
             return file.getBytes();
         } catch (IOException exception) {
-            throw new UncheckedIOException("Khong doc duoc file tai len", exception);
+            throw new UncheckedIOException("Không đọc được file tải lên", exception);
         }
     }
 

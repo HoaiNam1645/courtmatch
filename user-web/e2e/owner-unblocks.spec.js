@@ -97,7 +97,7 @@ test.describe.serial('2.3.11 owner unblocks court time slots', () => {
     const conflict = page.waitForResponse((response) => response.url().includes('/unlock'))
     await page.getByRole('button', { name: /^Mở khóa Sân A/ }).click()
     expect((await conflict).status()).toBe(409)
-    await expect(page.getByRole('alert')).toContainText('da duoc mo truoc do')
+    await expect(page.getByRole('alert')).toContainText('đã được mở trước đó')
     await expect(page.getByRole('heading', { name: 'Không có khung giờ nào đang bị khóa' })).toBeVisible()
     assertNoErrors()
   })

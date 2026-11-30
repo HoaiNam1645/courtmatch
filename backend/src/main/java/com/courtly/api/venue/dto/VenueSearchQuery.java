@@ -22,39 +22,39 @@ import java.math.BigDecimal;
  */
 public record VenueSearchQuery(
 
-        @Size(max = 150, message = "Tu khoa toi da 150 ky tu")
+        @Size(max = 150, message = "Từ khóa tối đa 150 ký tự")
         String q,
 
-        @Size(max = 100, message = "Ten khu vuc toi da 100 ky tu")
+        @Size(max = 100, message = "Tên khu vực tối đa 100 ký tự")
         String district,
 
-        @DecimalMin(value = "-90.0", message = "Vi do khong hop le")
-        @DecimalMax(value = "90.0", message = "Vi do khong hop le")
+        @DecimalMin(value = "-90.0", message = "Vĩ độ không hợp lệ")
+        @DecimalMax(value = "90.0", message = "Vĩ độ không hợp lệ")
         Double lat,
 
-        @DecimalMin(value = "-180.0", message = "Kinh do khong hop le")
-        @DecimalMax(value = "180.0", message = "Kinh do khong hop le")
+        @DecimalMin(value = "-180.0", message = "Kinh độ không hợp lệ")
+        @DecimalMax(value = "180.0", message = "Kinh độ không hợp lệ")
         Double lng,
 
-        @DecimalMin(value = "0.1", message = "Ban kinh tu 0.1 den 50 km")
-        @DecimalMax(value = "50", message = "Ban kinh tu 0.1 den 50 km")
+        @DecimalMin(value = "0.1", message = "Bán kính từ 0.1 đến 50 km")
+        @DecimalMax(value = "50", message = "Bán kính từ 0.1 đến 50 km")
         Double radiusKm,
 
-        @DecimalMin(value = "0", message = "Gia khong duoc am")
+        @DecimalMin(value = "0", message = "Giá không được âm")
         BigDecimal maxPricePerHour,
 
-        @DecimalMin(value = "0", message = "Diem danh gia tu 0 den 5")
-        @DecimalMax(value = "5", message = "Diem danh gia tu 0 den 5")
+        @DecimalMin(value = "0", message = "Điểm đánh giá từ 0 đến 5")
+        @DecimalMax(value = "5", message = "Điểm đánh giá từ 0 đến 5")
         BigDecimal minRating,
 
         /** 2.1.22 - chi hien san hom nay con khung gio trong. */
         Boolean availableOnly,
 
-        @Min(value = 0, message = "So trang bat dau tu 0")
+        @Min(value = 0, message = "Số trang bắt đầu từ 0")
         Integer page,
 
-        @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-        @Max(value = 100, message = "Kich thuoc trang tu 1 den 100")
+        @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+        @Max(value = 100, message = "Kích thước trang từ 1 đến 100")
         Integer size) {
 
     private static final int DEFAULT_SIZE = 20;
@@ -66,7 +66,7 @@ public record VenueSearchQuery(
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Phai gui ca lat va lng, hoac khong gui truong nao")
+    @AssertTrue(message = "Phải gửi cả lat và lng, hoặc không gửi trường nào")
     public boolean isCoordinatePairComplete() {
         return (lat == null) == (lng == null);
     }

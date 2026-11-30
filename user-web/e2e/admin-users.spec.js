@@ -106,7 +106,7 @@ test.describe.serial('2.3.28 admin manages user accounts', () => {
     await drawer.getByLabel('Lý do đổi trạng thái').fill('Tạm ngừng hợp tác')
     runSql("UPDATE users SET status = 'inactive' WHERE email = 'e2e-owner@example.com'")
     await drawer.getByRole('button', { name: 'Xác nhận: Tạm ngừng' }).click()
-    await expect(drawer.getByRole('alert')).toContainText('Tai khoan da o trang thai nay')
+    await expect(drawer.getByRole('alert')).toContainText('Tài khoản đã ở trạng thái này')
     await page.keyboard.press('Escape')
 
     let failing = true

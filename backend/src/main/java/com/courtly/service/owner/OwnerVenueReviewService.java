@@ -51,12 +51,12 @@ public class OwnerVenueReviewService {
     public ListResponse list(UUID ownerId, UUID venueId, String filter, Integer rating, int page, int size) {
         String normalized = filter == null || filter.isBlank() ? "all" : filter;
         if (!FILTERS.contains(normalized)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Bo loc khong hop le.",
-                    Map.of("filter", "Chi nhan all, answered, unanswered hoac reported"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Bộ lọc không hợp lệ.",
+                    Map.of("filter", "Chỉ nhận all, answered, unanswered hoặc reported"));
         }
         if (rating != null && (rating < 1 || rating > 5)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So sao loc khong hop le.",
-                    Map.of("rating", "So sao tu 1 den 5"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số sao lọc không hợp lệ.",
+                    Map.of("rating", "Số sao từ 1 đến 5"));
         }
         List<UUID> ownedIds = venueRepository.findIdsByOwnerId(ownerId);
         List<UUID> venueIds;
@@ -97,14 +97,14 @@ public class OwnerVenueReviewService {
     public Item reply(UUID ownerId, UUID reviewId, String content) {
         VenueReview review = reviewRepository.findWithVenueAndUser(reviewId)
                 .filter(item -> item.getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay danh gia nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đánh giá này."));
         if (review.getStatus() != ReviewStatus.VISIBLE) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Chi tra loi duoc danh gia dang hien thi.", Map.of());
+                    "Chỉ trả lời được đánh giá đang hiển thị.", Map.of());
         }
         if (replyRepository.findByReviewId(reviewId).isPresent()) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Danh gia nay da co cau tra loi. Hay sua cau tra loi thay vi tra loi lai.", Map.of());
+                    "Đánh giá này đã có câu trả lời. Hãy sửa câu trả lời thay vì trả lời lại.", Map.of());
         }
         String text = requireContent(content);
         VenueReviewReply reply = new VenueReviewReply();
@@ -122,26 +122,26 @@ public class OwnerVenueReviewService {
     public Item report(UUID ownerId, UUID reviewId, String reasonCode, String description) {
         VenueReview review = reviewRepository.findWithVenueAndUser(reviewId)
                 .filter(item -> item.getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay danh gia nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đánh giá này."));
         com.courtly.api.owner.dto.OwnerVenueReviewResponses.ReportReason reason = VenueReviewReportReasons.find(reasonCode);
         if (reason == null) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do bao cao khong hop le.",
-                    Map.of("reason", "Hay chon mot ly do trong danh muc"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do báo cáo không hợp lệ.",
+                    Map.of("reason", "Hãy chọn một lý do trong danh mục"));
         }
         String text = description == null ? null : description.trim();
         if (text != null && text.isEmpty()) text = null;
         if (reason.descriptionRequired() && (text == null || text.length() < 10)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long mo ta ly do bao cao.",
-                    Map.of("description", "Mo ta it nhat 10 ky tu khi chon ly do khac"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng mô tả lý do báo cáo.",
+                    Map.of("description", "Mô tả ít nhất 10 ký tự khi chọn lý do khác"));
         }
         if (review.getStatus() != ReviewStatus.VISIBLE) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Chi bao cao duoc danh gia dang hien thi.", Map.of());
+                    "Chỉ báo cáo được đánh giá đang hiển thị.", Map.of());
         }
         if (reportRepository.existsByReporterIdAndTargetTypeAndTargetIdAndStatusIn(ownerId, ReportTargetType.VENUE_REVIEW,
                 reviewId, OPEN_REPORT_STATUSES)) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Ban da bao cao danh gia nay va dang cho xu ly.", Map.of());
+                    "Bạn đã báo cáo đánh giá này và đang chờ xử lý.", Map.of());
         }
         com.courtly.domain.review.Report report = new com.courtly.domain.review.Report();
         report.setId(UUID.randomUUID());
@@ -160,14 +160,14 @@ public class OwnerVenueReviewService {
     public Item updateReply(UUID ownerId, UUID reviewId, String content) {
         VenueReview review = reviewRepository.findWithVenueAndUser(reviewId)
                 .filter(item -> item.getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay danh gia nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy đánh giá này."));
         if (review.getStatus() != ReviewStatus.VISIBLE) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                    "Chi sua duoc cau tra loi cua danh gia dang hien thi.", Map.of());
+                    "Chỉ sửa được câu trả lời của đánh giá đang hiển thị.", Map.of());
         }
         VenueReviewReply reply = replyRepository.findByReviewId(reviewId)
                 .orElseThrow(() -> ApiException.conflict(ErrorCode.VENUE_REVIEW_STATE_INVALID,
-                        "Danh gia nay chua co cau tra loi de sua.", Map.of()));
+                        "Đánh giá này chưa có câu trả lời để sửa.", Map.of()));
         reply.setContent(requireContent(content));
         replyRepository.saveAndFlush(reply);
         return toItem(review, reply, latestReport(ownerId, review));
@@ -176,8 +176,8 @@ public class OwnerVenueReviewService {
     private static String requireContent(String content) {
         String text = content == null ? "" : content.trim();
         if (text.isEmpty() || text.length() > 1000) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Noi dung tra loi khong hop le.",
-                    Map.of("content", "Cau tra loi tu 1 den 1000 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nội dung trả lời không hợp lệ.",
+                    Map.of("content", "Câu trả lời từ 1 đến 1000 ký tự"));
         }
         return text;
     }

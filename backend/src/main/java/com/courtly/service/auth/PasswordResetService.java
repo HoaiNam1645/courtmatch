@@ -69,15 +69,15 @@ public class PasswordResetService {
     public PasswordResetSendResponse sendCode(PasswordResetSendRequest request, String ip, String userAgent) {
         if (request.channel() != ResetChannel.EMAIL) {
             throw ApiException.badRequest(ErrorCode.RESET_CHANNEL_UNSUPPORTED,
-                    "Hien tai chi ho tro gui ma xac minh qua email.",
-                    Map.of("channel", "Chua ho tro kenh nay"));
+                    "Hiện tại chỉ hỗ trợ gửi mã xác minh qua email.",
+                    Map.of("channel", "Chưa hỗ trợ kênh này"));
         }
 
         String destination = normalizeEmail(request.destination());
         if (!LOOKS_LIKE_EMAIL.matcher(destination).matches()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Email khong dung dinh dang.",
-                    Map.of("destination", "Email khong dung dinh dang"));
+                    "Email không đúng định dạng.",
+                    Map.of("destination", "Email không đúng định dạng"));
         }
 
         // Chan truoc khi tra cuu tai khoan de phan hoi giong nhau voi moi dia chi.
@@ -156,8 +156,8 @@ public class PasswordResetService {
             }
             int remaining = properties.maxAttempts() - reset.getAttemptCount();
             throw ApiException.badRequest(ErrorCode.RESET_CODE_INVALID,
-                    "Ma xac minh khong dung. Ban con " + remaining + " lan thu.",
-                    Map.of("code", "Ma xac minh khong dung"));
+                    "Mã xác minh không đúng. Bạn còn " + remaining + " lan thu.",
+                    Map.of("code", "Mã xác minh không đúng"));
         }
 
         String secret = randomToken();
@@ -201,8 +201,8 @@ public class PasswordResetService {
         if (user.getPasswordHash() != null
                 && passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw ApiException.badRequest(ErrorCode.PASSWORD_SAME_AS_OLD,
-                    "Mat khau moi phai khac mat khau hien tai.",
-                    Map.of("password", "Mat khau nay trung voi mat khau hien tai"));
+                    "Mật khẩu mới phải khác mật khẩu hiện tại.",
+                    Map.of("password", "Mật khẩu này trùng với mật khẩu hiện tại"));
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.password()));
@@ -239,18 +239,18 @@ public class PasswordResetService {
     /** Gop moi ly do that bai vao mot ma loi de khong lo dia chi nao dang co yeu cau. */
     private static ApiException invalidCode() {
         return ApiException.badRequest(ErrorCode.RESET_CODE_INVALID,
-                "Ma xac minh khong dung hoac da het han. Vui long yeu cau ma moi.",
-                Map.of("code", "Ma xac minh khong dung hoac da het han"));
+                "Mã xác minh không đúng hoặc đã hết hạn. Vui lòng yêu cầu mã mới.",
+                Map.of("code", "Mã xác minh không đúng hoặc đã hết hạn"));
     }
 
     private static ApiException tooManyAttempts() {
         return ApiException.tooManyRequests(ErrorCode.RESET_TOO_MANY_ATTEMPTS,
-                "Ban da nhap sai qua nhieu lan. Vui long yeu cau ma moi.", Map.of());
+                "Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.", Map.of());
     }
 
     private static ApiException invalidToken() {
         return ApiException.badRequest(ErrorCode.RESET_TOKEN_INVALID,
-                "Phien dat lai mat khau khong hop le hoac da het han. Vui long lam lai tu dau.",
+                "Phiên đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng làm lại từ đầu.",
                 Map.of());
     }
 }

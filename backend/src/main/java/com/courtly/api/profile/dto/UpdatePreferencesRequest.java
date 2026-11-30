@@ -30,11 +30,11 @@ public record UpdatePreferencesRequest(
         PlayType preferredPlayType,
 
         @Valid
-        @Size(max = 7, message = "Toi da 7 khung gio, moi thu mot khung")
+        @Size(max = 7, message = "Tối đa 7 khung giờ, mỗi thứ một khung")
         List<AvailabilitySlotDto> availability,
 
         @Valid
-        @Size(max = 10, message = "Toi da 10 dia diem uu tien")
+        @Size(max = 10, message = "Tối đa 10 địa điểm ưu tiên")
         List<PreferredLocationDto> preferredLocations) {
 
     public UpdatePreferencesRequest {
@@ -43,7 +43,7 @@ public record UpdatePreferencesRequest(
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Moi thu trong tuan chi duoc khai bao mot khung gio")
+    @AssertTrue(message = "Mỗi thứ trong tuần chỉ được khai báo một khung giờ")
     public boolean isDayOfWeekUnique() {
         Set<Short> seen = new HashSet<>();
         return availability.stream()
@@ -53,7 +53,7 @@ public record UpdatePreferencesRequest(
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Chi duoc chon mot dia diem mac dinh")
+    @AssertTrue(message = "Chỉ được chọn một địa điểm mặc định")
     public boolean isDefaultLocationUnique() {
         return preferredLocations.stream().filter(PreferredLocationDto::isDefault).count() <= 1;
     }

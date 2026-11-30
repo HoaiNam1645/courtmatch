@@ -205,7 +205,7 @@ public class DoubleTeamService {
     public DoubleTeamSuggestionResponse get(UUID requesterId, UUID batchId) {
         List<DoubleTeamSuggestion> rows = suggestionRepository.findBatch(batchId, requesterId);
         if (rows.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay de xuat chia doi.");
+            throw ApiException.notFound("Không tìm thấy đề xuất chia đội.");
         }
         DoubleTeamSuggestion first = rows.getFirst();
         Detail shared = objectMapper.convertValue(first.getDetailJson(), Detail.class);
@@ -285,7 +285,7 @@ public class DoubleTeamService {
 
     private static ApiException invalid(Map<String, String> errors) {
         return ApiException.badRequest(ErrorCode.DOUBLE_TEAM_PLAYER_INVALID,
-                "Danh sach nguoi choi khong hop le de lap doi.", errors);
+                "Danh sách người chơi không hợp lệ để lập đội.", errors);
     }
 
     // --- 2.3.64 ------------------------------------------------------------

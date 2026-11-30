@@ -262,7 +262,7 @@ class VoucherPlayerTest extends AdminApiTestBase {
         voucherRepository.saveAndFlush(voucher);
         String otherToken = loginAs(persistUser("player-khac", Role.PLAYER));
         String mine = bookedId(book(playerToken, voucher.getCode()));
-        book(otherToken, voucher.getCode()).andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("Voucher da het luot su dung."));
+        book(otherToken, voucher.getCode()).andExpect(status().isConflict()).andExpect(jsonPath("$.message").value("Voucher đã hết lượt sử dụng."));
         JsonNode list = objectMapper.readTree(mockMvc.perform(get("/api/v1/vouchers").header("Authorization", bearer(otherToken)))
                 .andReturn().getResponse().getContentAsString());
         for (JsonNode item : list) {
@@ -312,7 +312,7 @@ class VoucherPlayerTest extends AdminApiTestBase {
         voucher.setMinElo(new BigDecimal("1200"));
         voucherRepository.saveAndFlush(voucher);
         preview(playerToken, voucher.getCode(), startTime()).andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Ban chua du dieu kien dung voucher nay."))
+                .andExpect(jsonPath("$.message").value("Bạn chưa đủ điều kiện dùng voucher này."))
                 .andExpect(jsonPath("$.fieldErrors.elo").exists());
         JsonNode list = objectMapper.readTree(mockMvc.perform(get("/api/v1/vouchers").header("Authorization", bearer(playerToken)))
                 .andReturn().getResponse().getContentAsString());

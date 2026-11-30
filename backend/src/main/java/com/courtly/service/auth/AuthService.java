@@ -55,26 +55,26 @@ public class AuthService {
         String phone = request.phone() == null ? null : normalizePhone(request.phone());
         if (phone != null && !VN_MOBILE.matcher(phone).matches()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "So dien thoai khong hop le.",
-                    Map.of("phone", "So dien thoai di dong Viet Nam gom 10 so, bat dau bang 03, 05, 07, 08 hoac 09"));
+                    "Số điện thoại không hợp lệ.",
+                    Map.of("phone", "Số điện thoại di động Việt Nam gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09"));
         }
 
         // Kiem tra trung truoc de bao loi ro rang; unique index van la chot chan cuoi cung
         // cho truong hop hai request dang ky cung luc.
         if (request.email() != null && userRepository.existsByEmailIgnoreCase(request.email())) {
             throw ApiException.conflict(ErrorCode.EMAIL_ALREADY_EXISTS,
-                    "Email nay da duoc dang ky.",
-                    Map.of("email", "Email da ton tai"));
+                    "Email này đã được đăng ký.",
+                    Map.of("email", "Email đã tồn tại"));
         }
         if (phone != null && userRepository.existsByPhone(phone)) {
             throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS,
-                    "So dien thoai nay da duoc dang ky.",
-                    Map.of("phone", "So dien thoai da ton tai"));
+                    "Số điện thoại này đã được đăng ký.",
+                    Map.of("phone", "Số điện thoại đã tồn tại"));
         }
 
         Role playerRole = roleRepository.findByCode(Role.PLAYER)
                 .orElseThrow(() -> new IllegalStateException(
-                        "Thieu vai tro '" + Role.PLAYER + "'. Chay seeder hoac tao vai tro truoc."));
+                        "Thiếu vai trò '" + Role.PLAYER + "'. Chạy seeder hoặc tạo vai trò trước."));
 
         User user = new User();
         // Gan id truoc vi UserRole va PlayerProfile dung id nay lam khoa chinh ghep.
@@ -108,7 +108,7 @@ public class AuthService {
         // man hinh nhap ma, chu khong phai bao ho lien he quan tri vien.
         if (user.getStatus() == UserStatus.PENDING) {
             throw ApiException.forbidden(ErrorCode.EMAIL_NOT_VERIFIED,
-                    "Tai khoan chua xac minh email. Vui long nhap ma da gui toi email cua ban.");
+                    "Tài khoản chưa xác minh email. Vui lòng nhập mã đã gửi tới email của bạn.");
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
             // S7 - mat khau da dung nen noi ro ly do cho chinh chu tai khoan (lay tu lan doi trang thai gan nhat).
@@ -130,7 +130,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UserResponse currentUser(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         return UserResponse.from(user);
     }
 
@@ -162,6 +162,6 @@ public class AuthService {
 
     private static ApiException invalidCredentials() {
         return ApiException.unauthorized(ErrorCode.INVALID_CREDENTIALS,
-                "Email, so dien thoai hoac mat khau khong dung.");
+                "Email, số điện thoại hoặc mật khẩu không đúng.");
     }
 }

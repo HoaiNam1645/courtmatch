@@ -47,15 +47,15 @@ public class OwnerProfileService {
         String phone = PhoneNumbers.normalize(request.phone());
         if (!PhoneNumbers.isMobile(phone)) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "So dien thoai khong hop le.",
-                    Map.of("phone", "So dien thoai di dong Viet Nam gom 10 so, bat dau bang 03, 05, 07, 08 hoac 09"));
+                    "Số điện thoại không hợp lệ.",
+                    Map.of("phone", "Số điện thoại di động Việt Nam gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09"));
         }
         userRepository.findByPhone(phone)
                 .filter(other -> !other.getId().equals(ownerId))
                 .ifPresent(other -> {
                     throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS,
-                            "So dien thoai nay da duoc tai khoan khac su dung.",
-                            Map.of("phone", "So dien thoai da ton tai"));
+                            "Số điện thoại này đã được tài khoản khác sử dụng.",
+                            Map.of("phone", "Số điện thoại đã tồn tại"));
                 });
 
         CourtOwnerProfile profile = ownerProfileRepository.findById(ownerId)
@@ -83,7 +83,7 @@ public class OwnerProfileService {
     private User requireOwner(UUID ownerId) {
         // OwnerAccessInterceptor da kiem tra vai tro va trang thai truoc khi vao day.
         return userRepository.findById(ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan chu san."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản chủ sân."));
     }
 
     private static Map<String, Object> snapshot(User owner, CourtOwnerProfile profile) {

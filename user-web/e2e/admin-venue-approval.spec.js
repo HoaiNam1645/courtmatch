@@ -90,7 +90,7 @@ test.describe.serial('2.3.34 admin approves venues', () => {
     await expect(drawer.getByTestId('venue-approve')).toBeEnabled()
     runSql(`UPDATE venues SET status = 'rejected', approval_status = 'rejected' WHERE id = '${incomplete.id}'`)
     await drawer.getByTestId('venue-approve').click()
-    await expect(drawer.getByRole('alert')).toContainText('Chi duyet duoc san dang cho duyet')
+    await expect(drawer.getByRole('alert')).toContainText('Chỉ duyệt được sân đang chờ duyệt')
     await page.keyboard.press('Escape')
 
     await page.getByLabel('Tìm sân').fill('khong-co-san-nay')

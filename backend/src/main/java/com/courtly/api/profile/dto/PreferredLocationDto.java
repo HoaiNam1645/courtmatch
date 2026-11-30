@@ -18,24 +18,24 @@ public record PreferredLocationDto(
 
         UUID id,
 
-        @NotBlank(message = "Vui long nhap ten dia diem")
-        @Size(max = 100, message = "Ten dia diem toi da 100 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên địa điểm")
+        @Size(max = 100, message = "Tên địa điểm tối đa 100 ký tự")
         String label,
 
-        @Size(max = 500, message = "Dia chi toi da 500 ky tu")
+        @Size(max = 500, message = "Địa chỉ tối đa 500 ký tự")
         String address,
 
-        @DecimalMin(value = "-90.0", message = "Vi do khong hop le")
-        @DecimalMax(value = "90.0", message = "Vi do khong hop le")
+        @DecimalMin(value = "-90.0", message = "Vĩ độ không hợp lệ")
+        @DecimalMax(value = "90.0", message = "Vĩ độ không hợp lệ")
         BigDecimal latitude,
 
-        @DecimalMin(value = "-180.0", message = "Kinh do khong hop le")
-        @DecimalMax(value = "180.0", message = "Kinh do khong hop le")
+        @DecimalMin(value = "-180.0", message = "Kinh độ không hợp lệ")
+        @DecimalMax(value = "180.0", message = "Kinh độ không hợp lệ")
         BigDecimal longitude,
 
-        @NotNull(message = "Thieu ban kinh")
-        @DecimalMin(value = "1", message = "Ban kinh tu 1 den 30 km")
-        @DecimalMax(value = "30", message = "Ban kinh tu 1 den 30 km")
+        @NotNull(message = "Thiếu bán kính")
+        @DecimalMin(value = "1", message = "Bán kính từ 1 đến 30 km")
+        @DecimalMax(value = "30", message = "Bán kính từ 1 đến 30 km")
         BigDecimal radiusKm,
 
         boolean isDefault) {

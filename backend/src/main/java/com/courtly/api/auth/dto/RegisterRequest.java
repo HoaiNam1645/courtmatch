@@ -16,27 +16,27 @@ import jakarta.validation.constraints.Size;
  */
 public record RegisterRequest(
 
-        @NotBlank(message = "Vui long nhap ho va ten")
-        @Size(min = 2, max = 150, message = "Ho va ten tu 2 den 150 ky tu")
+        @NotBlank(message = "Vui lòng nhập họ và tên")
+        @Size(min = 2, max = 150, message = "Họ và tên từ 2 đến 150 ký tự")
         String fullName,
 
         // Bat buoc tu khi co xac minh email (2.1.1): khong co email thi khong gui duoc ma.
-        @NotBlank(message = "Vui long nhap email")
-        @Email(message = "Email khong dung dinh dang")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @NotBlank(message = "Vui lòng nhập email")
+        @Email(message = "Email không đúng định dạng")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String email,
 
         // Kiem tra long o day; chuan hoa va kiem tra chat o AuthService.
-        @Pattern(regexp = "^$|^[0-9+ .\\-()]{9,20}$", message = "So dien thoai khong dung dinh dang")
+        @Pattern(regexp = "^$|^[0-9+ .\\-()]{9,20}$", message = "Số điện thoại không đúng định dạng")
         String phone,
 
-        @NotBlank(message = "Vui long nhap mat khau")
-        @Size(min = 8, max = 72, message = "Mat khau tu 8 den 72 ky tu")
+        @NotBlank(message = "Vui lòng nhập mật khẩu")
+        @Size(min = 8, max = 72, message = "Mật khẩu từ 8 đến 72 ký tự")
         @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$",
-                message = "Mat khau phai co it nhat mot chu cai va mot chu so")
+                message = "Mật khẩu phải có ít nhất một chữ cái và một chữ số")
         String password,
 
-        @NotBlank(message = "Vui long nhap lai mat khau")
+        @NotBlank(message = "Vui lòng nhập lại mật khẩu")
         String confirmPassword) {
 
     /** Chuan hoa chuoi rong thanh null de khop cot nullable trong database. */
@@ -47,7 +47,7 @@ public record RegisterRequest(
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Mat khau nhap lai khong khop")
+    @AssertTrue(message = "Mật khẩu nhập lại không khớp")
     public boolean isPasswordConfirmed() {
         return password != null && password.equals(confirmPassword);
     }

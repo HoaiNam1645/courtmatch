@@ -66,7 +66,7 @@ public class PaymentService {
         payment.setExpiredAt(booking.getPaymentExpiresAt());
         payment.setCreatedAt(now);
         payment = paymentRepository.save(payment);
-        addHistory(payment, null, PaymentStatus.AWAITING_PAYMENT, "Chu san da chap nhan booking", owner, now);
+        addHistory(payment, null, PaymentStatus.AWAITING_PAYMENT, "Chủ sân đã chấp nhận booking", owner, now);
         return payment;
     }
 
@@ -78,7 +78,7 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public PaymentDetailResponse getByBooking(UUID userId, UUID bookingId) {
         Payment payment = paymentRepository.findFirstByBookingIdOrderByCreatedAtDesc(bookingId)
-                .orElseThrow(() -> ApiException.notFound("Don nay chua co huong dan thanh toan."));
+                .orElseThrow(() -> ApiException.notFound("Đơn này chưa có hướng dẫn thanh toán."));
         requireParticipant(userId, payment);
         return toResponse(payment, Instant.now());
     }
@@ -90,7 +90,7 @@ public class PaymentService {
             status = PaymentStatus.from(statusValue);
         } catch (IllegalArgumentException exception) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Trang thai thanh toan khong hop le.", Map.of("status", exception.getMessage()));
+                    "Trạng thái thanh toán không hợp lệ.", Map.of("status", exception.getMessage()));
         }
         Instant now = Instant.now();
         return paymentRepository.findForOwnerByStatus(ownerId, status).stream()
@@ -103,18 +103,18 @@ public class PaymentService {
     public PaymentDetailResponse reportPaid(UUID userId, UUID paymentId, ReportPaymentRequest request) {
         Payment payment = requireVisiblePayment(userId, paymentId);
         if (!payment.getBooking().getUser().getId().equals(userId)) {
-            throw ApiException.notFound("Khong tim thay giao dich thanh toan.");
+            throw ApiException.notFound("Không tìm thấy giao dịch thanh toán.");
         }
         if (payment.getStatus() != PaymentStatus.AWAITING_PAYMENT
                 && payment.getStatus() != PaymentStatus.REJECTED) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Giao dich khong o trang thai co the bao da thanh toan.", Map.of());
+                    "Giao dịch không ở trạng thái có thể báo đã thanh toán.", Map.of());
         }
 
         Instant now = Instant.now();
         if (payment.getExpiredAt() != null && !payment.getExpiredAt().isAfter(now)) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Giao dich da qua han thanh toan.", Map.of());
+                    "Giao dịch đã quá hạn thanh toán.", Map.of());
         }
         PaymentStatus previous = payment.getStatus();
         payment.setMethod(request.method());
@@ -125,7 +125,7 @@ public class PaymentService {
         payment.setRejectionReason(null);
         payment.setStatus(PaymentStatus.PAYER_REPORTED);
         addHistory(payment, previous, PaymentStatus.PAYER_REPORTED,
-                "Nguoi choi bao da thanh toan", payment.getBooking().getUser(), now);
+                "Người chơi báo đã thanh toán", payment.getBooking().getUser(), now);
         paymentNotifier.playerReported(payment);
         return toResponse(payment, now);
     }
@@ -139,7 +139,7 @@ public class PaymentService {
     public PaymentDetailResponse payAtVenue(UUID userId, UUID paymentId) {
         Payment payment = requireVisiblePayment(userId, paymentId);
         if (!payment.getBooking().getUser().getId().equals(userId)) {
-            throw ApiException.notFound("Khong tim thay giao dich thanh toan.");
+            throw ApiException.notFound("Không tìm thấy giao dịch thanh toán.");
         }
         Instant now = Instant.now();
         if (payment.getStatus() != PaymentStatus.AWAITING_PAYMENT && payment.getStatus() != PaymentStatus.REJECTED) {
@@ -160,7 +160,7 @@ public class PaymentService {
         payment.setRejectedAt(null);
         payment.setRejectionReason(null);
         payment.getBooking().setPaymentExpiresAt(null);
-        addHistory(payment, previous, PaymentStatus.AWAITING_PAYMENT, "Nguoi choi chon tra tien mat tai san",
+        addHistory(payment, previous, PaymentStatus.AWAITING_PAYMENT, "Người chơi chọn trả tiền mặt tại sân",
                 payment.getBooking().getUser(), now);
         paymentNotifier.payAtVenue(payment);
         return toResponse(payment, now);
@@ -202,14 +202,14 @@ public class PaymentService {
             refund.setAmount(refundAmount);
             refund.setStatus(com.courtly.common.enums.RefundStatus.AWAITING_OWNER_REFUND);
             refund.setRequestedBy(player);
-            refund.setReason("Nguoi choi huy truoc gio choi, hoan " + refundPercent + "%");
+            refund.setReason("Người chơi hủy trước giờ chơi, hoàn " + refundPercent + "%");
             return refundRepository.saveAndFlush(refund);
         }
         if (payment.getStatus() == PaymentStatus.AWAITING_PAYMENT || payment.getStatus() == PaymentStatus.REJECTED) {
             PaymentStatus previous = payment.getStatus();
             payment.setStatus(PaymentStatus.CANCELLED);
             payment.setExpiredAt(null);
-            addHistory(payment, previous, PaymentStatus.CANCELLED, "Booking bi nguoi choi huy", player, now);
+            addHistory(payment, previous, PaymentStatus.CANCELLED, "Booking bị người chơi hủy", player, now);
         }
         return null;
     }
@@ -221,7 +221,7 @@ public class PaymentService {
         boolean heldForCash = isHeldForCash(payment);
         if (payment.getStatus() != PaymentStatus.PAYER_REPORTED && !heldForCash) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Chi xac nhan duoc khi nguoi choi da bao thanh toan hoac chon tra tien mat tai san.", Map.of());
+                    "Chỉ xác nhận được khi người chơi đã báo thanh toán hoặc chọn trả tiền mặt tại sân.", Map.of());
         }
         PaymentStatus previousStatus = payment.getStatus();
 
@@ -229,13 +229,13 @@ public class PaymentService {
         Instant now = Instant.now();
         if (payment.getExpiredAt() != null && !payment.getExpiredAt().isAfter(now)) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Giao dich da qua han; can xu ly thu cong neu tien den muon.", Map.of());
+                    "Giao dịch đã quá hạn; cần xử lý thủ công nếu tiền đến muộn.", Map.of());
         }
         payment.setStatus(PaymentStatus.CONFIRMED);
         payment.setConfirmedBy(owner);
         payment.setConfirmedAt(now);
         addHistory(payment, previousStatus, PaymentStatus.CONFIRMED,
-                heldForCash ? "Chu san xac nhan da thu tien mat tai san" : "Chu san xac nhan da thu tien", owner, now);
+                heldForCash ? "Chủ sân xác nhận đã thu tiền mặt tại sân" : "Chủ sân xác nhận đã thu tiền", owner, now);
 
         Booking booking = payment.getBooking();
         if (booking.getStatus() == BookingStatus.COMPLETED) {
@@ -248,7 +248,7 @@ public class PaymentService {
         booking.setPaymentExpiresAt(null);
         booking.getItems().forEach(item -> item.setStatus(BookingItemStatus.CONFIRMED));
         addBookingHistory(booking, BookingStatus.AWAITING_PAYMENT, BookingStatus.CONFIRMED,
-                "Chu san xac nhan da thu tien", owner, now);
+                "Chủ sân xác nhận đã thu tiền", owner, now);
         bookingNotifier.paymentConfirmed(booking);
         return toResponse(payment, now);
     }
@@ -258,7 +258,7 @@ public class PaymentService {
         Payment payment = requireOwnerPayment(ownerId, paymentId);
         if (payment.getStatus() != PaymentStatus.PAYER_REPORTED) {
             throw ApiException.conflict(ErrorCode.PAYMENT_STATUS_INVALID,
-                    "Chi tu choi duoc bao cao thanh toan dang cho xac nhan.", Map.of());
+                    "Chỉ từ chối được báo cáo thanh toán đang chờ xác nhận.", Map.of());
         }
 
         User owner = requireUser(ownerId);
@@ -280,7 +280,7 @@ public class PaymentService {
         for (Payment payment : overdue) {
             PaymentStatus previous = payment.getStatus();
             payment.setStatus(PaymentStatus.EXPIRED);
-            addHistory(payment, previous, PaymentStatus.EXPIRED, "Qua han thanh toan", null, now);
+            addHistory(payment, previous, PaymentStatus.EXPIRED, "Quá hạn thanh toán", null, now);
         }
         if (!overdue.isEmpty()) {
             log.info("Dong {} giao dich qua han", overdue.size());
@@ -294,29 +294,29 @@ public class PaymentService {
 
     private Payment requireVisiblePayment(UUID userId, UUID paymentId) {
         Payment payment = paymentRepository.findDetailById(paymentId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay giao dich thanh toan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy giao dịch thanh toán."));
         requireParticipant(userId, payment);
         return payment;
     }
 
     private Payment requireOwnerPayment(UUID ownerId, UUID paymentId) {
         Payment payment = paymentRepository.findDetailById(paymentId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay giao dich thanh toan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy giao dịch thanh toán."));
         if (!payment.getRecipientOwner().getId().equals(ownerId)) {
-            throw ApiException.notFound("Khong tim thay giao dich thanh toan.");
+            throw ApiException.notFound("Không tìm thấy giao dịch thanh toán.");
         }
         return payment;
     }
 
     private User requireUser(UUID userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
     }
 
     private static void requireParticipant(UUID userId, Payment payment) {
         if (!payment.getBooking().getUser().getId().equals(userId)
                 && !payment.getRecipientOwner().getId().equals(userId)) {
-            throw ApiException.notFound("Khong tim thay giao dich thanh toan.");
+            throw ApiException.notFound("Không tìm thấy giao dịch thanh toán.");
         }
     }
 

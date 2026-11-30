@@ -73,7 +73,7 @@ test.describe.serial('2.3.92 player cancels a report the owner has not answered'
     // Chủ sân giải trình ngay khi hộp xác nhận đang mở: server từ chối, báo cáo giữ nguyên.
     runSql(`UPDATE booking_disputes SET status = 'reviewing', owner_response = 'E2E chủ sân giải trình', owner_responded_at = now() WHERE id = '${ids.d2}'`)
     await page.getByTestId('dd-cancel-dialog-confirm').click()
-    await expect(page.getByTestId('dd-cancel-dialog')).toContainText('chu san chua giai trinh')
+    await expect(page.getByTestId('dd-cancel-dialog')).toContainText('chủ sân chưa giải trình')
     expect(runSql(`SELECT status FROM booking_disputes WHERE id = '${ids.d2}'`)).toBe('reviewing')
     await page.getByRole('button', { name: 'Giữ báo cáo' }).click()
     await page.reload()

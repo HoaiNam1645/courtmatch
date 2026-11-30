@@ -211,8 +211,8 @@ public class DisputeNotifier {
         data.put("disputeId", dispute.getId().toString());
         data.put("bookingId", dispute.getBooking().getId().toString());
         notifications.send(dispute.getBooking().getVenue().getOwner().getId(), NotificationType.BOOKING_DISPUTE_CANCELLED,
-                "Người chơi đã huỷ báo cáo",
-                "Người chơi đã huỷ báo cáo về đơn %s, bạn không cần giải trình nữa."
+                "Người chơi đã hủy báo cáo",
+                "Người chơi đã hủy báo cáo về đơn %s, bạn không cần giải trình nữa."
                         .formatted(dispute.getBooking().getBookingCode()),
                 "/owner/disputes/" + dispute.getId(), data);
     }

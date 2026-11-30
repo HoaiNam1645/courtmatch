@@ -69,7 +69,7 @@ test.describe.serial('2.3.14 owner rejects a booking request', () => {
 
     await page.getByLabel('Lọc theo trạng thái').selectOption('rejected')
     await expect(page.getByTestId(`booking-request-${booking.bookingCode}`).getByTestId('rejection-reason'))
-      .toContainText('San dang bao tri hoac sua chua: Thay lưới mới')
+      .toContainText('Sân đang bảo trì hoặc sửa chữa: Thay lưới mới')
 
     // Khung giờ được giải phóng cho người khác.
     const availability = await page.request.get(`${API_BASE_URL}/api/v1/venues/${venue.id}/availability?date=${monday}`)
@@ -106,7 +106,7 @@ test.describe.serial('2.3.14 owner rejects a booking request', () => {
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Lý do từ chối').selectOption('slot_unavailable')
     await dialog.getByRole('button', { name: 'Từ chối yêu cầu' }).click()
-    await expect(dialog.getByRole('alert')).toContainText('khong con cho chu san duyet')
+    await expect(dialog.getByRole('alert')).toContainText('không còn chờ chủ sân duyệt')
     await expect(dialog).toBeVisible()
     assertNoErrors()
   })

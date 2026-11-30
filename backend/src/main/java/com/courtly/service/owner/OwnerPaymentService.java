@@ -66,8 +66,8 @@ public class OwnerPaymentService {
         try {
             return List.of(PaymentStatus.from(status));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai thanh toan khong hop le.",
-                    Map.of("status", "Chi nhan all hoac mot trang thai thanh toan hop le"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái thanh toán không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc một trạng thái thanh toán hợp lệ"));
         }
     }
 

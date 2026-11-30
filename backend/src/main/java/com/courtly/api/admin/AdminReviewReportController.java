@@ -34,13 +34,13 @@ public class AdminReviewReportController {
     public ResponseEntity<AdminReviewReportResponses.ListResponse> list(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "all") String status,
-            @RequestParam(defaultValue = "all") @Size(max = 100, message = "Ly do toi da 100 ky tu") String reason,
+            @RequestParam(defaultValue = "all") @Size(max = 100, message = "Lý do tối đa 100 ký tự") String reason,
             @RequestParam(defaultValue = "all") String reviewStatus,
-            @RequestParam(required = false) @Size(max = 100, message = "Tu khoa toi da 100 ky tu") String q,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tối đa 100 ký tự") String q,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-            @Max(value = 100, message = "Kich thuoc trang tu 1 den 100") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
         return ResponseEntity.ok(service.list(AdminJwt.adminId(jwt), status, reason, reviewStatus, q, page, size));
     }
 

@@ -254,7 +254,7 @@ test.describe.serial('2.3.37 admin handles reported partner reviews', () => {
     await expect(drawer.getByTestId('review-start')).toBeVisible()
     runSql(`UPDATE reports SET status = 'reviewing' WHERE id = '${ids.closed}'`)
     await drawer.getByTestId('review-start').click()
-    await expect(drawer.getByText('Chi nhan xu ly duoc bao cao dang cho xu ly.')).toBeVisible()
+    await expect(drawer.getByText('Chỉ nhận xử lý được báo cáo đang chờ xử lý.')).toBeVisible()
     await expect(drawer.getByTestId('review-keep-open')).toBeVisible()
   })
 

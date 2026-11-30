@@ -49,6 +49,6 @@ public final class OwnerDisputeResponses {
     }
 
     /** 2.3.95: noi dung giai trinh; do dai kiem tra trong service. */
-    public record ResponseRequest(@jakarta.validation.constraints.NotBlank(message = "Hay nhap noi dung giai trinh") String content) {
+    public record ResponseRequest(@jakarta.validation.constraints.NotBlank(message = "Hãy nhập nội dung giải trình") String content) {
     }
 }

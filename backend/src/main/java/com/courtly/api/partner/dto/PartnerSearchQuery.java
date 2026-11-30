@@ -11,28 +11,28 @@ import org.springframework.format.annotation.DateTimeFormat;
 /** Dieu kien tim doi tac cho mot buoi choi cu the (2.2.20 - 2.2.23). */
 public record PartnerSearchQuery(
 
-        @NotNull(message = "Vui long chon khu vuc choi")
+        @NotNull(message = "Vui lòng chọn khu vực chơi")
         UUID preferredLocationId,
 
-        @NotNull(message = "Vui long chon ngay gio choi")
-        @Future(message = "Thoi gian choi phai o tuong lai")
+        @NotNull(message = "Vui lòng chọn ngày giờ chơi")
+        @Future(message = "Thời gian chơi phải ở tương lai")
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
         Instant scheduledAt,
 
-        @NotNull(message = "Vui long chon thoi luong")
-        @Min(value = 30, message = "Thoi luong toi thieu 30 phut")
-        @Max(value = 240, message = "Thoi luong toi da 240 phut")
+        @NotNull(message = "Vui lòng chọn thời lượng")
+        @Min(value = 30, message = "Thời lượng tối thiểu 30 phút")
+        @Max(value = 240, message = "Thời lượng tối đa 240 phút")
         Integer durationMinutes,
 
-        @Min(value = 50, message = "Do lech Elo tu 50 den 500")
-        @Max(value = 500, message = "Do lech Elo tu 50 den 500")
+        @Min(value = 50, message = "Độ lệch Elo từ 50 đến 500")
+        @Max(value = 500, message = "Độ lệch Elo từ 50 đến 500")
         Integer maxRatingDifference,
 
-        @Min(value = 0, message = "So trang bat dau tu 0")
+        @Min(value = 0, message = "Số trang bắt đầu từ 0")
         Integer page,
 
-        @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-        @Max(value = 100, message = "Kich thuoc trang tu 1 den 100")
+        @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+        @Max(value = 100, message = "Kích thước trang từ 1 đến 100")
         Integer size,
 
         /** Danh sach da xep hang cua lan tim truoc (tu trang 1); gui lai de cac trang sau dung dung mot model va thu tu. */

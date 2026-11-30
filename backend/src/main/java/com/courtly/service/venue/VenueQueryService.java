@@ -90,11 +90,11 @@ public class VenueQueryService {
     @Transactional(readOnly = true)
     public PageResponse<VenueReviewResponse> listReviews(String slugOrId, int page, int size, Integer rating, UUID viewerId) {
         if (rating != null && (rating < 1 || rating > 5)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "So sao loc khong hop le.",
-                    Map.of("rating", "So sao tu 1 den 5"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số sao lọc không hợp lệ.",
+                    Map.of("rating", "Số sao từ 1 đến 5"));
         }
         Venue venue = findPublishedVenue(slugOrId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân này."));
 
         Page<VenueReview> reviews = venueReviewRepository.findVisibleByVenueAndRating(
                 venue.getId(), ReviewStatus.VISIBLE, rating == null ? 0 : rating, PageRequest.of(page, size));
@@ -136,7 +136,7 @@ public class VenueQueryService {
     @Transactional(readOnly = true)
     public VenueReviewSummaryResponse reviewSummary(String slugOrId) {
         Venue venue = findPublishedVenue(slugOrId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân này."));
         Map<String, Long> distribution = new java.util.LinkedHashMap<>();
         for (int star = 1; star <= 5; star++) distribution.put(String.valueOf(star), 0L);
         long total = 0;
@@ -168,7 +168,7 @@ public class VenueQueryService {
     @Transactional(readOnly = true)
     public VenueDetailResponse getDetail(String slugOrId) {
         Venue venue = findPublishedVenue(slugOrId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân này."));
 
         // Doc tung nhom bang mot truy van co chu dich. Neu de Hibernate lazy-load thi
         // moi san con va moi dich vu lai sinh them mot cau truy van (N+1).

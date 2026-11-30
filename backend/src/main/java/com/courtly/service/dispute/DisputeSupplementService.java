@@ -39,24 +39,24 @@ public class DisputeSupplementService {
     public SupplementResponse add(UUID userId, UUID disputeId, String content) {
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
                 .filter(item -> item.getReporter().getId().equals(userId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         if (!OPEN_FOR_SUPPLEMENT.contains(dispute.getStatus())) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Bao cao da dong nen khong the bo sung thong tin.", Map.of());
+                    "Báo cáo đã đóng nên không thể bổ sung thông tin.", Map.of());
         }
         String text = content == null ? "" : content.trim();
         if (text.length() < MIN_CONTENT) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Noi dung bo sung qua ngan.",
-                    Map.of("content", "Noi dung it nhat " + MIN_CONTENT + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nội dung bổ sung quá ngắn.",
+                    Map.of("content", "Nội dung ít nhất " + MIN_CONTENT + " ký tự"));
         }
         if (text.length() > MAX_CONTENT) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Noi dung bo sung qua dai.",
-                    Map.of("content", "Noi dung toi da " + MAX_CONTENT + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nội dung bổ sung quá dài.",
+                    Map.of("content", "Nội dung tối đa " + MAX_CONTENT + " ký tự"));
         }
         List<Map<String, Object>> updates = dispute.getReporterUpdates() == null ? new ArrayList<>() : new ArrayList<>(dispute.getReporterUpdates());
         if (updates.size() >= DisputeQueryService.MAX_SUPPLEMENTS) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Moi bao cao chi bo sung toi da " + DisputeQueryService.MAX_SUPPLEMENTS + " lan.", Map.of());
+                    "Mỗi báo cáo chỉ bổ sung tối đa " + DisputeQueryService.MAX_SUPPLEMENTS + " lan.", Map.of());
         }
 
         Instant now = Instant.now();

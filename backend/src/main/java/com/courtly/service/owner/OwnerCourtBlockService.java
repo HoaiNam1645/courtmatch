@@ -65,15 +65,15 @@ public class OwnerCourtBlockService {
 
         Set<UUID> requested = new HashSet<>(request.courtIds());
         if (requested.size() != request.courtIds().size()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "San con bi chon trung.",
-                    Map.of("courtIds", "Moi san con chi duoc chon mot lan"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Sân con bị chọn trùng.",
+                    Map.of("courtIds", "Mỗi sân con chỉ được chọn một lần"));
         }
         Map<UUID, Court> courts = venue.getCourts().stream()
                 .filter(court -> requested.contains(court.getId()))
                 .collect(Collectors.toMap(Court::getId, court -> court));
         if (courts.size() != requested.size()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Co san con khong thuoc san nay.",
-                    Map.of("courtIds", "San con khong ton tai trong san nay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Có sân con không thuộc sân này.",
+                    Map.of("courtIds", "Sân con không tồn tại trong sân này"));
         }
 
         requireNoBookings(courts, request);
@@ -110,14 +110,14 @@ public class OwnerCourtBlockService {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         CourtBlock block = blockRepository.findById(blockId)
                 .filter(item -> item.getCourt().getVenue().getId().equals(venue.getId()))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay khoang khoa nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy khoảng khóa này."));
         if (block.getStatus() != BlockStatus.ACTIVE) {
             throw ApiException.conflict(ErrorCode.BLOCK_STATE_INVALID,
-                    "Khoang khoa nay da duoc mo truoc do.", Map.of());
+                    "Khoảng khóa này đã được mở trước đó.", Map.of());
         }
         if (!block.getEndTime().isAfter(Instant.now())) {
             throw ApiException.conflict(ErrorCode.BLOCK_STATE_INVALID,
-                    "Khoang khoa nay da ket thuc, khong can mo khoa.", Map.of());
+                    "Khoảng khóa này đã kết thúc, không cần mở khóa.", Map.of());
         }
         Map<String, Object> before = snapshot(block);
         block.setStatus(BlockStatus.CANCELLED);
@@ -130,15 +130,15 @@ public class OwnerCourtBlockService {
     private static void validateRange(Instant start, Instant end) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (!end.isAfter(start)) {
-            errors.put("endTime", "Thoi diem ket thuc phai sau thoi diem bat dau");
+            errors.put("endTime", "Thời điểm kết thúc phải sau thời điểm bắt đầu");
         } else if (Duration.between(start, end).compareTo(MAX_DURATION) > 0) {
-            errors.put("endTime", "Moi lan khoa toi da 31 ngay");
+            errors.put("endTime", "Mỗi lần khóa tối đa 31 ngày");
         }
         if (!end.isAfter(Instant.now())) {
-            errors.put("startTime", "Khong khoa duoc khoang thoi gian da qua");
+            errors.put("startTime", "Không khóa được khoảng thời gian đã qua");
         }
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang khoa chua hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng khóa chưa hợp lệ.", errors);
         }
     }
 
@@ -151,8 +151,8 @@ public class OwnerCourtBlockService {
         String codes = items.stream().map(item -> item.getBooking().getBookingCode()).distinct().limit(5)
                 .collect(Collectors.joining(", "));
         throw ApiException.conflict(ErrorCode.BLOCK_HAS_BOOKINGS,
-                "Khoang gio nay dang co " + items.size() + " khung da duoc dat (" + codes + "). "
-                        + "Hay xu ly cac booking nay truoc khi khoa.",
+                "Khoảng giờ này đang có " + items.size() + " khung đã được đặt (" + codes + "). "
+                        + "Hãy xử lý các booking này trước khi khóa.",
                 Map.of("startTime", "Trung booking " + codes));
     }
 
@@ -163,8 +163,8 @@ public class OwnerCourtBlockService {
             String names = overlapping.stream().map(block -> block.getCourt().getName()).distinct()
                     .collect(Collectors.joining(", "));
             throw ApiException.conflict(ErrorCode.BLOCK_OVERLAP,
-                    "Khoang gio nay da duoc khoa tren: " + names + ".",
-                    Map.of("startTime", "Da co khoang khoa trung tren " + names));
+                    "Khoảng giờ này đã được khóa trên: " + names + ".",
+                    Map.of("startTime", "Đã có khoảng khóa trùng trên " + names));
         }
     }
 

@@ -42,7 +42,7 @@ public class OwnerAccountService {
         User owner = requireActiveOwner(userId);
         if (owner.isPasswordChangeRequired()) {
             throw ApiException.forbidden(ErrorCode.PASSWORD_CHANGE_REQUIRED,
-                    "Ban can doi mat khau tam truoc khi su dung trang quan ly san.");
+                    "Bạn cần đổi mật khẩu tạm trước khi sử dụng trang quản lý sân.");
         }
     }
 
@@ -54,13 +54,13 @@ public class OwnerAccountService {
         if (owner.getPasswordHash() == null
                 || !passwordEncoder.matches(request.currentPassword(), owner.getPasswordHash())) {
             throw ApiException.badRequest(ErrorCode.CURRENT_PASSWORD_INVALID,
-                    "Mat khau hien tai khong dung.",
-                    Map.of("currentPassword", "Mat khau hien tai khong dung"));
+                    "Mật khẩu hiện tại không đúng.",
+                    Map.of("currentPassword", "Mật khẩu hiện tại không đúng"));
         }
         if (passwordEncoder.matches(request.newPassword(), owner.getPasswordHash())) {
             throw ApiException.badRequest(ErrorCode.PASSWORD_SAME_AS_OLD,
-                    "Mat khau moi phai khac mat khau hien tai.",
-                    Map.of("newPassword", "Mat khau moi phai khac mat khau hien tai"));
+                    "Mật khẩu mới phải khác mật khẩu hiện tại.",
+                    Map.of("newPassword", "Mật khẩu mới phải khác mật khẩu hiện tại"));
         }
 
         boolean wasTemporary = owner.isPasswordChangeRequired();
@@ -78,15 +78,15 @@ public class OwnerAccountService {
     private User requireActiveOwner(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.forbidden(ErrorCode.FORBIDDEN,
-                        "Ban khong co quyen truy cap trang quan ly san."));
+                        "Bạn không có quyền truy cập trang quản lý sân."));
         boolean isOwner = user.getUserRoles().stream()
                 .anyMatch(userRole -> Role.OWNER.equals(userRole.getRole().getCode()));
         if (!isOwner) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Ban khong co quyen truy cap trang quan ly san.");
+                    "Bạn không có quyền truy cập trang quản lý sân.");
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
-            throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tai khoan dang bi khoa.");
+            throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tài khoản đang bị khóa.");
         }
         return user;
     }

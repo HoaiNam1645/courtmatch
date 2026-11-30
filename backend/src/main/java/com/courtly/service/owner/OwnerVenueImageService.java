@@ -55,20 +55,20 @@ public class OwnerVenueImageService {
     public VenueImageItem upload(UUID ownerId, UUID venueId, MultipartFile file, String caption) {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         if (file.isEmpty()) {
-            throw invalidImage("File anh rong.");
+            throw invalidImage("File ảnh rỗng.");
         }
         if (file.getSize() > MAX_IMAGE_BYTES) {
-            throw invalidImage("Anh vuot qua dung luong toi da 5MB.");
+            throw invalidImage("Ảnh vượt quá dung lượng tối đa 5MB.");
         }
         List<VenueImage> existing = imageRepository.findAllByVenueIdOrderByDisplayOrderAsc(venueId);
         if (existing.size() >= MAX_IMAGES_PER_VENUE) {
             throw ApiException.conflict(ErrorCode.IMAGE_LIMIT_REACHED,
-                    "Moi san co toi da " + MAX_IMAGES_PER_VENUE + " anh. Hay xoa bot anh cu truoc.", Map.of());
+                    "Mỗi sân có tối đa " + MAX_IMAGES_PER_VENUE + " ảnh. Hãy xoá bớt ảnh cũ trước.", Map.of());
         }
 
         byte[] bytes = readBytes(file);
         String extension = VenueImageStorage.detectExtension(bytes)
-                .orElseThrow(() -> invalidImage("Chi nhan anh JPEG, PNG hoac WebP."));
+                .orElseThrow(() -> invalidImage("Chỉ nhận ảnh JPEG, PNG hoặc WebP."));
 
         String url = storage.store(venueId, bytes, extension);
         VenueImage image = new VenueImage();
@@ -122,8 +122,8 @@ public class OwnerVenueImageService {
         Set<UUID> current = new HashSet<>(images.stream().map(VenueImage::getId).toList());
         if (imageIds.size() != images.size() || !current.equals(new HashSet<>(imageIds))) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Danh sach anh khong khop voi anh hien co cua san. Vui long tai lai trang.",
-                    Map.of("imageIds", "Phai gom du moi anh cua san, khong trung lap"));
+                    "Danh sách ảnh không khớp với ảnh hiện có của sân. Vui lòng tải lại trang.",
+                    Map.of("imageIds", "Phải gồm đủ mọi ảnh của sân, không trùng lặp"));
         }
         Map<UUID, VenueImage> byId = new LinkedHashMap<>();
         images.forEach(image -> byId.put(image.getId(), image));
@@ -165,14 +165,14 @@ public class OwnerVenueImageService {
         ownedVenueLookup.requireVenue(ownerId, venueId);
         return imageRepository.findById(imageId)
                 .filter(image -> image.getVenue().getId().equals(venueId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay anh nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy ảnh này."));
     }
 
     private static byte[] readBytes(MultipartFile file) {
         try {
             return file.getBytes();
         } catch (IOException exception) {
-            throw new UncheckedIOException("Khong doc duoc file tai len", exception);
+            throw new UncheckedIOException("Không đọc được file tải lên", exception);
         }
     }
 

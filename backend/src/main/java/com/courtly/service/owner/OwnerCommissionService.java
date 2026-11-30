@@ -51,8 +51,8 @@ public class OwnerCommissionService {
                                        int page, int size) {
         List<String> statuses = parseStatuses(status);
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         List<UUID> venueIds;
         if (venueId == null) {
@@ -88,8 +88,8 @@ public class OwnerCommissionService {
             return ALL_STATUSES;
         }
         if (!ALL_STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai hoa hong khong hop le.",
-                    Map.of("status", "Chi nhan all hoac " + String.join(", ", ALL_STATUSES)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái hoa hồng không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc " + String.join(", ", ALL_STATUSES)));
         }
         return List.of(status);
     }

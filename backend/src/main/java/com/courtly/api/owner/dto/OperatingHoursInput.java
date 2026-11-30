@@ -14,9 +14,9 @@ import java.time.LocalTime;
  */
 public record OperatingHoursInput(
 
-        @NotNull(message = "Thieu ngay trong tuan")
-        @Min(value = 1, message = "Ngay trong tuan tu 1 den 7")
-        @Max(value = 7, message = "Ngay trong tuan tu 1 den 7")
+        @NotNull(message = "Thiếu ngày trong tuần")
+        @Min(value = 1, message = "Ngày trong tuần từ 1 đến 7")
+        @Max(value = 7, message = "Ngày trong tuần từ 1 đến 7")
         Integer dayOfWeek,
 
         boolean closed,

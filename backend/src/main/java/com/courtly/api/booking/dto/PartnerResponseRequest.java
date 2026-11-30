@@ -10,6 +10,6 @@ import jakarta.validation.constraints.Size;
  * @param reason ly do khong tham gia (tuy chon)
  */
 public record PartnerResponseRequest(
-        @NotNull(message = "Hay chon tham gia hoac khong tham gia") Boolean join,
-        @Size(max = 300, message = "Ly do toi da 300 ky tu") String reason) {
+        @NotNull(message = "Hãy chọn tham gia hoặc không tham gia") Boolean join,
+        @Size(max = 300, message = "Lý do tối đa 300 ký tự") String reason) {
 }

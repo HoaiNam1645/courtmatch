@@ -53,13 +53,13 @@ public class OtpRateLimiter {
             long waitedSeconds = Duration.between(current.lastSentAt(), now).toSeconds();
             long remaining = cooldownSeconds - waitedSeconds;
             if (remaining > 0) {
-                throw tooMany(remaining, "Vui long doi " + remaining + " giay roi gui lai ma.");
+                throw tooMany(remaining, "Vui lòng đợi " + remaining + " giây rồi gửi lại mã.");
             }
 
             if (current.count() >= maxPerHour) {
                 long untilWindowEnds = Duration.between(now, current.windowStart().plus(WINDOW)).toSeconds();
                 throw tooMany(untilWindowEnds,
-                        "Ban da yeu cau gui ma qua nhieu lan. Vui long thu lai sau mot gio.");
+                        "Bạn đã yêu cầu gửi mã quá nhiều lần. Vui lòng thử lại sau một giờ.");
             }
 
             return new Attempts(current.windowStart(), now, current.count() + 1);

@@ -101,7 +101,7 @@ test.describe.serial('2.3.83 owner reports an inappropriate venue review', () =>
     await page.getByTestId('report-reason-spam').check()
     await page.getByTestId('report-submit').click()
     await expect(page.getByTestId('report-dialog')).toHaveCount(0)
-    await expect(page.getByTestId('or-notice')).toContainText('da bao cao')
+    await expect(page.getByTestId('or-notice')).toContainText('đã báo cáo')
     expect(runSql(`SELECT count(*) FROM reports WHERE target_id = '${reviewD}'`)).toBe('1')
     await expect(page.getByTestId(`owner-report-${reviewD}`)).toHaveAttribute('data-tone', 'pending')
   })

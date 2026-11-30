@@ -79,8 +79,8 @@ public class AdminVenueService {
         List<ApprovalStatus> statuses = parseApproval(approval);
         boolean anyDistrict = district == null || district.isBlank() || "all".equals(district);
         if (!anyDistrict && !VenueCatalog.DISTRICTS.contains(district)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Quan / huyen khong hop le.",
-                    Map.of("district", "Quan / huyen khong thuoc Da Nang"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Quận / huyện không hợp lệ.",
+                    Map.of("district", "Quận / huyện không thuộc Đà Nẵng"));
         }
         String keyword = "%" + (q == null ? "" : q.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")) + "%";
         Page<Venue> venues = venueQueries.search(statuses, anyDistrict, anyDistrict ? "" : district, keyword, PageRequest.of(page, size));
@@ -108,11 +108,11 @@ public class AdminVenueService {
         User admin = accessService.requirePermission(adminId, APPROVE_PERMISSION);
         String clean = note == null ? "" : note.trim();
         if (clean.length() < 5 || clean.length() > 1000) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chu khong hop le.", Map.of("note", "Ghi chu tu 5 den 1000 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chú không hợp lệ.", Map.of("note", "Ghi chú từ 5 đến 1000 ký tự"));
         }
         Venue venue = requireVenue(venueId);
         if (!suspensionService.reactivate(venueId, admin, clean)) {
-            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chi bat lai duoc san dang bi tam ngung do bao cao.", Map.of());
+            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chỉ bật lại được sân đang bị tạm ngừng do báo cáo.", Map.of());
         }
         entityManager.flush();
         entityManager.clear();
@@ -130,13 +130,13 @@ public class AdminVenueService {
         User admin = accessService.requirePermission(adminId, APPROVE_PERMISSION);
         Venue venue = requireVenue(venueId);
         if (venue.getApprovalStatus() != ApprovalStatus.PENDING) {
-            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chi duyet duoc san dang cho duyet.",
-                    Map.of("approvalStatus", "San khong o trang thai cho duyet"));
+            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chỉ duyệt được sân đang chờ duyệt.",
+                    Map.of("approvalStatus", "Sân không ở trạng thái chờ duyệt"));
         }
         List<AdminVenueResponses.Check> checks = checksOf(venue);
         List<String> missing = checks.stream().filter(check -> !check.ok()).map(AdminVenueResponses.Check::label).toList();
         if (!missing.isEmpty()) {
-            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "San chua du dieu kien hien thi, chua the duyet.",
+            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Sân chưa đủ điều kiện hiển thị, chưa thể duyệt.",
                     Map.of("checks", String.join("; ", missing)));
         }
 
@@ -174,23 +174,23 @@ public class AdminVenueService {
         User admin = accessService.requirePermission(adminId, REJECT_PERMISSION);
         String label = VenueRejectReasons.LABELS.get(reasonCode);
         if (label == null) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do tu choi khong hop le.",
-                    Map.of("reasonCode", "Chi nhan ly do trong danh muc"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do từ chối không hợp lệ.",
+                    Map.of("reasonCode", "Chỉ nhận lý do trong danh mục"));
         }
         if (VenueRejectReasons.OTHER.equals(reasonCode) && (note == null || note.length() < 3)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long nhap ghi chu (it nhat 3 ky tu) khi chon ly do khac.",
-                    Map.of("note", "Bat buoc nhap ghi chu khi chon ly do khac"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập ghi chú (ít nhất 3 ký tự) khi chọn lý do khác.",
+                    Map.of("note", "Bắt buộc nhập ghi chú khi chọn lý do khác"));
         }
         Venue venue = requireVenue(venueId);
         if (venue.getApprovalStatus() != ApprovalStatus.PENDING) {
-            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chi tu choi duoc san dang cho duyet.",
-                    Map.of("approvalStatus", "San khong o trang thai cho duyet"));
+            throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID, "Chỉ từ chối được sân đang chờ duyệt.",
+                    Map.of("approvalStatus", "Sân không ở trạng thái chờ duyệt"));
         }
         long open = bookingRepository.countOpenByVenueId(venueId);
         if (open > 0) {
             throw ApiException.conflict(ErrorCode.VENUE_REVIEW_INVALID,
-                    "San dang co " + open + " booking dang xu ly, hay xu ly cac booking truoc khi tu choi san.",
-                    Map.of("bookings", "San con booking dang xu ly"));
+                    "Sân đang có " + open + " booking đang xử lý, hãy xử lý các booking trước khi từ chối sân.",
+                    Map.of("bookings", "Sân còn booking đang xử lý"));
         }
 
         String reason = note == null ? label : label + ": " + note;
@@ -211,7 +211,7 @@ public class AdminVenueService {
     }
 
     private Venue requireVenue(UUID venueId) {
-        return venueRepository.findById(venueId).orElseThrow(() -> ApiException.notFound("Khong tim thay san."));
+        return venueRepository.findById(venueId).orElseThrow(() -> ApiException.notFound("Không tìm thấy sân."));
     }
 
     private AdminVenueResponses.Detail toDetail(Venue venue) {
@@ -248,10 +248,10 @@ public class AdminVenueService {
                 .anyMatch(item -> !item.isClosed() && item.getOpenTime() != null && item.getCloseTime() != null);
         boolean prices = !active.isEmpty() && active.stream().allMatch(court -> activeRules(court) > 0);
         List<AdminVenueResponses.Check> checks = new ArrayList<>();
-        checks.add(new AdminVenueResponses.Check("location", "Dia chi va toa do nam trong thanh pho Da Nang", location));
-        checks.add(new AdminVenueResponses.Check("active_court", "Co it nhat mot san con dang hoat dong", !active.isEmpty()));
-        checks.add(new AdminVenueResponses.Check("operating_hours", "Co it nhat mot ngay co gio hoat dong", hours));
-        checks.add(new AdminVenueResponses.Check("prices", "Moi san con dang hoat dong deu co bang gia", prices));
+        checks.add(new AdminVenueResponses.Check("location", "Địa chỉ và toạ độ nằm trong thành phố Đà Nẵng", location));
+        checks.add(new AdminVenueResponses.Check("active_court", "Có ít nhất một sân con đang hoạt động", !active.isEmpty()));
+        checks.add(new AdminVenueResponses.Check("operating_hours", "Có ít nhất một ngày có giờ hoạt động", hours));
+        checks.add(new AdminVenueResponses.Check("prices", "Mọi sân con đang hoạt động đều có bảng giá", prices));
         return checks;
     }
 
@@ -278,8 +278,8 @@ public class AdminVenueService {
         try {
             return List.of(ApprovalStatus.from(approval));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai duyet khong hop le.",
-                    Map.of("approval", "Chi nhan all, pending, approved hoac rejected"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái duyệt không hợp lệ.",
+                    Map.of("approval", "Chỉ nhận all, pending, approved hoặc rejected"));
         }
     }
 }

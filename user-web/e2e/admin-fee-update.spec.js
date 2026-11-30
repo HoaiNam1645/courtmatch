@@ -91,10 +91,10 @@ test.describe.serial('2.3.40 admin updates platform fee policies and debt restri
     await dialog.getByTestId('fee-value').fill('20')
     await page.route('**/api/v1/admin/fee-policies/*', async (route) => {
       if (route.request().method() !== 'PUT') return route.continue()
-      return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Khong co thay doi nao de luu.' }) })
+      return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Không có thay đổi nào để lưu.' }) })
     })
     await dialog.getByTestId('fee-submit').click()
-    await expect(dialog.getByRole('alert')).toContainText('Khong co thay doi nao de luu')
+    await expect(dialog.getByRole('alert')).toContainText('Không có thay đổi nào để lưu')
     expect(activeRow()).toContain('E2E Phí đã sửa')
   })
 
@@ -140,10 +140,10 @@ test.describe.serial('2.3.40 admin updates platform fee policies and debt restri
 
   test('shows the server message when reactivation fails', async ({ page }) => {
     await open(page)
-    await page.route('**/api/v1/admin/fee-policies/*/activate', (route) => route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Chinh sach phi vua duoc quan tri vien khac thay doi, vui long tai lai.' }) }))
+    await page.route('**/api/v1/admin/fee-policies/*/activate', (route) => route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'FEE_POLICY_INVALID', message: 'Chính sách phí vừa được quản trị viên khác thay đổi, vui lòng tải lại.' }) }))
     await page.getByTestId(`fee-policy-${originalActiveId}`).getByTestId('fee-activate').click()
     await page.getByTestId('activate-confirm').click()
-    await expect(page.getByTestId('activate-dialog').getByRole('alert')).toContainText('vua duoc quan tri vien khac thay doi')
+    await expect(page.getByTestId('activate-dialog').getByRole('alert')).toContainText('vừa được quản trị viên khác thay đổi')
     expect(activeRow()).toContain(oldId)
   })
 
@@ -218,10 +218,10 @@ test.describe.serial('2.3.40 admin updates platform fee policies and debt restri
     await page.getByTestId('restriction-edit').click()
     const dialog = page.getByTestId('restriction-dialog')
     await dialog.getByTestId('restriction-enabled-1').check()
-    await page.route('**/api/v1/admin/fee-policies/debt-restrictions', (route) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'VALIDATION_FAILED', message: 'Nguong han che khong hop le.', fieldErrors: { 'level2.minOverdueDays': 'Loi tu may chu ve nguong ngay' } }) }))
+    await page.route('**/api/v1/admin/fee-policies/debt-restrictions', (route) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'VALIDATION_FAILED', message: 'Ngưỡng hạn chế không hợp lệ.', fieldErrors: { 'level2.minOverdueDays': 'Loi tu may chu ve nguong ngay' } }) }))
     await dialog.getByTestId('restriction-submit').click()
     await expect(dialog.getByText('Loi tu may chu ve nguong ngay')).toBeVisible()
-    await expect(dialog.getByRole('alert')).toContainText('Nguong han che khong hop le')
+    await expect(dialog.getByRole('alert')).toContainText('Ngưỡng hạn chế không hợp lệ')
 
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
     const mobile = await context.newPage()

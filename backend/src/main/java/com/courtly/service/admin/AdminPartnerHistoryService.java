@@ -78,8 +78,8 @@ public class AdminPartnerHistoryService {
         String scoringSource = MatchingRange.source(source);
         String status = outcome == null || outcome.isBlank() || "all".equals(outcome) ? null : outcome;
         if (status != null && !OUTCOMES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ket qua khong hop le.",
-                    Map.of("outcome", "Chi nhan none, pending, accepted, rejected, expired hoac cancelled"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Kết quả không hợp lệ.",
+                    Map.of("outcome", "Chỉ nhận none, pending, accepted, rejected, expired hoặc cancelled"));
         }
 
         StringBuilder where = new StringBuilder(" AND ps.created_at >= ? AND ps.created_at < ?");
@@ -133,7 +133,7 @@ public class AdminPartnerHistoryService {
                             json(rs.getString("run_params"))));
         }, AdminPartnerAccuracyService.ATTRIBUTION_DAYS, suggestionId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay goi y ghep cap.");
+            throw ApiException.notFound("Không tìm thấy gợi ý ghép cặp.");
         }
         return found.getFirst();
     }

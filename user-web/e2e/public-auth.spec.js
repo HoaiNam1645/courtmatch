@@ -6,7 +6,7 @@ test.describe.serial('public pages and authentication', () => {
     const assertNoRuntimeErrors = watchRuntimeErrors(page)
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Gần bạn và còn lịch đẹp' })).toBeVisible()
-    const firstVenue = page.getByRole('button', { name: /Badminton House Ngũ Hành Sơn/ }).first()
+    const firstVenue = page.getByRole('button', { name: /(Sân Cầu Lông|CLB Cầu Lông|Badminton House) / }).first()
     await expect(firstVenue).toBeVisible()
 
     await page.getByPlaceholder('Tìm tên sân, quận hoặc địa chỉ').fill('khong-co-san-e2e-987654')
@@ -35,7 +35,7 @@ test.describe.serial('public pages and authentication', () => {
     await page.locator('[name="courtly_login_email"]').fill('an.nguyen@example.com')
     await page.locator('[name="courtly_login_password"]').fill('sai-mat-khau')
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
-    await expect(page.getByRole('alert')).toContainText('khong dung')
+    await expect(page.getByRole('alert')).toContainText('không đúng')
 
     await page.locator('[name="courtly_login_password"]').fill('Courtly@123')
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()

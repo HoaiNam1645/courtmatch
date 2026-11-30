@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OwnerPriceRuleService {
 
-    private static final String[] DAY_LABELS = {"", "Thu hai", "Thu ba", "Thu tu", "Thu nam", "Thu sau", "Thu bay", "Chu nhat"};
+    private static final String[] DAY_LABELS = {"", "Thu hai", "Thu ba", "Thứ tư", "Thu nam", "Thứ sáu", "Thu bay", "Chu nhat"};
 
     private final OwnedVenueLookup ownedVenueLookup;
     private final CourtPriceRuleRepository priceRuleRepository;
@@ -87,7 +87,7 @@ public class OwnerPriceRuleService {
         CourtPriceRule rule = requireRule(ownerId, venueId, courtId, ruleId);
         if (rule.getStatus() != ActiveStatus.ACTIVE) {
             throw ApiException.conflict(ErrorCode.PRICE_RULE_STATE_INVALID,
-                    "Quy tac gia nay da ngung ap dung, khong sua duoc nua.", Map.of());
+                    "Quy tắc giá này đã ngừng áp dụng, không sửa được nữa.", Map.of());
         }
         LocalDate effectiveFrom = input.effectiveFrom() == null ? rule.getEffectiveFrom() : input.effectiveFrom();
         validate(input, effectiveFrom, rule.getEffectiveFrom());
@@ -115,7 +115,7 @@ public class OwnerPriceRuleService {
         CourtPriceRule rule = requireRule(ownerId, venueId, courtId, ruleId);
         if (rule.getStatus() != ActiveStatus.ACTIVE) {
             throw ApiException.conflict(ErrorCode.PRICE_RULE_STATE_INVALID,
-                    "Quy tac gia nay da ngung ap dung truoc do.", Map.of());
+                    "Quy tắc giá này đã ngừng áp dụng trước đó.", Map.of());
         }
         Map<String, Object> before = snapshot(rule);
         rule.setStatus(ActiveStatus.INACTIVE);
@@ -130,7 +130,7 @@ public class OwnerPriceRuleService {
         Court court = ownedVenueLookup.requireCourt(ownerId, venueId, courtId);
         return priceRuleRepository.findById(ruleId)
                 .filter(rule -> rule.getCourt().getId().equals(court.getId()))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay quy tac gia nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy quy tắc giá này."));
     }
 
     /**
@@ -140,17 +140,17 @@ public class OwnerPriceRuleService {
     private void validate(PriceRuleInput input, LocalDate effectiveFrom, LocalDate currentFrom) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (!input.endTime().isAfter(input.startTime())) {
-            errors.put("endTime", "Gio ket thuc phai sau gio bat dau");
+            errors.put("endTime", "Giờ kết thúc phải sau giờ bắt đầu");
         }
         if (effectiveFrom.isBefore(today()) && !effectiveFrom.equals(currentFrom)) {
-            errors.put("effectiveFrom", "Ngay ap dung phai tu hom nay tro di");
+            errors.put("effectiveFrom", "Ngày áp dụng phải từ hôm nay trở đi");
         }
         if (input.effectiveTo() != null && input.effectiveTo().isBefore(effectiveFrom)) {
-            errors.put("effectiveTo", "Ngay het ap dung phai sau hoac bang ngay bat dau");
+            errors.put("effectiveTo", "Ngày hết áp dụng phải sau hoặc bằng ngày bắt đầu");
         }
         if (!errors.isEmpty()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Quy tac gia chua hop le, vui long kiem tra lai.", errors);
+                    "Quy tắc giá chưa hợp lệ, vui lòng kiểm tra lại.", errors);
         }
     }
 
@@ -189,18 +189,18 @@ public class OwnerPriceRuleService {
         try {
             priceRuleRepository.saveAndFlush(rule);
         } catch (DataIntegrityViolationException exception) {
-            throw overlapError("mot quy tac vua duoc luu");
+            throw overlapError("một quy tắc vừa được lưu");
         }
     }
 
     private static ApiException overlapError(String conflictWith) {
         return ApiException.conflict(ErrorCode.PRICE_RULE_OVERLAP,
-                "Khung gio nay chong lan voi " + conflictWith + ". Hay sua hoac ngung quy tac do truoc.",
-                Map.of("startTime", "Chong lan voi " + conflictWith));
+                "Khung giờ này chồng lấn với " + conflictWith + ". Hãy sửa hoặc ngừng quy tắc đó trước.",
+                Map.of("startTime", "Chồng lấn với " + conflictWith));
     }
 
     private static String describe(CourtPriceRule rule) {
-        String day = rule.getDayOfWeek() == null ? "Moi ngay" : DAY_LABELS[rule.getDayOfWeek()];
+        String day = rule.getDayOfWeek() == null ? "Mọi ngày" : DAY_LABELS[rule.getDayOfWeek()];
         return "quy tac %s %s-%s".formatted(day, format(rule.getStartTime()), format(rule.getEndTime()));
     }
 

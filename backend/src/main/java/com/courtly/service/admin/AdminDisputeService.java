@@ -60,12 +60,12 @@ public class AdminDisputeService {
             case "resolved", "rejected", "cancelled" -> "d.status = '" + group + "'";
             case "refunding" -> "d.status = 'resolved' AND EXISTS (SELECT 1 FROM refunds rf WHERE rf.dispute_id = d.id AND rf.status IN ('awaiting_owner_refund', 'owner_reported_refunded'))";
             case "all" -> "TRUE";
-            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai khong hop le.",
-                    Map.of("status", "Chi nhan pending, awaiting, refunding, resolved, rejected, cancelled hoac all"));
+            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái không hợp lệ.",
+                    Map.of("status", "Chỉ nhận pending, awaiting, refunding, resolved, rejected, cancelled hoặc all"));
         };
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         List<Object> args = new ArrayList<>();
         StringBuilder where = new StringBuilder(statusSql);
@@ -138,7 +138,7 @@ public class AdminDisputeService {
     public Detail get(UUID adminId, UUID disputeId) {
         accessService.requirePermission(adminId, PERMISSION);
         BookingDispute dispute = disputeRepository.findWithParties(disputeId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         return toDetail(dispute);
     }
 

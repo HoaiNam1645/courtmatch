@@ -74,18 +74,18 @@ public class AdminCommissionPaymentService {
                              int page, int size) {
         accessService.requirePermission(adminId, VIEW);
         if (status != null && !status.isBlank() && !"all".equals(status) && !STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai khong hop le.",
-                    Map.of("status", "Chi nhan all hoac " + String.join(", ", STATUSES)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc " + String.join(", ", STATUSES)));
         }
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ownerId != null && !exists("users", ownerId)) {
-            throw ApiException.notFound("Khong tim thay chu san.");
+            throw ApiException.notFound("Không tìm thấy chủ sân.");
         }
         if (settlementId != null && !exists("commission_settlements", settlementId)) {
-            throw ApiException.notFound("Khong tim thay ky doi soat.");
+            throw ApiException.notFound("Không tìm thấy kỳ đối soát.");
         }
 
         StringBuilder where = new StringBuilder(" WHERE 1 = 1");
@@ -281,26 +281,26 @@ public class AdminCommissionPaymentService {
         User admin = accessService.requirePermission(adminId, MANAGE);
         LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
         if (request.paidOn().isAfter(today)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay thanh toan khong duoc o tuong lai.",
-                    Map.of("paidOn", "Ngay thanh toan khong duoc sau hom nay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày thanh toán không được ở tương lai.",
+                    Map.of("paidOn", "Ngày thanh toán không được sau hôm nay"));
         }
         if (request.paidOn().isBefore(today.minusDays(365))) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay thanh toan qua xa.",
-                    Map.of("paidOn", "Chi ghi nhan thanh toan trong 365 ngay gan day"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày thanh toán quá xa.",
+                    Map.of("paidOn", "Chỉ ghi nhận thanh toán trong 365 ngày gần đây"));
         }
         if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM court_owner_profiles WHERE user_id = ?)",
                 Boolean.class, request.ownerId()))) {
-            throw ApiException.notFound("Khong tim thay chu san.");
+            throw ApiException.notFound("Không tìm thấy chủ sân.");
         }
         if (request.settlementId() != null) {
             List<UUID> owners = jdbc.query("SELECT owner_id FROM commission_settlements WHERE id = ?",
                     (rs, index) -> rs.getObject("owner_id", UUID.class), request.settlementId());
             if (owners.isEmpty()) {
-                throw ApiException.notFound("Khong tim thay ky doi soat.");
+                throw ApiException.notFound("Không tìm thấy kỳ đối soát.");
             }
             if (!owners.getFirst().equals(request.ownerId())) {
-                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ky doi soat khong thuoc chu san nay.",
-                        Map.of("settlementId", "Ky doi soat khong thuoc chu san da chon"));
+                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Kỳ đối soát không thuộc chủ sân này.",
+                        Map.of("settlementId", "Kỳ đối soát không thuộc chủ sân đã chọn"));
             }
         }
         String reference = request.referenceCode().trim();
@@ -308,8 +308,8 @@ public class AdminCommissionPaymentService {
                 SELECT EXISTS (SELECT 1 FROM commission_payment_reports
                                WHERE owner_id = ? AND lower(reference_code) = lower(?) AND status <> 'rejected')
                 """, Boolean.class, request.ownerId(), reference))) {
-            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Ma tham chieu nay da duoc dung cho mot lan thanh toan khac.",
-                    Map.of("referenceCode", "Ma tham chieu da duoc su dung"));
+            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Mã tham chiếu này đã được dùng cho một lần thanh toán khác.",
+                    Map.of("referenceCode", "Mã tham chiếu đã được sử dụng"));
         }
 
         // Kiem tra so con no truoc khi ghi: that bai thi khong tao ban ghi nao.
@@ -327,8 +327,8 @@ public class AdminCommissionPaymentService {
                     reference, proof, note, admin.getId());
         } catch (org.springframework.dao.DuplicateKeyException exception) {
             // Hai quan tri vien ghi cung ma tham chieu cung luc: rang buoc duy nhat o database chan lai.
-            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Ma tham chieu nay da duoc dung cho mot lan thanh toan khac.",
-                    Map.of("referenceCode", "Ma tham chieu da duoc su dung"));
+            throw ApiException.conflict(ErrorCode.COMMISSION_PAYMENT_INVALID, "Mã tham chiếu này đã được dùng cho một lần thanh toán khác.",
+                    Map.of("referenceCode", "Mã tham chiếu đã được sử dụng"));
         }
         Row confirmed = confirm(adminId, id, null);
         Map<String, Object> audit = new LinkedHashMap<>();
@@ -357,8 +357,8 @@ public class AdminCommissionPaymentService {
         Instant now = Instant.now();
         String cleanReason = reason.trim();
         if (cleanReason.length() < 5) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ly do tu choi qua ngan.",
-                    Map.of("reason", "Ly do tu 5 den 500 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Lý do từ chối quá ngắn.",
+                    Map.of("reason", "Lý do từ 5 đến 500 ký tự"));
         }
         jdbc.update("""
                 UPDATE commission_payment_reports SET status = 'rejected', reviewed_by = ?, reviewed_at = ?, review_note = ? WHERE id = ?
@@ -422,10 +422,10 @@ public class AdminCommissionPaymentService {
             paid = (BigDecimal) settlement.get("amount_paid");
             settlementStatus = (String) settlement.get("status");
             if ("paid".equals(settlementStatus)) {
-                throw conflict("Ky doi soat nay da thanh toan xong.");
+                throw conflict("Kỳ đối soát này đã thanh toán xong.");
             }
             if ("disputed".equals(settlementStatus)) {
-                throw conflict("Ky doi soat dang tranh chap, chua the xac nhan thanh toan.");
+                throw conflict("Kỳ đối soát đang tranh chấp, chưa thể xác nhận thanh toán.");
             }
             remaining = due.subtract(paid);
         } else {
@@ -436,8 +436,8 @@ public class AdminCommissionPaymentService {
             remaining = debt.subtract(credit);
         }
         if (amount.compareTo(remaining) > 0) {
-            throw conflict("So tien bao cao vuot qua so con no (" + remaining.max(BigDecimal.ZERO).stripTrailingZeros().toPlainString()
-                    + " dong). Hay tu choi bao cao hoac dieu chinh cong no truoc.");
+            throw conflict("Số tiền báo cáo vượt quá số còn nợ (" + remaining.max(BigDecimal.ZERO).stripTrailingZeros().toPlainString()
+                    + " đồng). Hãy từ chối báo cáo hoặc điều chỉnh công nợ trước.");
         }
         return new Scope(remaining, due, paid, settlementStatus, credit);
     }
@@ -449,11 +449,11 @@ public class AdminCommissionPaymentService {
                 rs.getObject("settlement_id", UUID.class), rs.getBigDecimal("amount"), rs.getString("reference_code"),
                 rs.getString("proof_url"), rs.getString("status")), reportId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay bao cao thanh toan.");
+            throw ApiException.notFound("Không tìm thấy báo cáo thanh toán.");
         }
         Report report = found.getFirst();
         if (!"pending_review".equals(report.status)) {
-            throw conflict("Bao cao nay da duoc xu ly.");
+            throw conflict("Báo cáo này đã được xử lý.");
         }
         return report;
     }

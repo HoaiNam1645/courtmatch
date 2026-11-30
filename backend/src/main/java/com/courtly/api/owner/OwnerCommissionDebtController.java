@@ -36,10 +36,10 @@ public class OwnerCommissionDebtController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) UUID venueId,
             @RequestParam(defaultValue = "all") String bucket,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-            @Max(value = 100, message = "Kich thuoc trang tu 1 den 100") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
         return ResponseEntity.ok(debtService.listBookings(OwnerVenueController.ownerId(jwt), venueId, bucket, page, size));
     }
 }

@@ -17,39 +17,39 @@ import java.util.List;
  */
 public record UpdateVenueRequest(
 
-        @NotBlank(message = "Vui long nhap ten san")
-        @Size(min = 3, max = 200, message = "Ten san tu 3 den 200 ky tu")
+        @NotBlank(message = "Vui lòng nhập tên sân")
+        @Size(min = 3, max = 200, message = "Tên sân từ 3 đến 200 ký tự")
         String name,
 
-        @Size(max = 2000, message = "Mo ta toi da 2000 ky tu")
+        @Size(max = 2000, message = "Mô tả tối đa 2000 ký tự")
         String description,
 
-        @NotBlank(message = "Vui long nhap dia chi")
-        @Size(max = 300, message = "Dia chi toi da 300 ky tu")
+        @NotBlank(message = "Vui lòng nhập địa chỉ")
+        @Size(max = 300, message = "Địa chỉ tối đa 300 ký tự")
         String address,
 
-        @Size(max = 100, message = "Phuong/xa toi da 100 ky tu")
+        @Size(max = 100, message = "Phường/xã tối đa 100 ký tự")
         String ward,
 
-        @NotBlank(message = "Vui long chon quan/huyen")
+        @NotBlank(message = "Vui lòng chọn quận/huyện")
         String district,
 
-        @NotNull(message = "Vui long chon vi tri san tren ban do")
+        @NotNull(message = "Vui lòng chọn vị trí sân trên bản đồ")
         BigDecimal latitude,
 
-        @NotNull(message = "Vui long chon vi tri san tren ban do")
+        @NotNull(message = "Vui lòng chọn vị trí sân trên bản đồ")
         BigDecimal longitude,
 
-        @NotBlank(message = "Vui long nhap so dien thoai cua san")
-        @Pattern(regexp = "^[0-9+ .\\-()]{8,20}$", message = "So dien thoai khong dung dinh dang")
+        @NotBlank(message = "Vui lòng nhập số điện thoại của sân")
+        @Pattern(regexp = "^[0-9+ .\\-()]{8,20}$", message = "Số điện thoại không đúng định dạng")
         String phone,
 
-        @Email(message = "Email khong dung dinh dang")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @Email(message = "Email không đúng định dạng")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String email,
 
         @Valid
-        @Size(max = 20, message = "Toi da 20 tien ich")
+        @Size(max = 20, message = "Tối đa 20 tiện ích")
         List<VenueServiceInput> services) {
 
     public UpdateVenueRequest {

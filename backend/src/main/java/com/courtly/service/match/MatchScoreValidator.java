@@ -21,7 +21,7 @@ public class MatchScoreValidator {
         for (int index = 0; index < games.size(); index++) {
             MatchGameRequest game = games.get(index);
             if (game.gameNo() != index + 1 || !gameNumbers.add(game.gameNo())) {
-                invalid("So set phai lien tuc, bat dau tu 1.");
+                invalid("Số set phải liên tục, bắt đầu từ 1.");
             }
             validateGame(game.team1Score(), game.team2Score());
             if (game.team1Score() > game.team2Score()) {
@@ -32,10 +32,10 @@ public class MatchScoreValidator {
         }
 
         if (team1Wins != 2 && team2Wins != 2) {
-            invalid("Tran dau phai co mot doi thang du hai set.");
+            invalid("Trận đấu phải có một đội thắng đủ hai set.");
         }
         if (games.size() == 3 && (team1Wins == 3 || team2Wins == 3)) {
-            invalid("Khong duoc nhap set thu ba khi mot doi da thang hai set lien tiep.");
+            invalid("Không được nhập set thứ ba khi một đội đã thắng hai set liên tiếp.");
         }
         return (short) (team1Wins == 2 ? 1 : 2);
     }
@@ -47,7 +47,7 @@ public class MatchScoreValidator {
         boolean deuceWin = winner >= 22 && winner <= 29 && winner - loser == 2;
         boolean cappedWin = winner == 30 && loser == 29;
         if (!normalWin && !deuceWin && !cappedWin) {
-            invalid("Ty so set khong dung luat cau long.");
+            invalid("Tỷ số set không đúng luật cầu lông.");
         }
     }
 

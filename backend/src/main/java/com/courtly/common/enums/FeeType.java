@@ -28,6 +28,6 @@ public enum FeeType implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho FeeType");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho FeeType");
     }
 }

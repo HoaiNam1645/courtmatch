@@ -55,7 +55,7 @@ public class OwnerSettlementService {
     @Transactional(readOnly = true)
     public SettlementResponses.Detail get(UUID ownerId, UUID settlementId, int page, int size) {
         CommissionSettlement settlement = settlementRepository.findByIdAndOwnerId(settlementId, ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay ky doi soat."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy kỳ đối soát."));
         Page<BookingCommission> bookings = commissionRepository.findBySettlement(settlementId, PageRequest.of(page, size));
         Instant now = Instant.now();
         return new SettlementResponses.Detail(
@@ -69,8 +69,8 @@ public class OwnerSettlementService {
             return ALL_STATUSES;
         }
         if (!ALL_STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai ky doi soat khong hop le.",
-                    Map.of("status", "Chi nhan all hoac " + String.join(", ", ALL_STATUSES)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái kỳ đối soát không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc " + String.join(", ", ALL_STATUSES)));
         }
         return List.of(status);
     }

@@ -49,13 +49,13 @@ public class AdminPermissionService {
     @Transactional
     public AdminPermissionResponses.Matrix update(UUID adminId, String roleCode, List<String> codes) {
         User admin = accessService.requirePermission(adminId, AdminRoleService.PERMISSION);
-        Role role = roleRepository.findByCode(roleCode).orElseThrow(() -> ApiException.notFound("Khong tim thay vai tro."));
+        Role role = roleRepository.findByCode(roleCode).orElseThrow(() -> ApiException.notFound("Không tìm thấy vai trò."));
 
         Set<String> wanted = new TreeSet<>();
         for (String code : codes) {
             if (code == null || code.isBlank()) {
-                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Danh sach quyen khong hop le.",
-                        Map.of("permissions", "Ma quyen khong duoc de trong"));
+                throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Danh sách quyền không hợp lệ.",
+                        Map.of("permissions", "Mã quyền không được để trống"));
             }
             wanted.add(code.trim());
         }
@@ -63,13 +63,13 @@ public class AdminPermissionService {
                 .collect(Collectors.toMap(Permission::getCode, permission -> permission));
         List<String> unknown = wanted.stream().filter(code -> !catalog.containsKey(code)).toList();
         if (!unknown.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Co quyen khong ton tai.",
-                    Map.of("permissions", "Quyen khong ton tai: " + String.join(", ", unknown)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Có quyền không tồn tại.",
+                    Map.of("permissions", "Quyền không tồn tại: " + String.join(", ", unknown)));
         }
         if (Role.ADMIN.equals(roleCode) && !wanted.containsAll(PROTECTED_ADMIN_PERMISSIONS)) {
             throw ApiException.conflict(ErrorCode.PERMISSION_ASSIGNMENT_INVALID,
-                    "Khong the go quyen cot loi cua quan tri vien (quan ly tai khoan, phan quyen vai tro).",
-                    Map.of("permissions", "Vai tro admin phai giu: " + String.join(", ", new TreeSet<>(PROTECTED_ADMIN_PERMISSIONS))));
+                    "Không thể gỡ quyền cốt lõi của quản trị viên (quản lý tài khoản, phân quyền vai trò).",
+                    Map.of("permissions", "Vai trò admin phải giữ: " + String.join(", ", new TreeSet<>(PROTECTED_ADMIN_PERMISSIONS))));
         }
 
         Set<String> current = role.getRolePermissions().stream().map(item -> item.getPermission().getCode())

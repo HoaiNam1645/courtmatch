@@ -189,7 +189,7 @@ class VenueReviewReportTest extends VenueReviewTestBase {
         JsonNode edit = objectMapper.readTree(mockMvc.perform(put("/api/v1/venue-reviews/" + id).header("Authorization", bearer(playerToken))
                         .contentType(MediaType.APPLICATION_JSON).content(VenueReviewTestBase.body(5, "Doi y")))
                 .andExpect(status().isConflict()).andReturn().getResponse().getContentAsString());
-        assertThat(edit.get("message").asText()).contains("bao cao");
+        assertThat(edit.get("message").asText()).contains("báo cáo");
         mockMvc.perform(delete("/api/v1/venue-reviews/" + id).header("Authorization", bearer(playerToken))).andExpect(status().isConflict());
         assertThat(jdbc.queryForObject("SELECT comment FROM venue_reviews WHERE id = ?::uuid", String.class, id)).isEqualTo("Danh gia can khoa");
 

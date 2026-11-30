@@ -10,12 +10,12 @@ import jakarta.validation.constraints.Size;
  */
 public record LoginRequest(
 
-        @NotBlank(message = "Vui long nhap email hoac so dien thoai")
-        @Size(max = 255, message = "Gia tri qua dai")
+        @NotBlank(message = "Vui lòng nhập email hoặc số điện thoại")
+        @Size(max = 255, message = "Giá trị quá dài")
         String emailOrPhone,
 
-        @NotBlank(message = "Vui long nhap mat khau")
-        @Size(max = 72, message = "Mat khau toi da 72 ky tu")
+        @NotBlank(message = "Vui lòng nhập mật khẩu")
+        @Size(max = 72, message = "Mật khẩu tối đa 72 ký tự")
         String password) {
 
     public LoginRequest {

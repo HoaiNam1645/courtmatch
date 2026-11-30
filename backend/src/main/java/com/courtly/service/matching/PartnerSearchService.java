@@ -204,24 +204,24 @@ public class PartnerSearchService {
         User requester = requireActivePlayer(requesterId);
         PlayerPreferredLocation location = preferredLocationRepository
                 .findByIdAndUserId(query.preferredLocationId(), requesterId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay khu vuc choi da chon."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy khu vực chơi đã chọn."));
         if (location.getLocation() == null) {
             throw ApiException.badRequest(ErrorCode.PARTNER_LOCATION_REQUIRED,
-                    "Khu vuc choi chua duoc ghim toa do.",
-                    Map.of("preferredLocationId", "Hay ghim vi tri tren ban do truoc khi tim doi tac"));
+                    "Khu vực chơi chưa được ghim toạ độ.",
+                    Map.of("preferredLocationId", "Hãy ghim vị trí trên bản đồ trước khi tìm đối tác"));
         }
         if (query.durationMinutes() % 30 != 0) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Thoi luong choi khong hop le.",
-                    Map.of("durationMinutes", "Thoi luong phai theo buoc 30 phut"));
+                    "Thời lượng chơi không hợp lệ.",
+                    Map.of("durationMinutes", "Thời lượng phải theo bước 30 phút"));
         }
 
         LocalDateTime start = LocalDateTime.ofInstant(query.scheduledAt(), VIETNAM_ZONE);
         LocalDateTime end = start.plusMinutes(query.durationMinutes());
         if (!start.toLocalDate().equals(end.toLocalDate())) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Khung gio tim kiem phai nam trong cung mot ngay.",
-                    Map.of("scheduledAt", "Khung gio khong duoc keo dai sang ngay ke tiep"));
+                    "Khung giờ tìm kiếm phải nằm trong cùng một ngày.",
+                    Map.of("scheduledAt", "Khung giờ không được kéo dài sang ngày kế tiếp"));
         }
 
         BigDecimal requesterRating = statisticsRepository.findById(requesterId)
@@ -375,14 +375,14 @@ public class PartnerSearchService {
 
     private User requireActivePlayer(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         if (!userRepository.hasPlayerRole(userId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Chi tai khoan nguoi choi moi co the tim doi tac.");
+                    "Chỉ tài khoản người chơi mới có thể tìm đối tác.");
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED,
-                    "Tai khoan hien khong the su dung tinh nang tim doi tac.");
+                    "Tài khoản hiện không thể sử dụng tính năng tìm đối tác.");
         }
         return user;
     }
@@ -568,9 +568,9 @@ public class PartnerSearchService {
 
     private static String ratingLabel(BigDecimal rating) {
         if (rating.compareTo(BigDecimal.valueOf(900)) < 0) return "Moi bat dau";
-        if (rating.compareTo(BigDecimal.valueOf(1100)) < 0) return "Co ban";
+        if (rating.compareTo(BigDecimal.valueOf(1100)) < 0) return "Cơ bản";
         if (rating.compareTo(BigDecimal.valueOf(1300)) < 0) return "Kha";
         if (rating.compareTo(BigDecimal.valueOf(1500)) < 0) return "Tot";
-        return "Nang cao";
+        return "Nâng cao";
     }
 }

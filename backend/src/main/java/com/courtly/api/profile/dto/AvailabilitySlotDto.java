@@ -15,21 +15,21 @@ import java.time.LocalTime;
  */
 public record AvailabilitySlotDto(
 
-        @NotNull(message = "Thieu thu trong tuan")
-        @Min(value = 1, message = "Thu trong tuan tu 1 den 7")
-        @Max(value = 7, message = "Thu trong tuan tu 1 den 7")
+        @NotNull(message = "Thiếu thứ trong tuần")
+        @Min(value = 1, message = "Thứ trong tuần từ 1 đến 7")
+        @Max(value = 7, message = "Thứ trong tuần từ 1 đến 7")
         Short dayOfWeek,
 
-        @NotNull(message = "Thieu gio bat dau")
+        @NotNull(message = "Thiếu giờ bắt đầu")
         @JsonFormat(pattern = "HH:mm")
         LocalTime startTime,
 
-        @NotNull(message = "Thieu gio ket thuc")
+        @NotNull(message = "Thiếu giờ kết thúc")
         @JsonFormat(pattern = "HH:mm")
         LocalTime endTime) {
 
     @JsonIgnore
-    @AssertTrue(message = "Gio ket thuc phai sau gio bat dau")
+    @AssertTrue(message = "Giờ kết thúc phải sau giờ bắt đầu")
     public boolean isTimeRangeValid() {
         return startTime == null || endTime == null || endTime.isAfter(startTime);
     }

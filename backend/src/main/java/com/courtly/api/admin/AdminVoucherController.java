@@ -34,7 +34,7 @@ public class AdminVoucherController {
     public ResponseEntity<AdminVoucherResponses.ListResponse> list(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "all") String state,
-            @RequestParam(required = false) @Size(max = 100, message = "Tu khoa toi da 100 ky tu") String q) {
+            @RequestParam(required = false) @Size(max = 100, message = "Từ khóa tối đa 100 ký tự") String q) {
         return ResponseEntity.ok(voucherService.list(AdminJwt.adminId(jwt), state, q));
     }
 

@@ -33,6 +33,6 @@ public enum RefundStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho RefundStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho RefundStatus");
     }
 }

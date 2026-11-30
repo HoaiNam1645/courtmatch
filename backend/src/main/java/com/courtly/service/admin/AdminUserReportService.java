@@ -94,7 +94,7 @@ public class AdminUserReportService {
         Report report = requireReport(reportId);
         requireNotSelf(admin, report);
         if (report.getStatus() != ReportStatus.PENDING) {
-            throw AdminReportSupport.stateInvalid("Chi nhan xu ly duoc bao cao dang cho xu ly.");
+            throw AdminReportSupport.stateInvalid("Chỉ nhận xử lý được báo cáo đang chờ xử lý.");
         }
         report.setStatus(ReportStatus.REVIEWING);
         report.setHandledBy(admin);
@@ -112,8 +112,8 @@ public class AdminUserReportService {
         requireConcludable(admin, report);
         String normalizedAction = action == null ? "" : action.trim();
         if (!RESOLVE_ACTIONS.contains(normalizedAction)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Huong xu ly khong hop le.",
-                    Map.of("action", "Chi nhan warning, account_banned, account_inactive hoac other"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Hướng xử lý không hợp lệ.",
+                    Map.of("action", "Chỉ nhận warning, account_banned, account_inactive hoặc other"));
         }
         String cleanNote = AdminReportSupport.cleanNote(note);
 
@@ -124,11 +124,11 @@ public class AdminUserReportService {
         newData.put("note", cleanNote);
         if (targetStatus != null) {
             User target = userRepository.findById(report.getTargetId()).orElseThrow(
-                    () -> AdminReportSupport.stateInvalid("Tai khoan bi bao cao khong con ton tai nen khong the khoa."));
+                    () -> AdminReportSupport.stateInvalid("Tài khoản bị báo cáo không còn tồn tại nên không thể khóa."));
             newData.put("targetStatusBefore", target.getStatus().getValue());
             // Cung quy tac 2.3.28: can quyen user.manage, co ly do, khong tu khoa chinh minh.
             userService.changeStatus(admin.getId(), target.getId(), targetStatus.getValue(),
-                    "Xu ly bao cao: " + cleanNote);
+                    "Xử lý báo cáo: " + cleanNote);
         }
         conclude(admin, report, ReportStatus.RESOLVED, normalizedAction, cleanNote);
         auditService.record(admin, "report.resolve", "reports", report.getId(), Map.of("status", "reviewing"), newData);
@@ -161,8 +161,8 @@ public class AdminUserReportService {
         requireNotSelf(admin, report);
         if (report.getStatus() != ReportStatus.REVIEWING) {
             String message = report.getStatus() == ReportStatus.PENDING
-                    ? "Hay nhan xu ly bao cao truoc khi ket luan."
-                    : "Bao cao da duoc ket luan, khong the thay doi.";
+                    ? "Hãy nhận xử lý báo cáo trước khi kết luận."
+                    : "Báo cáo đã được kết luận, không thể thay đổi.";
             throw AdminReportSupport.stateInvalid(message);
         }
     }
@@ -170,15 +170,15 @@ public class AdminUserReportService {
     /** Khong tu xu ly bao cao ve chinh minh. */
     private static void requireNotSelf(User admin, Report report) {
         if (report.getTargetId().equals(admin.getId())) {
-            throw AdminReportSupport.stateInvalid("Ban khong the xu ly bao cao ve chinh minh.");
+            throw AdminReportSupport.stateInvalid("Bạn không thể xử lý báo cáo về chính mình.");
         }
     }
 
     private Report requireReport(UUID reportId) {
         Report report = reportQueries.findDetailById(reportId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         if (report.getTargetType() != ReportTargetType.USER) {
-            throw ApiException.notFound("Khong tim thay bao cao.");
+            throw ApiException.notFound("Không tìm thấy báo cáo.");
         }
         return report;
     }

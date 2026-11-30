@@ -34,13 +34,13 @@ public class PlayerPerformanceController {
     public ResponseEntity<PageResponse<PlayerRatingHistoryResponse>> ratingHistory(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false)
-            @Min(value = 1, message = "Khoang ngay phai tu 1 tro len")
-            @Max(value = 365, message = "Khoang ngay toi da la 365") Integer days,
+            @Min(value = 1, message = "Khoảng ngày phải từ 1 trở lên")
+            @Max(value = 365, message = "Khoảng ngày tối đa là 365") Integer days,
             @RequestParam(defaultValue = "0")
-            @Min(value = 0, message = "Trang phai bat dau tu 0") int page,
+            @Min(value = 0, message = "Trang phải bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "So dong phai tu 1 tro len")
-            @Max(value = 100, message = "Moi trang toi da 100 dong") int size) {
+            @Min(value = 1, message = "Số dòng phải từ 1 trở lên")
+            @Max(value = 100, message = "Mỗi trang tối đa 100 dòng") int size) {
         return ResponseEntity.ok(performanceService.getRatingHistory(
                 currentUserId(jwt), days, page, size));
     }

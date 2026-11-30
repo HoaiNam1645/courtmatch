@@ -90,7 +90,7 @@ test.describe.serial('2.3.31 admin manages player accounts', () => {
     await drawer.getByLabel('Lý do khóa').fill('Gian lận')
     runSql("UPDATE users SET status = 'banned' WHERE email = 'e2e-choi2@example.com'")
     await drawer.getByRole('button', { name: 'Xác nhận khóa' }).click()
-    await expect(drawer.getByRole('alert')).toContainText('Tai khoan da o trang thai nay')
+    await expect(drawer.getByRole('alert')).toContainText('Tài khoản đã ở trạng thái này')
     await page.keyboard.press('Escape')
 
     let failing = true

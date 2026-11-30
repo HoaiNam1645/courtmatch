@@ -88,8 +88,8 @@ public class OwnerRestrictionService {
     @Transactional(readOnly = true)
     public void requireAcceptingBookings(UUID ownerId) {
         if (levelOf(ownerId) >= DebtRestrictionLevel.LEVEL_BLOCK_BOOKINGS) {
-            throw ApiException.conflict(ErrorCode.OWNER_RESTRICTED, "San tam thoi khong nhan dat san moi.",
-                    Map.of("venue", "Chu san dang bi han che do cong no qua han"));
+            throw ApiException.conflict(ErrorCode.OWNER_RESTRICTED, "Sân tạm thời không nhận đặt sân mới.",
+                    Map.of("venue", "Chủ sân đang bị hạn chế do công nợ quá hạn"));
         }
     }
 

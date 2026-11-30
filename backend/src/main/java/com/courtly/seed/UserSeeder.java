@@ -76,28 +76,28 @@ public class UserSeeder implements Seeder {
     private static final List<PlayerSeed> PLAYERS = List.of(
             new PlayerSeed("player-01", "Nguyen Van An", "an.nguyen@example.com", "0901000001",
                     Gender.MALE, LocalDate.of(1995, 3, 12), SkillLevel.ADVANCED, 1420,
-                    DominantHand.RIGHT, PlayingStyle.ATTACKING, PlayType.DOUBLE, "Hai Chau", 16.0609, 108.2237),
+                    DominantHand.RIGHT, PlayingStyle.ATTACKING, PlayType.DOUBLE, "Hải Châu", 16.0609, 108.2237),
             new PlayerSeed("player-02", "Tran Thi Binh", "binh.tran@example.com", "0901000002",
                     Gender.FEMALE, LocalDate.of(1998, 7, 24), SkillLevel.INTERMEDIATE, 1180,
-                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.MIXED, "Thanh Khe", 16.0655, 108.1858),
+                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.MIXED, "Thanh Khê", 16.0655, 108.1858),
             new PlayerSeed("player-03", "Le Minh Chau", "chau.le@example.com", "0901000003",
                     Gender.MALE, LocalDate.of(1992, 11, 5), SkillLevel.PROFESSIONAL, 1680,
-                    DominantHand.LEFT, PlayingStyle.ATTACKING, PlayType.SINGLE, "Son Tra", 16.0837, 108.2372),
+                    DominantHand.LEFT, PlayingStyle.ATTACKING, PlayType.SINGLE, "Sơn Trà", 16.0837, 108.2372),
             new PlayerSeed("player-04", "Pham Thu Dung", "dung.pham@example.com", "0901000004",
                     Gender.FEMALE, LocalDate.of(2000, 1, 18), SkillLevel.BEGINNER, 880,
-                    DominantHand.RIGHT, PlayingStyle.DEFENSIVE, PlayType.DOUBLE, "Ngu Hanh Son", 16.0042, 108.2522),
+                    DominantHand.RIGHT, PlayingStyle.DEFENSIVE, PlayType.DOUBLE, "Ngũ Hành Sơn", 16.0042, 108.2522),
             new PlayerSeed("player-05", "Hoang Quoc Dat", "dat.hoang@example.com", "0901000005",
                     Gender.MALE, LocalDate.of(1997, 5, 30), SkillLevel.INTERMEDIATE, 1210,
-                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.DOUBLE, "Lien Chieu", 16.0747, 108.1497),
+                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.DOUBLE, "Liên Chiểu", 16.0747, 108.1497),
             new PlayerSeed("player-06", "Vu Ngoc Ha", "ha.vu@example.com", "0901000006",
                     Gender.FEMALE, LocalDate.of(1996, 9, 9), SkillLevel.ADVANCED, 1395,
-                    DominantHand.RIGHT, PlayingStyle.ATTACKING, PlayType.MIXED, "Hai Chau", 16.0615, 108.224500),
+                    DominantHand.RIGHT, PlayingStyle.ATTACKING, PlayType.MIXED, "Hải Châu", 16.0615, 108.224500),
             new PlayerSeed("player-07", "Dang Hoai Khanh", "khanh.dang@example.com", "0901000007",
                     Gender.MALE, LocalDate.of(1994, 2, 14), SkillLevel.INTERMEDIATE, 1150,
-                    DominantHand.LEFT, PlayingStyle.DEFENSIVE, PlayType.SINGLE, "Cam Le", 16.0192, 108.1995),
+                    DominantHand.LEFT, PlayingStyle.DEFENSIVE, PlayType.SINGLE, "Cẩm Lệ", 16.0192, 108.1995),
             new PlayerSeed("player-08", "Bui Thanh Lam", "lam.bui@example.com", "0901000008",
                     Gender.MALE, LocalDate.of(1999, 12, 2), SkillLevel.BEGINNER, 920,
-                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.DOUBLE, "Thanh Khe", 16.065, 108.18650));
+                    DominantHand.RIGHT, PlayingStyle.BALANCED, PlayType.DOUBLE, "Thanh Khê", 16.065, 108.18650));
 
     /** @param taxCode ma so thue 10 so (2.3.2 kiem tra dinh dang nay khi chu san luu ho so) */
     private record OwnerSeed(String key, String fullName, String email, String phone,
@@ -171,7 +171,7 @@ public class UserSeeder implements Seeder {
             profile.setDominantHand(seed.hand());
             profile.setPlayingStyle(seed.style());
             profile.setPreferredPlayType(seed.playType());
-            profile.setBio("Nguoi choi khu vuc " + seed.district() + ", thuong choi buoi toi.");
+            profile.setBio("Người chơi khu vực " + seed.district() + ", thường chơi buổi tối.");
             player.setPlayerProfile(profile);
 
             userRepository.save(player);
@@ -233,7 +233,7 @@ public class UserSeeder implements Seeder {
         PlayerPreferredLocation location = new PlayerPreferredLocation();
         location.setId(SeedIds.of("preferred-location:" + seed.key()));
         location.setUser(player);
-        location.setLabel("Gan nha");
+        location.setLabel("Gần nhà");
         location.setAddress(seed.district() + ", Đà Nẵng");
         location.setLatitude(BigDecimal.valueOf(seed.latitude()));
         location.setLongitude(BigDecimal.valueOf(seed.longitude()));
@@ -332,7 +332,7 @@ public class UserSeeder implements Seeder {
 
     private Role requireRole(String code) {
         return roleRepository.findById(SeedIds.of("role:" + code))
-                .orElseThrow(() -> new IllegalStateException("Thieu vai tro '" + code
+                .orElseThrow(() -> new IllegalStateException("Thiếu vai trò '" + code
                         + "'. RoleAndPermissionSeeder phai chay truoc."));
     }
 }

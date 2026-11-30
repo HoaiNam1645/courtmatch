@@ -94,17 +94,17 @@ public class MatchingSeeder implements Seeder {
 
     private static final List<SuggestionSeed> SUGGESTIONS = List.of(
             new SuggestionSeed("player-01", "player-06", "92.00", "96.00", "88.00", "95.00", "92.80",
-                    "Trinh do can bang, cung quan Hai Chau, cung phong cach tan cong"),
+                    "Trình độ cân bằng, cùng quận Hải Châu, cùng phong cách tấn công"),
             new SuggestionSeed("player-01", "player-03", "78.00", "62.00", "88.00", "95.00", "79.60",
-                    "Trinh do cao hon mot bac, cung phong cach tan cong"),
+                    "Trình độ cao hơn một bậc, cùng phong cách tấn công"),
             new SuggestionSeed("player-02", "player-05", "94.00", "84.00", "88.00", "98.00", "91.20",
-                    "Trinh do can bang va cung phong cach balanced"),
+                    "Trình độ cân bằng và cùng phong cách cân bằng"),
             new SuggestionSeed("player-04", "player-08", "95.00", "88.00", "88.00", "70.00", "86.40",
-                    "Cung nhom trinh do nguoi moi, khu vuc gan nhau"),
+                    "Cùng nhóm trình độ người mới, khu vực gần nhau"),
             new SuggestionSeed("player-07", "player-02", "88.00", "58.00", "88.00", "72.00", "77.60",
-                    "Ty le thang tuong duong, lech khu vuc 8 km"),
+                    "Tỷ lệ thắng tương đương, lệch khu vực 8 km"),
             new SuggestionSeed("player-06", "player-01", "92.00", "96.00", "88.00", "95.00", "92.80",
-                    "Cung cum ky nang, cung quan Hai Chau, cung phong cach tan cong"));
+                    "Cùng cụm kỹ năng, cùng quận Hải Châu, cùng phong cách tấn công"));
 
     private record RequestSeed(String key, String requesterKey, String receiverKey,
                                PartnerRequestStatus status, int daysAgo, String message) {
@@ -112,11 +112,11 @@ public class MatchingSeeder implements Seeder {
 
     private static final List<RequestSeed> REQUESTS = List.of(
             new RequestSeed("request-01", "player-01", "player-06", PartnerRequestStatus.ACCEPTED, 9,
-                    "Chao ban, toi 19h thu 5 tuan nay minh danh doi nhe?"),
+                    "Chào bạn, tối 19h thứ 5 tuần này mình đánh đôi nhé?"),
             new RequestSeed("request-02", "player-02", "player-05", PartnerRequestStatus.PENDING, 2,
-                    "Minh tim ban danh doi nam nu cuoi tuan, ban co ranh khong?"),
+                    "Mình tìm bạn đánh đôi nam nữ cuối tuần, bạn có rảnh không?"),
             new RequestSeed("request-03", "player-04", "player-03", PartnerRequestStatus.REJECTED, 14,
-                    "Ban co nhan tap cung nguoi moi khong?"));
+                    "Bạn có nhận tập cùng người mới không?"));
 
     @Override
     public String name() {

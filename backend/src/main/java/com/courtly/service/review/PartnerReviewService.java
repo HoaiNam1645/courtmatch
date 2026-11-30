@@ -39,28 +39,28 @@ public class PartnerReviewService {
     public PartnerReviewResponse create(UUID reviewerId, CreatePartnerReviewRequest request) {
         User reviewer = requireActivePlayer(reviewerId);
         Match match = matchRepository.findById(request.matchId())
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tran dau."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy trận đấu."));
         if (match.getStatus() != MatchStatus.COMPLETED || match.getResult() == null
                 || match.getResult().getConfirmedAt() == null) {
             throw ApiException.conflict(ErrorCode.MATCH_STATE_INVALID,
-                    "Chi co the danh gia sau khi ket qua tran dau da duoc xac nhan.", Map.of());
+                    "Chỉ có thể đánh giá sau khi kết quả trận đấu đã được xác nhận.", Map.of());
         }
 
         MatchPlayer reviewerPlayer = participant(match, reviewerId);
         if (reviewerPlayer == null) {
             throw ApiException.forbidden(ErrorCode.PARTNER_REVIEW_NOT_ALLOWED,
-                    "Chi nguoi tham gia tran dau moi duoc danh gia.");
+                    "Chỉ người tham gia trận đấu mới được đánh giá.");
         }
         MatchPlayer reviewedPlayer = participant(match, request.reviewedUserId());
         if (reviewedPlayer == null) {
             throw ApiException.badRequest(ErrorCode.PARTNER_REVIEW_NOT_ALLOWED,
-                    "Nguoi duoc danh gia khong tham gia tran dau nay.",
-                    Map.of("reviewedUserId", "Chon nguoi da tham gia tran dau"));
+                    "Người được đánh giá không tham gia trận đấu này.",
+                    Map.of("reviewedUserId", "Chọn người đã tham gia trận đấu"));
         }
         if (reviewerId.equals(request.reviewedUserId())) {
             throw ApiException.badRequest(ErrorCode.PARTNER_REVIEW_NOT_ALLOWED,
-                    "Ban khong the tu danh gia chinh minh.",
-                    Map.of("reviewedUserId", "Khong the tu danh gia"));
+                    "Bạn không thể tự đánh giá chính mình.",
+                    Map.of("reviewedUserId", "Không thể tự đánh giá"));
         }
         if (reviewRepository.existsByReviewerIdAndReviewedUserIdAndMatchId(
                 reviewerId, request.reviewedUserId(), request.matchId())) {
@@ -89,9 +89,9 @@ public class PartnerReviewService {
                                                  int page, int size) {
         requireActivePlayer(currentUserId);
         User player = userRepository.findById(playerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay nguoi choi."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy người chơi."));
         if (!userRepository.hasPlayerRole(player.getId())) {
-            throw ApiException.notFound("Khong tim thay nguoi choi.");
+            throw ApiException.notFound("Không tìm thấy người chơi.");
         }
         Page<PartnerReview> reviews = reviewRepository
                 .findByReviewedUserIdAndStatusOrderByCreatedAtDesc(
@@ -111,9 +111,9 @@ public class PartnerReviewService {
 
     private User requireActivePlayer(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         if (user.getStatus() != UserStatus.ACTIVE || !userRepository.hasPlayerRole(userId)) {
-            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Tai khoan khong hoat dong.");
+            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Tài khoản không hoạt động.");
         }
         return user;
     }
@@ -143,6 +143,6 @@ public class PartnerReviewService {
 
     private static void duplicateReview() {
         throw ApiException.conflict(ErrorCode.PARTNER_REVIEW_DUPLICATE,
-                "Ban da danh gia nguoi choi nay trong tran dau.", Map.of());
+                "Bạn đã đánh giá người chơi này trong trận đấu.", Map.of());
     }
 }

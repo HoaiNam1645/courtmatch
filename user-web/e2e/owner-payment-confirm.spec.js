@@ -116,7 +116,7 @@ test.describe.serial('2.3.27 owner confirms or rejects a direct payment', () => 
     const handled = await page.request.post(`${API_BASE_URL}/api/v1/owner/payments/${paymentId}/confirm`, { headers: { Authorization: `Bearer ${ownerToken}` } })
     expect(handled.status()).toBe(200)
     await drawer.getByTestId('payment-confirm').click()
-    await expect(drawer.getByRole('alert')).toContainText('Chi xac nhan duoc khi nguoi choi da bao thanh toan')
+    await expect(drawer.getByRole('alert')).toContainText('Chỉ xác nhận được khi người chơi đã báo thanh toán')
     await expect(drawer.getByTestId('payment-drawer-status')).toHaveText('Đã thu tiền')
   })
 

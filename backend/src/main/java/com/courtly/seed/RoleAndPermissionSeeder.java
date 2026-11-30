@@ -28,41 +28,41 @@ public class RoleAndPermissionSeeder implements Seeder {
     private static final Map<String, String> PERMISSIONS = new LinkedHashMap<>();
 
     static {
-        PERMISSIONS.put("user.manage", "Quan ly tai khoan nguoi dung");
-        PERMISSIONS.put("user.role.assign", "Phan quyen vai tro nguoi dung");
-        PERMISSIONS.put("owner.verify", "Xac minh tai khoan chu san");
-        PERMISSIONS.put("venue.create", "Them san cau long moi");
-        PERMISSIONS.put("venue.update", "Cap nhat thong tin san");
-        PERMISSIONS.put("venue.approve", "Phe duyet san cau long");
-        PERMISSIONS.put("venue.reject", "Tu choi san cau long");
-        PERMISSIONS.put("court.manage", "Quan ly san con va bang gia");
-        PERMISSIONS.put("court.block", "Khoa va mo khoa khung gio san");
-        PERMISSIONS.put("booking.create", "Tao yeu cau dat san");
-        PERMISSIONS.put("booking.view_own", "Xem lich su dat san cua minh");
-        PERMISSIONS.put("booking.cancel", "Huy dat san");
-        PERMISSIONS.put("booking.review", "Xac nhan hoac tu choi yeu cau dat san");
-        PERMISSIONS.put("payment.view", "Xem lich su thanh toan");
-        PERMISSIONS.put("refund.process", "Xu ly hoan tien");
+        PERMISSIONS.put("user.manage", "Quản lý tài khoản người dùng");
+        PERMISSIONS.put("user.role.assign", "Phân quyền vai trò người dùng");
+        PERMISSIONS.put("owner.verify", "Xác minh tài khoản chủ sân");
+        PERMISSIONS.put("venue.create", "Thêm sân cầu lông mới");
+        PERMISSIONS.put("venue.update", "Cập nhật thông tin sân");
+        PERMISSIONS.put("venue.approve", "Phê duyệt sân cầu lông");
+        PERMISSIONS.put("venue.reject", "Từ chối sân cầu lông");
+        PERMISSIONS.put("court.manage", "Quản lý sân con và bảng giá");
+        PERMISSIONS.put("court.block", "Khóa và mở khóa khung giờ sân");
+        PERMISSIONS.put("booking.create", "Tạo yêu cầu đặt sân");
+        PERMISSIONS.put("booking.view_own", "Xem lịch sử đặt sân của mình");
+        PERMISSIONS.put("booking.cancel", "Hủy đặt sân");
+        PERMISSIONS.put("booking.review", "Xác nhận hoặc từ chối yêu cầu đặt sân");
+        PERMISSIONS.put("payment.view", "Xem lịch sử thanh toán");
+        PERMISSIONS.put("refund.process", "Xử lý hoàn tiền");
         PERMISSIONS.put("finance.fee.config", "Thiet lap phi nen tang");
         PERMISSIONS.put("finance.commission.view", "Xem cong no hoa hong");
-        PERMISSIONS.put("finance.commission.manage", "Xu ly cong no hoa hong");
-        PERMISSIONS.put("finance.settlement.submit", "Gui bang chung thanh toan cong no");
-        PERMISSIONS.put("finance.settlement.review", "Duyet ky doi soat hoa hong");
-        PERMISSIONS.put("match.record", "Ghi nhan ket qua tran dau");
-        PERMISSIONS.put("partner.match", "Su dung tinh nang ghep cap doi tac");
-        PERMISSIONS.put("report.handle", "Xu ly bao cao vi pham");
-        PERMISSIONS.put("stats.system.view", "Xem thong ke he thong");
-        PERMISSIONS.put("matching.view", "Xem phan tich va lich su ghep cap");
-        PERMISSIONS.put("matching.manage", "Nhap, kich hoat va quay lai phien ban model AI");
+        PERMISSIONS.put("finance.commission.manage", "Xử lý công nợ hoa hồng");
+        PERMISSIONS.put("finance.settlement.submit", "Gửi bằng chứng thanh toán công nợ");
+        PERMISSIONS.put("finance.settlement.review", "Duyệt kỳ đối soát hoa hồng");
+        PERMISSIONS.put("match.record", "Ghi nhận kết quả trận đấu");
+        PERMISSIONS.put("partner.match", "Sử dụng tính năng ghép cặp đối tác");
+        PERMISSIONS.put("report.handle", "Xử lý báo cáo vi phạm");
+        PERMISSIONS.put("stats.system.view", "Xem thống kê hệ thống");
+        PERMISSIONS.put("matching.view", "Xem phân tích và lịch sử ghép cặp");
+        PERMISSIONS.put("matching.manage", "Nhập, kích hoạt và quay lại phiên bản model AI");
     }
 
     private static final Map<String, String> ROLE_NAMES = new LinkedHashMap<>();
 
     static {
-        ROLE_NAMES.put(Role.PLAYER, "Nguoi choi");
-        ROLE_NAMES.put(Role.OWNER, "Chu san");
-        ROLE_NAMES.put(Role.STAFF, "Nhan vien san");
-        ROLE_NAMES.put(Role.ADMIN, "Quan tri vien");
+        ROLE_NAMES.put(Role.PLAYER, "Người chơi");
+        ROLE_NAMES.put(Role.OWNER, "Chủ sân");
+        ROLE_NAMES.put(Role.STAFF, "Nhân viên sân");
+        ROLE_NAMES.put(Role.ADMIN, "Quản trị viên");
     }
 
     private static final Map<String, List<String>> ROLE_PERMISSIONS = Map.of(
@@ -98,7 +98,7 @@ public class RoleAndPermissionSeeder implements Seeder {
         });
 
         ROLE_NAMES.forEach((code, label) -> {
-            Role role = new Role(code, label, "Vai tro " + label.toLowerCase());
+            Role role = new Role(code, label, "Vai trò " + label.toLowerCase());
             role.setId(SeedIds.of("role:" + code));
             for (String permissionCode : ROLE_PERMISSIONS.get(code)) {
                 role.getRolePermissions().add(new RolePermission(role, permissions.get(permissionCode)));

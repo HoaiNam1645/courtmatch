@@ -75,7 +75,7 @@ class BookingAutoCompleteTest extends OwnerApiTestBase {
         assertThat(commission.getOwner().getId()).isEqualTo(owner.getId());
         assertThat(booking.getStatusHistory()).anyMatch(step ->
                 step.getNewStatus() == BookingStatus.COMPLETED && step.getOldStatus() == BookingStatus.AWAITING_PAYMENT
-                        && step.getReason().contains("chua xac nhan thu tien"));
+                        && step.getReason().contains("chưa xác nhận thu tiền"));
 
         // Thanh toan van la payer_reported nen chu san thay nhan "chua xac nhan thu tien".
         mockMvc.perform(get("/api/v1/owner/bookings").param("group", "all").param("q", booking.getBookingCode())

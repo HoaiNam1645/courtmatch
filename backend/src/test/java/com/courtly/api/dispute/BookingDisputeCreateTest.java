@@ -87,7 +87,7 @@ class BookingDisputeCreateTest extends BookingDisputeTestBase {
     void respectsTheReportWindow() throws Exception {
         dispute(playerToken, booking(playerToken, BookingStatus.COMPLETED, 6), 201, "venue_mismatch", "Mat san khong giong anh mo ta");
         JsonNode late = dispute(playerToken, booking(playerToken, BookingStatus.COMPLETED, 8), 409, "venue_mismatch", "Mat san khong giong anh mo ta");
-        assertThat(late.get("message").asText()).contains("7 ngay");
+        assertThat(late.get("message").asText()).contains("7 ngày");
         dispute(playerToken, booking(playerToken, BookingStatus.CONFIRMED, -1), 201, "owner_cancelled", "Chu san nhan tin bao huy lich");
     }
 

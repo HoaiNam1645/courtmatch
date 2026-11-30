@@ -39,13 +39,13 @@ public class OwnerNetIncomeService {
         LocalDate end = to == null ? LocalDate.now(AvailabilityService.ZONE) : to;
         LocalDate start = from == null ? end.minusDays(OwnerRevenueService.DEFAULT_DAYS - 1L) : from;
         if (end.isBefore(start)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > OwnerRevenueService.MAX_DAYS) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Chi xem toi da " + OwnerRevenueService.MAX_DAYS + " ngay moi lan.",
-                    Map.of("to", "Khoang ngay toi da " + OwnerRevenueService.MAX_DAYS + " ngay"));
+                    "Chỉ xem tối đa " + OwnerRevenueService.MAX_DAYS + " ngày mỗi lần.",
+                    Map.of("to", "Khoảng ngày tối đa " + OwnerRevenueService.MAX_DAYS + " ngay"));
         }
 
         List<UUID> venueIds;

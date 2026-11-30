@@ -14,14 +14,14 @@ import java.util.UUID;
  * khong co thi tinh vao cong no chung (hoa hong cu nhat chua thuoc ky).
  */
 public record RecordPaymentRequest(
-        @NotNull(message = "Chu san la bat buoc") UUID ownerId,
+        @NotNull(message = "Chủ sân là bắt buộc") UUID ownerId,
         UUID settlementId,
-        @NotNull(message = "So tien la bat buoc")
-        @DecimalMin(value = "1", message = "So tien toi thieu 1 dong")
-        @Digits(integer = 10, fraction = 0, message = "So tien phai la so nguyen dong") BigDecimal amount,
-        @NotNull(message = "Ngay thanh toan la bat buoc") LocalDate paidOn,
-        @NotBlank(message = "Ma tham chieu la bat buoc")
-        @Size(min = 3, max = 100, message = "Ma tham chieu tu 3 den 100 ky tu") String referenceCode,
-        @Size(max = 500, message = "Duong dan bang chung toi da 500 ky tu") String proofUrl,
-        @Size(max = 500, message = "Ghi chu toi da 500 ky tu") String note) {
+        @NotNull(message = "Số tiền là bắt buộc")
+        @DecimalMin(value = "1", message = "Số tiền tối thiểu 1 đồng")
+        @Digits(integer = 10, fraction = 0, message = "Số tiền phải là số nguyên đồng") BigDecimal amount,
+        @NotNull(message = "Ngày thanh toán là bắt buộc") LocalDate paidOn,
+        @NotBlank(message = "Mã tham chiếu là bắt buộc")
+        @Size(min = 3, max = 100, message = "Mã tham chiếu từ 3 đến 100 ký tự") String referenceCode,
+        @Size(max = 500, message = "Đường dẫn bằng chứng tối đa 500 ký tự") String proofUrl,
+        @Size(max = 500, message = "Ghi chú tối đa 500 ký tự") String note) {
 }

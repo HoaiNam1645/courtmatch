@@ -18,24 +18,24 @@ import java.time.LocalDate;
  */
 public record UpdateProfileRequest(
 
-        @NotBlank(message = "Vui long nhap ho va ten")
-        @Size(min = 2, max = 150, message = "Ho va ten tu 2 den 150 ky tu")
+        @NotBlank(message = "Vui lòng nhập họ và tên")
+        @Size(min = 2, max = 150, message = "Họ và tên từ 2 đến 150 ký tự")
         String fullName,
 
-        @Email(message = "Email khong dung dinh dang")
-        @Size(max = 255, message = "Email toi da 255 ky tu")
+        @Email(message = "Email không đúng định dạng")
+        @Size(max = 255, message = "Email tối đa 255 ký tự")
         String email,
 
-        @Pattern(regexp = "^$|^[0-9+ .\\-()]{9,20}$", message = "So dien thoai khong dung dinh dang")
+        @Pattern(regexp = "^$|^[0-9+ .\\-()]{9,20}$", message = "Số điện thoại không đúng định dạng")
         String phone,
 
         Gender gender,
 
-        @Past(message = "Ngay sinh phai o qua khu")
+        @Past(message = "Ngày sinh phải ở quá khứ")
         LocalDate dateOfBirth,
 
         // Giao dien /profile/edit gioi han o textarea 240 ky tu.
-        @Size(max = 240, message = "Gioi thieu toi da 240 ky tu")
+        @Size(max = 240, message = "Giới thiệu tối đa 240 ký tự")
         String bio) {
 
     public UpdateProfileRequest {
@@ -46,13 +46,13 @@ public record UpdateProfileRequest(
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Vui long nhap email hoac so dien thoai")
+    @AssertTrue(message = "Vui lòng nhập email hoặc số điện thoại")
     public boolean isIdentityProvided() {
         return email != null || phone != null;
     }
 
     @JsonIgnore
-    @AssertTrue(message = "Nguoi choi phai tu 10 tuoi tro len")
+    @AssertTrue(message = "Người chơi phải từ 10 tuổi trở lên")
     public boolean isAgeReasonable() {
         if (dateOfBirth == null) {
             return true;

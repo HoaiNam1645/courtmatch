@@ -104,12 +104,12 @@ public class OwnerRevenueService {
 
     private static void validate(LocalDate start, LocalDate end) {
         if (end.isBefore(start)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_DAYS) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chi xem thong ke toi da " + MAX_DAYS + " ngay moi lan.",
-                    Map.of("to", "Khoang ngay toi da " + MAX_DAYS + " ngay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chỉ xem thống kê tối đa " + MAX_DAYS + " ngày mỗi lần.",
+                    Map.of("to", "Khoảng ngày tối đa " + MAX_DAYS + " ngay"));
         }
     }
 

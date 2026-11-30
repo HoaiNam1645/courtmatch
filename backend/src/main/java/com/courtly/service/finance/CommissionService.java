@@ -37,7 +37,7 @@ public class CommissionService {
         }
         PlatformFeeConfig config = configRepository
                 .findFirstByStatusOrderByEffectiveFromDesc(ActiveStatus.ACTIVE)
-                .orElseThrow(() -> new IllegalStateException("Chua co chinh sach hoa hong dang active."));
+                .orElseThrow(() -> new IllegalStateException("Chưa có chính sách hoa hồng đang áp dụng."));
 
         // Hoa hong tinh tren gia goc. Phan voucher Courtly chiu duoc tru vao cong no cua chu san; phan vuot hoa hong
         // la khoan Courtly con no chu san (courtlyOwed).

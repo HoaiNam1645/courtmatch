@@ -29,10 +29,10 @@ public class PartnerConnectionService {
     @Transactional(readOnly = true)
     public PageResponse<PartnerConnectionResponse> listActive(UUID userId, int page, int size) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
         if (user.getStatus() != UserStatus.ACTIVE || !userRepository.hasPlayerRole(userId)) {
             throw ApiException.forbidden(ErrorCode.FORBIDDEN,
-                    "Tai khoan cua ban khong the xem danh sach doi tac.");
+                    "Tài khoản của bạn không thể xem danh sách đối tác.");
         }
         Page<PlayerConnection> connections = connectionRepository.findByUserAndStatus(
                 userId, ConnectionStatus.ACTIVE, PageRequest.of(page, size));

@@ -66,14 +66,14 @@ class AdminVenueRejectionTest extends AdminApiTestBase {
                 .andExpect(jsonPath("$.venue.approvalStatus").value("rejected"))
                 .andExpect(jsonPath("$.venue.status").value("rejected"))
                 .andExpect(jsonPath("$.rejection.code").value("invalid_location"))
-                .andExpect(jsonPath("$.rejection.reason").value("Dia chi hoac toa do khong chinh xac: Toa do nam o ngoai khu vuc"))
+                .andExpect(jsonPath("$.rejection.reason").value("Địa chỉ hoặc toạ độ không chính xác: Toa do nam o ngoai khu vuc"))
                 .andExpect(jsonPath("$.rejection.rejectedBy").value(admin.getFullName()))
                 .andExpect(jsonPath("$.canApprove").value(false));
         mockMvc.perform(get("/api/v1/venues/" + venue.getId())).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/v1/owner/venues/" + venue.getId()).header("Authorization", bearer(ownerToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.approvalStatus").value("rejected"))
-                .andExpect(jsonPath("$.rejectionReason").value("Dia chi hoac toa do khong chinh xac: Toa do nam o ngoai khu vuc"))
+                .andExpect(jsonPath("$.rejectionReason").value("Địa chỉ hoặc toạ độ không chính xác: Toa do nam o ngoai khu vuc"))
                 .andExpect(jsonPath("$.rejectedAt").exists());
         reject(adminToken, venue.getId(), "{\"reasonCode\":\"incomplete_info\"}").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("VENUE_REVIEW_INVALID"));

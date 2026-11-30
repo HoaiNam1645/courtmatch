@@ -124,7 +124,7 @@ public class BwfDatasetSeeder implements Seeder {
     private Map<String, User> taoNguoiChoi(List<BwfSeedData.Player> danhSach, Instant bayGio) {
         Role vaiTro = roleRepository.findById(SeedIds.of("role:" + Role.PLAYER))
                 .orElseThrow(() -> new IllegalStateException(
-                        "Thieu vai tro '" + Role.PLAYER + "'. RoleAndPermissionSeeder phai chay truoc."));
+                        "Thiếu vai trò '" + Role.PLAYER + "'. RoleAndPermissionSeeder phai chay truoc."));
 
         // Bam mat khau MOT lan roi dung chung: BCrypt ton khoang 50ms moi lan,
         // 188 lan se lam seeder cham them gan 10 giay ma khong duoc gi.
@@ -175,7 +175,7 @@ public class BwfDatasetSeeder implements Seeder {
             PlayerPreferredLocation location = new PlayerPreferredLocation();
             location.setId(SeedIds.of("preferred-location:" + p.key()));
             location.setUser(user);
-            location.setLabel("Gan nha");
+            location.setLabel("Gần nhà");
             location.setAddress(profile.location().district() + ", Đà Nẵng");
             location.setLatitude(BigDecimal.valueOf(profile.location().latitude()));
             location.setLongitude(BigDecimal.valueOf(profile.location().longitude()));

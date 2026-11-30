@@ -20,11 +20,11 @@ public final class RejectReasons {
 
     private static Map<String, String> labels() {
         Map<String, String> map = new LinkedHashMap<>();
-        map.put("slot_unavailable", "Khung gio nay san khong the phuc vu");
-        map.put("maintenance", "San dang bao tri hoac sua chua");
-        map.put("private_event", "San dang phuc vu su kien hoac giai dau");
-        map.put("schedule_conflict", "Da co lich khac da thoa thuan truoc");
-        map.put(OTHER, "Ly do khac");
+        map.put("slot_unavailable", "Khung giờ này sân không thể phục vụ");
+        map.put("maintenance", "Sân đang bảo trì hoặc sửa chữa");
+        map.put("private_event", "Sân đang phục vụ sự kiện hoặc giải đấu");
+        map.put("schedule_conflict", "Đã có lịch khác đã thoả thuận trước");
+        map.put(OTHER, "Lý do khác");
         return java.util.Collections.unmodifiableMap(map);
     }
 }

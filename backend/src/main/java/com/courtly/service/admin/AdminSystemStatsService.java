@@ -150,18 +150,18 @@ public class AdminSystemStatsService {
         if ("month".equals(granularity)) {
             return true;
         }
-        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Don vi thoi gian khong hop le.",
-                Map.of("granularity", "Chi nhan day hoac month"));
+        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Đơn vị thời gian không hợp lệ.",
+                Map.of("granularity", "Chỉ nhận day hoặc month"));
     }
 
     private static void validate(LocalDate start, LocalDate end) {
         if (end.isBefore(start)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_DAYS) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chi xem toi da " + MAX_DAYS + " ngay moi lan.",
-                    Map.of("to", "Khoang thoi gian toi da " + MAX_DAYS + " ngay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chỉ xem tối đa " + MAX_DAYS + " ngày mỗi lần.",
+                    Map.of("to", "Khoảng thời gian tối đa " + MAX_DAYS + " ngay"));
         }
     }
 }

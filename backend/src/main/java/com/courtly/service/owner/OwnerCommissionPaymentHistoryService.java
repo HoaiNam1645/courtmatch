@@ -36,8 +36,8 @@ public class OwnerCommissionPaymentHistoryService {
     public CommissionPaymentHistoryResponse list(UUID ownerId, String status, LocalDate from, LocalDate to, int page, int size) {
         List<String> statuses = parseStatuses(status);
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         LocalDate start = from == null ? FAR_PAST : from;
         LocalDate end = to == null ? FAR_FUTURE : to;
@@ -58,8 +58,8 @@ public class OwnerCommissionPaymentHistoryService {
             return ALL_STATUSES;
         }
         if (!ALL_STATUSES.contains(status)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai thanh toan khong hop le.",
-                    Map.of("status", "Chi nhan all hoac " + String.join(", ", ALL_STATUSES)));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái thanh toán không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all hoặc " + String.join(", ", ALL_STATUSES)));
         }
         return List.of(status);
     }

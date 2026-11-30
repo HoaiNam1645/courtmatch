@@ -4,6 +4,6 @@ import jakarta.validation.constraints.NotNull;
 
 /** 2.3.9 - buoc sinh khung gio: 30 hoac 60 phut. */
 public record UpdateSlotStepRequest(
-        @NotNull(message = "Vui long chon buoc khung gio")
+        @NotNull(message = "Vui lòng chọn bước khung giờ")
         Integer stepMinutes) {
 }

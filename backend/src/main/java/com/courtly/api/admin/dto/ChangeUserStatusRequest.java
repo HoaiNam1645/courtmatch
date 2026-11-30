@@ -10,10 +10,10 @@ import jakarta.validation.constraints.Size;
  * @param reason bat buoc khi khoa hoac ngung tai khoan
  */
 public record ChangeUserStatusRequest(
-        @NotBlank(message = "Vui long chon trang thai")
+        @NotBlank(message = "Vui lòng chọn trạng thái")
         String status,
 
-        @Size(max = 500, message = "Ly do toi da 500 ky tu")
+        @Size(max = 500, message = "Lý do tối đa 500 ký tự")
         String reason) {
 
     public ChangeUserStatusRequest {

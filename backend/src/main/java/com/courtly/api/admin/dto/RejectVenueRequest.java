@@ -10,10 +10,10 @@ import jakarta.validation.constraints.Size;
  * @param note       ghi chu them; bat buoc it nhat 3 ky tu khi chon ly do "other"
  */
 public record RejectVenueRequest(
-        @NotBlank(message = "Vui long chon ly do tu choi")
+        @NotBlank(message = "Vui lòng chọn lý do từ chối")
         String reasonCode,
 
-        @Size(max = 500, message = "Ghi chu toi da 500 ky tu")
+        @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
         String note) {
 
     public RejectVenueRequest {

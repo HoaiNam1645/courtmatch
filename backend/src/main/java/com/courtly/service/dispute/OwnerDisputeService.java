@@ -50,11 +50,11 @@ public class OwnerDisputeService {
     static void requireCanRespond(BookingDispute dispute, Instant now) {
         if (!"awaiting_owner_response".equals(dispute.getStatus()) || dispute.getOwnerResponse() != null) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Bao cao khong con cho ban giai trinh.", Map.of());
+                    "Báo cáo không còn chờ bạn giải trình.", Map.of());
         }
         if (isOverdue(dispute, now)) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Da qua han giai trinh 48 gio, quan tri vien se xu ly bao cao.", Map.of());
+                    "Đã quá hạn giải trình 48 giờ, quản trị viên sẽ xử lý báo cáo.", Map.of());
         }
     }
 
@@ -63,13 +63,13 @@ public class OwnerDisputeService {
     public Detail respond(UUID ownerId, UUID disputeId, String content) {
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
                 .filter(item -> item.getBooking().getVenue().getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         Instant now = Instant.now();
         requireCanRespond(dispute, now);
         String text = content == null ? "" : content.trim();
         if (text.length() < MIN_RESPONSE || text.length() > MAX_RESPONSE) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Noi dung giai trinh khong hop le.",
-                    Map.of("content", "Noi dung giai trinh tu " + MIN_RESPONSE + " den " + MAX_RESPONSE + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nội dung giải trình không hợp lệ.",
+                    Map.of("content", "Nội dung giải trình từ " + MIN_RESPONSE + " den " + MAX_RESPONSE + " ký tự"));
         }
         dispute.setOwnerResponse(text);
         dispute.setOwnerRespondedBy(dispute.getBooking().getVenue().getOwner());
@@ -94,8 +94,8 @@ public class OwnerDisputeService {
             case "awaiting" -> AWAITING;
             case "answered" -> Set.of("reviewing");
             case "closed" -> DisputeQueryService.CLOSED;
-            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai khong hop le.",
-                    Map.of("status", "Chi nhan all, awaiting, answered hoac closed"));
+            default -> throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, awaiting, answered hoặc closed"));
         };
         Instant now = Instant.now();
         Page<BookingDispute> disputes = disputeRepository.findForOwner(ownerId, venueId, statuses, PageRequest.of(page, size));
@@ -110,7 +110,7 @@ public class OwnerDisputeService {
     @Transactional(readOnly = true)
     public Detail get(UUID ownerId, UUID disputeId) {
         BookingDispute dispute = disputeRepository.findForOwnerById(disputeId, ownerId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         return toDetail(dispute, Instant.now());
     }
 

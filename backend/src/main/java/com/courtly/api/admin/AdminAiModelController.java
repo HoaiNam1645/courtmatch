@@ -27,8 +27,8 @@ public class AdminAiModelController {
 
     private final AdminAiModelService service;
 
-    public record ImportRequest(@NotBlank(message = "Hay chon loai model") String modelType,
-                                @NotBlank(message = "Hay chon phien ban") @Size(max = 50, message = "Phien ban toi da 50 ky tu") String modelVersion) {
+    public record ImportRequest(@NotBlank(message = "Hãy chọn loại model") String modelType,
+                                @NotBlank(message = "Hãy chọn phiên bản") @Size(max = 50, message = "Phiên bản tối đa 50 ký tự") String modelVersion) {
     }
 
     @GetMapping

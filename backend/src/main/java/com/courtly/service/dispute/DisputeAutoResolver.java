@@ -66,7 +66,7 @@ public class DisputeAutoResolver {
         dispute.setHandledAt(now);
         disputeRepository.saveAndFlush(dispute);
         if (amount == null) {
-            commissionService.restore(bookingId, disputeId, "Chu san khong giai trinh, bao cao ket thuc khong hoan tien");
+            commissionService.restore(bookingId, disputeId, "Chủ sân không giải trình, báo cáo kết thúc không hoàn tiền");
         }
         Map<String, Object> data = new java.util.LinkedHashMap<>();
         data.put("status", "resolved");

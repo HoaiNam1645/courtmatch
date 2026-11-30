@@ -155,7 +155,7 @@ class OwnerPaymentConfirmTest extends OwnerApiTestBase {
                 .andExpect(jsonPath("$.canConfirm").value(false))
                 .andExpect(jsonPath("$.canReject").value(true));
         confirm(paymentId).andExpect(status().isConflict());
-        reject(paymentId, "Qua han thanh toan").andExpect(status().isOk());
+        reject(paymentId, "Quá hạn thanh toán").andExpect(status().isOk());
     }
 
     @Test

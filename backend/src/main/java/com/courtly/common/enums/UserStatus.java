@@ -30,6 +30,6 @@ public enum UserStatus implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho UserStatus");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho UserStatus");
     }
 }

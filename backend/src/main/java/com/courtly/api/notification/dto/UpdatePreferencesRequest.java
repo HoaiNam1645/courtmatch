@@ -9,11 +9,11 @@ import java.util.List;
 
 /** 2.3.62 - cap nhat tuy chon nhan thong bao theo tung loai. */
 public record UpdatePreferencesRequest(
-        @NotEmpty(message = "Can it nhat mot tuy chon") @Size(max = 40, message = "Toi da 40 tuy chon") List<@Valid Item> preferences) {
+        @NotEmpty(message = "Cần ít nhất một tuỳ chọn") @Size(max = 40, message = "Tối đa 40 tuỳ chọn") List<@Valid Item> preferences) {
 
     public record Item(
-            @NotBlank(message = "Loai thong bao la bat buoc") String type,
-            @NotNull(message = "Kenh trong ung dung la bat buoc") Boolean inAppEnabled,
-            @NotNull(message = "Kenh email la bat buoc") Boolean emailEnabled) {
+            @NotBlank(message = "Loại thông báo là bắt buộc") String type,
+            @NotNull(message = "Kênh trong ứng dụng là bắt buộc") Boolean inAppEnabled,
+            @NotNull(message = "Kênh email là bắt buộc") Boolean emailEnabled) {
     }
 }

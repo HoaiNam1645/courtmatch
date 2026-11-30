@@ -59,8 +59,8 @@ public class ProfileService {
 
         if (phone != null && !VN_MOBILE.matcher(phone).matches()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "So dien thoai khong hop le.",
-                    Map.of("phone", "So dien thoai di dong Viet Nam gom 10 so, bat dau bang 03, 05, 07, 08 hoac 09"));
+                    "Số điện thoại không hợp lệ.",
+                    Map.of("phone", "Số điện thoại di động Việt Nam gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09"));
         }
         // Chi bao trung khi email/so dien thoai thuoc ve tai khoan khac.
         if (request.email() != null) {
@@ -68,8 +68,8 @@ public class ProfileService {
                     .filter(other -> !other.getId().equals(userId))
                     .ifPresent(other -> {
                         throw ApiException.conflict(ErrorCode.EMAIL_ALREADY_EXISTS,
-                                "Email nay da duoc tai khoan khac su dung.",
-                                Map.of("email", "Email da ton tai"));
+                                "Email này đã được tài khoản khác sử dụng.",
+                                Map.of("email", "Email đã tồn tại"));
                     });
         }
         if (phone != null) {
@@ -77,8 +77,8 @@ public class ProfileService {
                     .filter(other -> !other.getId().equals(userId))
                     .ifPresent(other -> {
                         throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS,
-                                "So dien thoai nay da duoc tai khoan khac su dung.",
-                                Map.of("phone", "So dien thoai da ton tai"));
+                                "Số điện thoại này đã được tài khoản khác sử dụng.",
+                                Map.of("phone", "Số điện thoại đã tồn tại"));
                     });
         }
 
@@ -204,7 +204,7 @@ public class ProfileService {
 
     private User requireUser(UUID userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay tai khoan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy tài khoản."));
     }
 
     /** Tai khoan tao truoc khi co bang player_profiles thi tao bo sung khi truy cap. */

@@ -34,7 +34,7 @@ public class ActiveAccountInterceptor implements HandlerInterceptor {
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
             UserStatus status = userRepository.findStatusById(UUID.fromString(jwt.getSubject())).orElse(null);
             if (status != UserStatus.ACTIVE) {
-                throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tai khoan dang bi khoa.");
+                throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tài khoản đang bị khóa.");
             }
         }
         return true;

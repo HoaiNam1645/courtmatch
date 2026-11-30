@@ -91,8 +91,8 @@ public class AdminFeePolicyService {
         try {
             configRepository.saveAndFlush(created);
         } catch (DataIntegrityViolationException exception) {
-            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chinh sach phi vua duoc quan tri vien khac thay doi, vui long tai lai.",
-                    Map.of("status", "Chinh sach phi vua duoc thay doi"));
+            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chính sách phí vừa được quản trị viên khác thay đổi, vui lòng tải lại.",
+                    Map.of("status", "Chính sách phí vừa được thay đổi"));
         }
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("id", created.getId().toString());
@@ -112,8 +112,8 @@ public class AdminFeePolicyService {
         FeeType feeType = validate(cleanName, feeTypeValue, feeValue);
         BigDecimal value = feeValue.setScale(2, java.math.RoundingMode.HALF_UP);
         if (cleanName.equals(config.getName()) && feeType == config.getFeeType() && value.compareTo(config.getFeeValue()) == 0) {
-            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Khong co thay doi nao de luu.",
-                    Map.of("name", "Chua thay doi thong tin nao"));
+            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Không có thay đổi nào để lưu.",
+                    Map.of("name", "Chưa thay đổi thông tin nào"));
         }
         Map<String, Object> before = snapshot(config);
         config.setName(cleanName);
@@ -134,8 +134,8 @@ public class AdminFeePolicyService {
         User admin = accessService.requirePermission(adminId, PERMISSION);
         PlatformFeeConfig target = requirePolicy(policyId);
         if (target.getStatus() == ActiveStatus.ACTIVE) {
-            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chinh sach nay da dang ap dung.",
-                    Map.of("status", "Chinh sach da active"));
+            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chính sách này đang được áp dụng.",
+                    Map.of("status", "Chính sách đang được áp dụng"));
         }
         Instant now = Instant.now();
         Map<String, Object> before = new LinkedHashMap<>();
@@ -151,8 +151,8 @@ public class AdminFeePolicyService {
         try {
             configRepository.saveAndFlush(target);
         } catch (DataIntegrityViolationException exception) {
-            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chinh sach phi vua duoc quan tri vien khac thay doi, vui long tai lai.",
-                    Map.of("status", "Chinh sach phi vua duoc thay doi"));
+            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Chính sách phí vừa được quản trị viên khác thay đổi, vui lòng tải lại.",
+                    Map.of("status", "Chính sách phí vừa được thay đổi"));
         }
         auditService.record(admin, "fee.activate", "platform_fee_configs", target.getId(), before, snapshot(target));
         return view();
@@ -169,13 +169,13 @@ public class AdminFeePolicyService {
         Map<String, String> errors = new LinkedHashMap<>();
         for (UpdateDebtRestrictionsRequest.Level level : levels) {
             if (level.level() == null || (level.level() != 1 && level.level() != 2)) {
-                errors.put("levels", "Chi nhan muc 1 va muc 2");
+                errors.put("levels", "Chỉ nhận mức 1 và mức 2");
             } else if (byLevel.put(level.level(), level) != null) {
                 errors.put("levels", "Muc " + level.level() + " bi gui nhieu lan");
             }
         }
         if (errors.isEmpty() && byLevel.size() != 2) {
-            errors.put("levels", "Phai gui du muc 1 va muc 2");
+            errors.put("levels", "Phải gửi đủ mức 1 và mức 2");
         }
         byLevel.forEach((number, level) -> validateLevel(number, level, errors));
         UpdateDebtRestrictionsRequest.Level first = byLevel.get(1);
@@ -183,14 +183,14 @@ public class AdminFeePolicyService {
         if (errors.isEmpty() && first.enabled() && second.enabled()) {
             if (first.minOverdueAmount() != null && second.minOverdueAmount() != null
                     && second.minOverdueAmount().compareTo(first.minOverdueAmount()) < 0) {
-                errors.put("level2.minOverdueAmount", "Nguong so tien cua muc 2 phai tu nguong muc 1 tro len");
+                errors.put("level2.minOverdueAmount", "Ngưỡng số tiền của mức 2 phải từ ngưỡng mức 1 trở lên");
             }
             if (first.minOverdueDays() != null && second.minOverdueDays() != null && second.minOverdueDays() < first.minOverdueDays()) {
-                errors.put("level2.minOverdueDays", "Nguong so ngay cua muc 2 phai tu nguong muc 1 tro len");
+                errors.put("level2.minOverdueDays", "Ngưỡng số ngày của mức 2 phải từ ngưỡng mức 1 trở lên");
             }
         }
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nguong han che khong hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngưỡng hạn chế không hợp lệ.", errors);
         }
 
         Map<String, Object> before = new LinkedHashMap<>();
@@ -218,8 +218,8 @@ public class AdminFeePolicyService {
             after.put("level" + stored.getLevel(), restrictionSnapshot(stored));
         }
         if (!changed) {
-            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Khong co thay doi nao de luu.",
-                    Map.of("levels", "Chua thay doi nguong nao"));
+            throw ApiException.conflict(ErrorCode.FEE_POLICY_INVALID, "Không có thay đổi nào để lưu.",
+                    Map.of("levels", "Chưa thay đổi ngưỡng nào"));
         }
         auditService.record(admin, "fee.restriction.update", "debt_restriction_levels", null, before, after);
         // Nguong moi ap dung ngay cho moi chu san, khong cho toi lan chay dinh ky ke tiep.
@@ -231,23 +231,23 @@ public class AdminFeePolicyService {
         String prefix = "level" + number + ".";
         if (level.minOverdueAmount() != null) {
             if (level.minOverdueAmount().signum() <= 0) {
-                errors.put(prefix + "minOverdueAmount", "Nguong so tien phai lon hon 0");
+                errors.put(prefix + "minOverdueAmount", "Ngưỡng số tiền phải lớn hơn 0");
             } else if (level.minOverdueAmount().compareTo(MAX_OVERDUE_AMOUNT) > 0) {
-                errors.put(prefix + "minOverdueAmount", "Nguong so tien toi da 100.000.000.000 dong");
+                errors.put(prefix + "minOverdueAmount", "Ngưỡng số tiền tối đa 100.000.000.000 đồng");
             } else if (level.minOverdueAmount().stripTrailingZeros().scale() > 2) {
-                errors.put(prefix + "minOverdueAmount", "Nguong so tien toi da 2 chu so thap phan");
+                errors.put(prefix + "minOverdueAmount", "Ngưỡng số tiền tối đa 2 chữ số thập phân");
             }
         }
         if (level.minOverdueDays() != null && (level.minOverdueDays() < 1 || level.minOverdueDays() > MAX_OVERDUE_DAYS)) {
-            errors.put(prefix + "minOverdueDays", "Nguong so ngay tu 1 den " + MAX_OVERDUE_DAYS);
+            errors.put(prefix + "minOverdueDays", "Ngưỡng số ngày từ 1 đến " + MAX_OVERDUE_DAYS);
         }
         if (level.enabled() && level.minOverdueAmount() == null && level.minOverdueDays() == null) {
-            errors.put(prefix + "enabled", "Muc dang bat phai co it nhat mot nguong (so tien hoac so ngay)");
+            errors.put(prefix + "enabled", "Mức đang bật phải có ít nhất một ngưỡng (số tiền hoặc số ngày)");
         }
     }
 
     private PlatformFeeConfig requirePolicy(UUID policyId) {
-        return configRepository.findById(policyId).orElseThrow(() -> ApiException.notFound("Khong tim thay chinh sach phi."));
+        return configRepository.findById(policyId).orElseThrow(() -> ApiException.notFound("Không tìm thấy chính sách phí."));
     }
 
     private static Map<String, Object> snapshot(PlatformFeeConfig config) {
@@ -271,27 +271,27 @@ public class AdminFeePolicyService {
     static FeeType validate(String name, String feeTypeValue, BigDecimal feeValue) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (name.length() < 2 || name.length() > 150) {
-            errors.put("name", "Ten chinh sach tu 2 den 150 ky tu");
+            errors.put("name", "Tên chính sách từ 2 đến 150 ký tự");
         }
         FeeType feeType = null;
         try {
             feeType = FeeType.from(feeTypeValue);
         } catch (IllegalArgumentException exception) {
-            errors.put("feeType", "Chi nhan percentage hoac fixed");
+            errors.put("feeType", "Chỉ nhận percentage hoặc fixed");
         }
         if (feeValue == null) {
-            errors.put("feeValue", "Vui long nhap gia tri phi");
+            errors.put("feeValue", "Vui lòng nhập giá trị phí");
         } else if (feeValue.signum() < 0) {
-            errors.put("feeValue", "Gia tri phi khong duoc am");
+            errors.put("feeValue", "Giá trị phí không được âm");
         } else if (feeValue.scale() > 2 && feeValue.stripTrailingZeros().scale() > 2) {
-            errors.put("feeValue", "Gia tri phi toi da 2 chu so thap phan");
+            errors.put("feeValue", "Giá trị phí tối đa 2 chữ số thập phân");
         } else if (feeType == FeeType.PERCENTAGE && feeValue.compareTo(new BigDecimal("100")) > 0) {
-            errors.put("feeValue", "Phi phan tram khong duoc vuot qua 100");
+            errors.put("feeValue", "Phí phần trăm không được vượt quá 100");
         } else if (feeType == FeeType.FIXED && feeValue.compareTo(MAX_FIXED_FEE) > 0) {
-            errors.put("feeValue", "Phi co dinh toi da 10.000.000 dong moi booking");
+            errors.put("feeValue", "Phí cố định tối đa 10.000.000 đồng mỗi booking");
         }
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thong tin chinh sach phi khong hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thông tin chính sách phí không hợp lệ.", errors);
         }
         return feeType;
     }

@@ -13,20 +13,20 @@ import java.util.UUID;
  */
 public record CreateBookingRequest(
 
-        @NotNull(message = "Thieu san con")
+        @NotNull(message = "Thiếu sân con")
         UUID courtId,
 
-        @NotNull(message = "Thieu gio bat dau")
-        @Future(message = "Gio bat dau phai o tuong lai")
+        @NotNull(message = "Thiếu giờ bắt đầu")
+        @Future(message = "Giờ bắt đầu phải ở tương lai")
         Instant startTime,
 
-        @NotNull(message = "Thieu thoi luong")
+        @NotNull(message = "Thiếu thời lượng")
         Integer durationMinutes,
 
-        @Size(max = 500, message = "Ghi chu toi da 500 ky tu")
+        @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
         String note,
 
-        @Size(max = 40, message = "Ma voucher toi da 40 ky tu")
+        @Size(max = 40, message = "Mã voucher tối đa 40 ký tự")
         String voucherCode,
 
         UUID partnerUserId) {

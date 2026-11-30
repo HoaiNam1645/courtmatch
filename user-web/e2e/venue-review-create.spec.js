@@ -77,7 +77,7 @@ test.describe.serial('2.3.77 player writes a venue review after playing', () => 
     runSql(`UPDATE bookings SET completed_at = now() - interval '8 days' WHERE id = '${late}'`)
     await page.getByTestId('review-star-3').click()
     await page.getByTestId('review-submit').click()
-    await expect(page.getByTestId('review-dialog')).toContainText('7 ngay')
+    await expect(page.getByTestId('review-dialog')).toContainText('7 ngày')
     await expect(page.getByTestId('review-dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('review-dialog')).toHaveCount(0)

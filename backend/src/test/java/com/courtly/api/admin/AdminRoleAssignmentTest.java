@@ -85,7 +85,7 @@ class AdminRoleAssignmentTest extends AdminApiTestBase {
     @DisplayName("Chi mot chu san: da co chu san thi tu choi, chua co thi gan duoc va tao ho so chu san; nguoi thu hai bi chan")
     void singleOwner() throws Exception {
         assign(adminToken, player.getId(), "owner").andExpect(status().isConflict())
-                .andExpect(jsonPath("$.fieldErrors.role").value("Da co mot tai khoan chu san"));
+                .andExpect(jsonPath("$.fieldErrors.role").value("Đã có một tài khoản chủ sân"));
 
         clearOwnerHolders();
         assign(adminToken, player.getId(), "owner").andExpect(status().isOk()).andExpect(jsonPath("$.roles", contains("owner", "player")));

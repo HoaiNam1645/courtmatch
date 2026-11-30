@@ -149,29 +149,29 @@ public class VoucherService {
     private Voucher findByCode(String code) {
         String clean = code == null ? "" : code.trim();
         if (clean.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui long nhap ma voucher.", Map.of("voucherCode", "Chua nhap ma voucher"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập mã voucher.", Map.of("voucherCode", "Chưa nhập mã voucher"));
         }
-        return voucherRepository.findByCode(clean).orElseThrow(() -> invalid("Ma voucher khong ton tai.", "Khong tim thay voucher"));
+        return voucherRepository.findByCode(clean).orElseThrow(() -> invalid("Mã voucher không tồn tại.", "Không tìm thấy voucher"));
     }
 
     private Application validate(Voucher voucher, UUID userId, BigDecimal total) {
         Instant now = Instant.now();
         if (!Voucher.ACTIVE.equals(voucher.getStatus()) || voucher.getValidFrom().isAfter(now) || !voucher.getValidUntil().isAfter(now)) {
-            throw invalid("Voucher khong con hieu luc.", "Voucher da het han hoac bi khoa");
+            throw invalid("Voucher không còn hiệu lực.", "Voucher đã hết hạn hoặc bị khóa");
         }
         if (redemptionRepository.existsByVoucherIdAndUserIdAndStatus(voucher.getId(), userId, VoucherRedemption.APPLIED)) {
-            throw invalid("Ban da dung voucher nay roi.", "Moi nguoi chi dung mot lan");
+            throw invalid("Bạn đã dùng voucher này rồi.", "Mỗi người chỉ dùng một lần");
         }
         if (voucher.getTotalLimit() != null
                 && redemptionRepository.countByVoucherIdAndStatus(voucher.getId(), VoucherRedemption.APPLIED) >= voucher.getTotalLimit()) {
-            throw invalid("Voucher da het luot su dung.", "Voucher het luot");
+            throw invalid("Voucher đã hết lượt sử dụng.", "Voucher hết lượt");
         }
         List<VoucherEligibilityService.Unmet> unmet = eligibilityService.unmet(voucher, eligibilityService.statsOf(userId));
         if (!unmet.isEmpty()) {
             Map<String, String> fields = new LinkedHashMap<>();
             unmet.forEach(item -> fields.put(item.code(), "Can " + item.required().stripTrailingZeros().toPlainString()
-                    + ", hien co " + item.actual().stripTrailingZeros().toPlainString()));
-            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Ban chua du dieu kien dung voucher nay.", fields);
+                    + ", hiện có " + item.actual().stripTrailingZeros().toPlainString()));
+            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Bạn chưa đủ điều kiện dùng voucher này.", fields);
         }
         BigDecimal discount = discountFor(voucher, total);
         return new Application(voucher, total, discount);

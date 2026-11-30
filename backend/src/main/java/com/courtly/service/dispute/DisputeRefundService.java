@@ -105,13 +105,13 @@ public class DisputeRefundService {
             Integer exists = jdbc.queryForObject("SELECT count(*) FROM booking_disputes d JOIN bookings b ON b.id = d.booking_id JOIN venues v ON v.id = b.venue_id WHERE d.id = ? AND (d.reporter_id = ? OR v.owner_id = ?)",
                     Integer.class, disputeId, userId, userId);
             if (exists == 0 && !isAdmin(userId)) {
-                throw ApiException.notFound("Khong tim thay bao cao.");
+                throw ApiException.notFound("Không tìm thấy báo cáo.");
             }
             return null;
         }
         boolean admin = isAdmin(userId);
         if (!admin && !userId.equals(row.reporterId()) && !userId.equals(row.ownerId())) {
-            throw ApiException.notFound("Khong tim thay bao cao.");
+            throw ApiException.notFound("Không tìm thấy báo cáo.");
         }
         return toResponse(row, userId, admin);
     }
@@ -126,7 +126,7 @@ public class DisputeRefundService {
                 Integer.class, bookingId, userId, userId);
         boolean admin = isAdmin(userId);
         if (participant == 0 && !admin) {
-            throw ApiException.notFound("Khong tim thay don dat san.");
+            throw ApiException.notFound("Không tìm thấy đơn đặt sân.");
         }
         Row row = load("r.booking_id = ? AND r.dispute_id IS NULL ORDER BY r.created_at DESC LIMIT 1", false, bookingId);
         return row == null ? null : toResponse(row, userId, admin);
@@ -163,20 +163,20 @@ public class DisputeRefundService {
     public DisputeRefundResponse ownerReport(UUID ownerId, UUID refundId, String note, MultipartFile file) {
         Row row = load("r.id = ?", true, refundId);
         if (row == null || !row.ownerId().equals(ownerId)) {
-            throw ApiException.notFound("Khong tim thay khoan hoan tien.");
+            throw ApiException.notFound("Không tìm thấy khoản hoàn tiền.");
         }
         if (!"awaiting_owner_refund".equals(row.status())) {
-            throw invalid("Khoan hoan tien nay khong con cho ban bao da hoan.");
+            throw invalid("Khoản hoàn tiền này không còn chờ bạn báo đã hoàn.");
         }
         String cleanNote = note == null || note.isBlank() ? null : note.trim();
         if (cleanNote != null && cleanNote.length() > MAX_TEXT) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chu qua dai.", Map.of("note", "Ghi chu toi da " + MAX_TEXT + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chu qua dai.", Map.of("note", "Ghi chú tối đa " + MAX_TEXT + " ký tự"));
         }
         if (file == null || file.isEmpty()) {
-            throw badImage("Hay dinh kem anh chung tu da hoan tien.");
+            throw badImage("Hãy đính kèm ảnh chứng từ đã hoàn tiền.");
         }
         if (file.getSize() > MAX_BYTES) {
-            throw badImage("Anh vuot qua dung luong toi da 5MB.");
+            throw badImage("Ảnh vượt quá dung lượng tối đa 5MB.");
         }
         byte[] bytes;
         try {
@@ -184,7 +184,7 @@ public class DisputeRefundService {
         } catch (IOException exception) {
             throw new UncheckedIOException(exception);
         }
-        String extension = VenueImageStorage.detectExtension(bytes).orElseThrow(() -> badImage("Chi nhan anh JPEG, PNG hoac WebP."));
+        String extension = VenueImageStorage.detectExtension(bytes).orElseThrow(() -> badImage("Chỉ nhận ảnh JPEG, PNG hoặc WebP."));
         String fileName = storage.store(folder(row), bytes, extension);
         if (row.proof() != null) {
             storage.delete(folder(row), row.proof());
@@ -202,10 +202,10 @@ public class DisputeRefundService {
     public DisputeRefundResponse playerConfirm(UUID userId, UUID refundId) {
         Row row = load("r.id = ?", true, refundId);
         if (row == null || !row.reporterId().equals(userId)) {
-            throw ApiException.notFound("Khong tim thay khoan hoan tien.");
+            throw ApiException.notFound("Không tìm thấy khoản hoàn tiền.");
         }
         if (!"owner_reported_refunded".equals(row.status())) {
-            throw invalid("Chi xac nhan duoc khi chu san da bao hoan tien.");
+            throw invalid("Chỉ xác nhận được khi chủ sân đã báo hoàn tiền.");
         }
         confirmCore(row, userRepository.findById(userId).orElse(null), false, null);
         return viewAfter(userId, row);
@@ -215,12 +215,12 @@ public class DisputeRefundService {
     public DisputeRefundResponse playerComplain(UUID userId, UUID refundId, String reason) {
         Row row = load("r.id = ?", true, refundId);
         if (row == null || !row.reporterId().equals(userId)) {
-            throw ApiException.notFound("Khong tim thay khoan hoan tien.");
+            throw ApiException.notFound("Không tìm thấy khoản hoàn tiền.");
         }
         if (!"owner_reported_refunded".equals(row.status())) {
-            throw invalid("Chi khieu nai duoc khi chu san da bao hoan tien.");
+            throw invalid("Chỉ khiếu nại được khi chủ sân đã báo hoàn tiền.");
         }
-        String clean = requireText(reason, "reason", "Ly do");
+        String clean = requireText(reason, "reason", "Lý do");
         jdbc.update("UPDATE refunds SET status = 'awaiting_owner_refund', player_complaint = ?, complained_at = now(), owner_reported_at = NULL WHERE id = ?",
                 clean, refundId);
         auditService.record(userRepository.findById(userId).orElse(null), "refund.player_complaint", "refunds", refundId,
@@ -234,10 +234,10 @@ public class DisputeRefundService {
         User admin = accessService.requirePermission(adminId, "refund.process");
         Row row = load("r.id = ?", true, refundId);
         if (row == null) {
-            throw ApiException.notFound("Khong tim thay khoan hoan tien.");
+            throw ApiException.notFound("Không tìm thấy khoản hoàn tiền.");
         }
         if ("confirmed".equals(row.status())) {
-            throw invalid("Khoan hoan tien nay da duoc xac nhan.");
+            throw invalid("Khoản hoàn tiền này đã được xác nhận.");
         }
         confirmCore(row, admin, false, requireText(note, "note", "Ghi chu"));
         return viewAfter(adminId, row);
@@ -265,12 +265,12 @@ public class DisputeRefundService {
         BigDecimal before = jdbc.queryForObject("SELECT coalesce(sum(amount), 0) FROM refunds WHERE payment_id = ? AND status = 'confirmed'",
                 BigDecimal.class, row.paymentId());
         BigDecimal after = before.add(row.amount());
-        String suffix = note == null ? "" : " | Xac nhan: " + note;
+        String suffix = note == null ? "" : " | Xác nhận: " + note;
         jdbc.update("UPDATE refunds SET status = 'confirmed', confirmed_by = ?, confirmed_at = now(), auto_confirmed = ?, reason = coalesce(reason, '') || ? WHERE id = ?",
                 actor == null ? null : actor.getId(), auto, suffix, row.id());
         jdbc.update("UPDATE payments SET status = ? WHERE id = ?", after.compareTo(paid) >= 0 ? "refunded" : "partially_refunded", row.paymentId());
         boolean adjusted = adminRefundService.applyDisputeRefund(actor, row.bookingId(), row.id(), row.amount(), paid, before,
-                row.disputeId() != null ? "Hoan tien theo bao cao " + row.disputeId() : "Hoan tien do nguoi choi huy booking " + row.bookingCode());
+                row.disputeId() != null ? "Hoàn tiền theo báo cáo " + row.disputeId() : "Hoàn tiền do người chơi hủy booking " + row.bookingCode());
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("status", "confirmed");
         data.put("auto", auto);
@@ -288,7 +288,7 @@ public class DisputeRefundService {
     public EvidenceFile proof(UUID userId, UUID refundId) {
         Row row = load("r.id = ?", false, refundId);
         if (row == null || row.proof() == null || (!userId.equals(row.reporterId()) && !userId.equals(row.ownerId()) && !isAdmin(userId))) {
-            throw ApiException.notFound("Khong tim thay chung tu.");
+            throw ApiException.notFound("Không tìm thấy chứng từ.");
         }
         return new EvidenceFile(storage.resolveExisting(folder(row), row.proof()), VenueImageStorage.contentTypeOf(row.proof()));
     }
@@ -299,8 +299,8 @@ public class DisputeRefundService {
     private static String requireText(String value, String field, String label) {
         String clean = value == null ? "" : value.trim();
         if (clean.length() < MIN_TEXT || clean.length() > MAX_TEXT) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, label + " khong hop le.",
-                    Map.of(field, label + " tu " + MIN_TEXT + " den " + MAX_TEXT + " ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, label + " không hợp lệ.",
+                    Map.of(field, label + " tu " + MIN_TEXT + " den " + MAX_TEXT + " ký tự"));
         }
         return clean;
     }

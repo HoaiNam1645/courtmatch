@@ -29,6 +29,6 @@ public enum MatchType implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho MatchType");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho MatchType");
     }
 }

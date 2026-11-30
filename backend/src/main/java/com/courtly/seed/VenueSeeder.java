@@ -214,7 +214,7 @@ public class VenueSeeder implements Seeder {
         block.setCourt(court);
         block.setStartTime(start);
         block.setEndTime(start.plus(4, ChronoUnit.HOURS));
-        block.setReason("Bao tri mat san dinh ky");
+        block.setReason("Bảo trì mặt sân định kỳ");
         block.setStatus(BlockStatus.ACTIVE);
         block.setCreatedBy(venue.getOwner());
         courtBlockRepository.save(block);

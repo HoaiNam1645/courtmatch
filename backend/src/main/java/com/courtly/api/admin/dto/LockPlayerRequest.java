@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Size;
 
 /** 2.3.31 - khoa nguoi choi, bat buoc co ly do. */
 public record LockPlayerRequest(
-        @NotBlank(message = "Vui long nhap ly do khoa")
-        @Size(min = 3, max = 500, message = "Ly do tu 3 den 500 ky tu")
+        @NotBlank(message = "Vui lòng nhập lý do khóa")
+        @Size(min = 3, max = 500, message = "Lý do từ 3 đến 500 ký tự")
         String reason) {
 
     public LockPlayerRequest {

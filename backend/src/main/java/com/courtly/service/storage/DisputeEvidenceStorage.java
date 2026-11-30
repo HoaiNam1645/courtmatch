@@ -37,7 +37,7 @@ public class DisputeEvidenceStorage {
             Files.createDirectories(target.getParent());
             Files.write(target, bytes);
         } catch (IOException exception) {
-            throw new UncheckedIOException("Khong luu duoc anh bang chung", exception);
+            throw new UncheckedIOException("Không lưu được ảnh bằng chứng", exception);
         }
         return fileName;
     }
@@ -57,11 +57,11 @@ public class DisputeEvidenceStorage {
     /** 404 cho moi ten file khong hop le hoac khong ton tai. */
     public Path resolveExisting(UUID disputeId, String fileName) {
         if (fileName == null || !FILE_NAME.matcher(fileName).matches()) {
-            throw ApiException.notFound("Khong tim thay anh bang chung.");
+            throw ApiException.notFound("Không tìm thấy ảnh bằng chứng.");
         }
         Path file = disputeDir(disputeId).resolve(fileName).normalize();
         if (!file.startsWith(root) || !Files.isRegularFile(file)) {
-            throw ApiException.notFound("Khong tim thay anh bang chung.");
+            throw ApiException.notFound("Không tìm thấy ảnh bằng chứng.");
         }
         return file;
     }

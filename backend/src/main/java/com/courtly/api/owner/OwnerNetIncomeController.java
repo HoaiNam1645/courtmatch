@@ -32,10 +32,10 @@ public class OwnerNetIncomeController {
             @RequestParam(required = false) UUID venueId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-            @RequestParam(defaultValue = "0") @Min(value = 0, message = "So trang bat dau tu 0") int page,
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang bắt đầu từ 0") int page,
             @RequestParam(defaultValue = "20")
-            @Min(value = 1, message = "Kich thuoc trang tu 1 den 100")
-            @Max(value = 100, message = "Kich thuoc trang tu 1 den 100") int size) {
+            @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
         return ResponseEntity.ok(netIncomeService.list(OwnerVenueController.ownerId(jwt), venueId, from, to, page, size));
     }
 }

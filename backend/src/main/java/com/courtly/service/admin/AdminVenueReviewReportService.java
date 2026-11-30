@@ -104,7 +104,7 @@ public class AdminVenueReviewReportService {
         Report report = requireReport(reportId);
         requireNotInvolved(admin, report);
         if (report.getStatus() != ReportStatus.PENDING) {
-            throw AdminReportSupport.stateInvalid("Chi nhan xu ly duoc bao cao dang cho xu ly.");
+            throw AdminReportSupport.stateInvalid("Chỉ nhận xử lý được báo cáo đang chờ xử lý.");
         }
         report.setStatus(ReportStatus.REVIEWING);
         report.setHandledBy(admin);
@@ -122,7 +122,7 @@ public class AdminVenueReviewReportService {
         requireConcludable(admin, report);
         String cleanNote = AdminReportSupport.cleanNote(note);
         VenueReview review = reviewRepository.findWithPeopleById(report.getTargetId()).orElseThrow(
-                () -> AdminReportSupport.stateInvalid("Danh gia khong con ton tai nen khong the an."));
+                () -> AdminReportSupport.stateInvalid("Đánh giá không còn tồn tại nên không thể ẩn."));
 
         ReviewStatus before = review.getStatus();
         boolean changed = before != ReviewStatus.HIDDEN;
@@ -177,9 +177,9 @@ public class AdminVenueReviewReportService {
         requireNotInvolved(admin, report);
         String cleanNote = AdminReportSupport.cleanNote(note);
         VenueReview review = reviewRepository.findWithPeopleById(report.getTargetId()).orElseThrow(
-                () -> AdminReportSupport.stateInvalid("Danh gia khong con ton tai nen khong the khoi phuc."));
+                () -> AdminReportSupport.stateInvalid("Đánh giá không còn tồn tại nên không thể khôi phục."));
         if (review.getStatus() != ReviewStatus.HIDDEN) {
-            throw AdminReportSupport.stateInvalid("Danh gia khong o trang thai bi an.");
+            throw AdminReportSupport.stateInvalid("Đánh giá không ở trạng thái bị ẩn.");
         }
         review.setStatus(ReviewStatus.VISIBLE);
         reviewRepository.saveAndFlush(review);
@@ -202,15 +202,15 @@ public class AdminVenueReviewReportService {
         requireNotInvolved(admin, report);
         if (report.getStatus() != ReportStatus.REVIEWING) {
             throw AdminReportSupport.stateInvalid(report.getStatus() == ReportStatus.PENDING
-                    ? "Hay nhan xu ly bao cao truoc khi ket luan."
-                    : "Bao cao da duoc ket luan, khong the thay doi.");
+                    ? "Hãy nhận xử lý báo cáo trước khi kết luận."
+                    : "Báo cáo đã được kết luận, không thể thay đổi.");
         }
     }
 
     /** Khong xu ly bao cao ve danh gia ma minh la mot ben (nguoi viet hoac chu san cua san). */
     private void requireNotInvolved(User admin, Report report) {
         if (isInvolved(admin, reviewRepository.findWithPeopleById(report.getTargetId()).orElse(null))) {
-            throw AdminReportSupport.stateInvalid("Ban la mot ben cua danh gia nay nen khong the xu ly bao cao.");
+            throw AdminReportSupport.stateInvalid("Bạn là một bên của đánh giá này nên không thể xử lý báo cáo.");
         }
     }
 
@@ -221,9 +221,9 @@ public class AdminVenueReviewReportService {
 
     private Report requireReport(UUID reportId) {
         Report report = reportQueries.findDetailById(reportId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         if (report.getTargetType() != ReportTargetType.VENUE_REVIEW) {
-            throw ApiException.notFound("Khong tim thay bao cao.");
+            throw ApiException.notFound("Không tìm thấy báo cáo.");
         }
         return report;
     }
@@ -276,8 +276,8 @@ public class AdminVenueReviewReportService {
         try {
             return ReviewStatus.from(value);
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai danh gia khong hop le.",
-                    Map.of("reviewStatus", "Chi nhan all, visible, hidden hoac reported"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái đánh giá không hợp lệ.",
+                    Map.of("reviewStatus", "Chỉ nhận all, visible, hidden hoặc reported"));
         }
     }
 }

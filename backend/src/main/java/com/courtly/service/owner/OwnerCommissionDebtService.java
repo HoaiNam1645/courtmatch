@@ -129,8 +129,8 @@ public class OwnerCommissionDebtService {
     @Transactional(readOnly = true)
     public DebtBookingListResponse listBookings(UUID ownerId, UUID venueId, String bucket, int page, int size) {
         if (!List.of("all", "overdue", "upcoming").contains(bucket)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nhom cong no khong hop le.",
-                    Map.of("bucket", "Chi nhan all, overdue hoac upcoming"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nhóm công nợ không hợp lệ.",
+                    Map.of("bucket", "Chỉ nhận all, overdue hoặc upcoming"));
         }
         List<UUID> venueIds;
         if (venueId == null) {

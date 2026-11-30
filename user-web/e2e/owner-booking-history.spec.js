@@ -92,7 +92,7 @@ test.describe.serial('2.3.15 owner views booking history', () => {
     await expect(drawer).toHaveCount(0)
 
     await page.getByRole('button', { name: `Xem chi tiết ${codes.rejected}` }).click()
-    await expect(page.getByTestId('booking-drawer')).toContainText('Lý do từ chối: San dang bao tri hoac sua chua: Thay lưới')
+    await expect(page.getByTestId('booking-drawer')).toContainText('Lý do từ chối: Sân đang bảo trì hoặc sửa chữa: Thay lưới')
     await expect(page.getByTestId('booking-drawer')).toContainText('Chưa có thanh toán')
     assertNoErrors()
   })

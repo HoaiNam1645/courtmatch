@@ -24,13 +24,13 @@ public class OwnedVenueLookup {
     public Venue requireVenue(UUID ownerId, UUID venueId) {
         return venueRepository.findById(venueId)
                 .filter(venue -> venue.getOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân này."));
     }
 
     public Court requireCourt(UUID ownerId, UUID venueId, UUID courtId) {
         Venue venue = requireVenue(ownerId, venueId);
         return courtRepository.findById(courtId)
                 .filter(court -> court.getVenue().getId().equals(venue.getId()))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay san con nay."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy sân con này."));
     }
 }

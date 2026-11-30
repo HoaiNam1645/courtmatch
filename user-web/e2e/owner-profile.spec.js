@@ -64,7 +64,7 @@ test.describe.serial('2.3.2 owner profile', () => {
     const conflict = page.waitForResponse((response) => response.url().endsWith('/api/v1/owner/profile') && response.request().method() === 'PUT')
     await page.getByRole('button', { name: 'Lưu hồ sơ' }).click()
     expect((await conflict).status()).toBe(409)
-    await expect(page.getByText('So dien thoai da ton tai')).toBeVisible()
+    await expect(page.getByText('Số điện thoại đã tồn tại')).toBeVisible()
     await expect(page.locator('[name="phone"]')).toHaveValue('0901000001')
     assertNoErrors()
   })

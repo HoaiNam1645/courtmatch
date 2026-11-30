@@ -51,7 +51,7 @@ test.describe.serial('2.3.1 owner login with an admin-issued account', () => {
     const rejected = page.waitForResponse((response) => response.url().endsWith('/api/v1/owner/account/password'))
     await page.getByRole('button', { name: 'Lưu mật khẩu mới' }).click()
     expect((await rejected).status()).toBe(400)
-    await expect(page.getByText('Mat khau hien tai khong dung', { exact: true })).toBeVisible()
+    await expect(page.getByText('Mật khẩu hiện tại không đúng', { exact: true })).toBeVisible()
 
     await page.locator('[name="currentPassword"]').fill(TEMP_PASSWORD)
     const accepted = page.waitForResponse((response) => response.url().endsWith('/api/v1/owner/account/password'))
@@ -78,7 +78,7 @@ test.describe.serial('2.3.1 owner login with an admin-issued account', () => {
   test('a locked owner account cannot sign in', async ({ page }) => {
     runSql(`UPDATE users SET status = 'banned' WHERE email = '${TEMP_OWNER_EMAIL}'`)
     await loginThroughForm(page, TEMP_OWNER_EMAIL, NEW_PASSWORD)
-    await expect(page.getByRole('alert')).toHaveText('Tai khoan dang bi khoa.')
+    await expect(page.getByRole('alert')).toContainText('Tài khoản đang bị khóa.')
     await expect(page).toHaveURL('/login')
   })
 })

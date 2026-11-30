@@ -11,11 +11,11 @@ import jakarta.validation.constraints.Size;
  */
 public record RejectBookingRequestRequest(
 
-        @NotBlank(message = "Vui long chon ly do tu choi")
-        @Size(max = 50, message = "Ma ly do khong hop le")
+        @NotBlank(message = "Vui lòng chọn lý do từ chối")
+        @Size(max = 50, message = "Mã lý do không hợp lệ")
         String reasonCode,
 
-        @Size(max = 500, message = "Ghi chu toi da 500 ky tu")
+        @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
         String note) {
 
     public RejectBookingRequestRequest {

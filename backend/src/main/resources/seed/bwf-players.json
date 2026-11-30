@@ -34,7 +34,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.073082,
      "longitude": 108.189593,
      "radiusKm": 10
@@ -80,7 +80,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.079631,
      "longitude": 108.147374,
      "radiusKm": 10
@@ -126,7 +126,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.054649,
      "longitude": 108.181925,
      "radiusKm": 10
@@ -177,7 +177,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.012484,
      "longitude": 108.250685,
      "radiusKm": 3
@@ -223,7 +223,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.017144,
      "longitude": 108.197862,
      "radiusKm": 10
@@ -274,7 +274,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.022807,
      "longitude": 108.190291,
      "radiusKm": 3
@@ -320,7 +320,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.066851,
      "longitude": 108.216167,
      "radiusKm": 3
@@ -361,7 +361,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.059285,
      "longitude": 108.216091,
      "radiusKm": 10
@@ -412,7 +412,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.081603,
      "longitude": 108.228017,
      "radiusKm": 3
@@ -463,7 +463,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.057796,
      "longitude": 108.19151,
      "radiusKm": 7
@@ -509,7 +509,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.081395,
      "longitude": 108.230437,
      "radiusKm": 5
@@ -555,7 +555,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.058535,
      "longitude": 108.182009,
      "radiusKm": 10
@@ -601,7 +601,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.000611,
      "longitude": 108.246634,
      "radiusKm": 7
@@ -647,7 +647,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070831,
      "longitude": 108.227284,
      "radiusKm": 5
@@ -693,7 +693,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.066628,
      "longitude": 108.234414,
      "radiusKm": 7
@@ -744,7 +744,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070263,
      "longitude": 108.233286,
      "radiusKm": 3
@@ -790,7 +790,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.053768,
      "longitude": 108.234308,
      "radiusKm": 7
@@ -836,7 +836,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.069383,
      "longitude": 108.225352,
      "radiusKm": 10
@@ -877,7 +877,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.065217,
      "longitude": 108.222521,
      "radiusKm": 3
@@ -923,7 +923,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.076368,
      "longitude": 108.19278,
      "radiusKm": 3
@@ -969,7 +969,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.071759,
      "longitude": 108.177755,
      "radiusKm": 10
@@ -1020,7 +1020,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.084097,
      "longitude": 108.230065,
      "radiusKm": 5
@@ -1061,7 +1061,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.061148,
      "longitude": 108.195153,
      "radiusKm": 5
@@ -1107,7 +1107,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 15.994184,
      "longitude": 108.242143,
      "radiusKm": 10
@@ -1153,7 +1153,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.068668,
      "longitude": 108.153766,
      "radiusKm": 3
@@ -1194,7 +1194,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.006436,
      "longitude": 108.260007,
      "radiusKm": 3
@@ -1240,7 +1240,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 15.993926,
      "longitude": 108.242681,
      "radiusKm": 5
@@ -1281,7 +1281,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056645,
      "longitude": 108.19646,
      "radiusKm": 7
@@ -1327,7 +1327,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.060181,
      "longitude": 108.215738,
      "radiusKm": 7
@@ -1378,7 +1378,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.06888,
      "longitude": 108.22178,
      "radiusKm": 10
@@ -1429,7 +1429,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.016767,
      "longitude": 108.200019,
      "radiusKm": 3
@@ -1470,7 +1470,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056715,
      "longitude": 108.188614,
      "radiusKm": 7
@@ -1516,7 +1516,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.06673,
      "longitude": 108.193425,
      "radiusKm": 7
@@ -1562,7 +1562,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.021927,
      "longitude": 108.208673,
      "radiusKm": 10
@@ -1608,7 +1608,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.067182,
      "longitude": 108.180116,
      "radiusKm": 5
@@ -1654,7 +1654,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.080938,
      "longitude": 108.15919,
      "radiusKm": 10
@@ -1695,7 +1695,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.068959,
      "longitude": 108.186024,
      "radiusKm": 3
@@ -1741,7 +1741,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.083789,
      "longitude": 108.146693,
      "radiusKm": 10
@@ -1792,7 +1792,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.053723,
      "longitude": 108.213424,
      "radiusKm": 5
@@ -1838,7 +1838,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.067795,
      "longitude": 108.182936,
      "radiusKm": 7
@@ -1879,7 +1879,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.066808,
      "longitude": 108.22703,
      "radiusKm": 10
@@ -1930,7 +1930,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.011827,
      "longitude": 108.258726,
      "radiusKm": 3
@@ -1981,7 +1981,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.010792,
      "longitude": 108.203311,
      "radiusKm": 3
@@ -2027,7 +2027,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.079545,
      "longitude": 108.244477,
      "radiusKm": 10
@@ -2073,7 +2073,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.070405,
      "longitude": 108.159274,
      "radiusKm": 10
@@ -2119,7 +2119,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.051229,
      "longitude": 108.21741,
      "radiusKm": 5
@@ -2165,7 +2165,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.013661,
      "longitude": 108.257817,
      "radiusKm": 10
@@ -2211,7 +2211,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.010145,
      "longitude": 108.257992,
      "radiusKm": 7
@@ -2262,7 +2262,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.009449,
      "longitude": 108.189732,
      "radiusKm": 7
@@ -2313,7 +2313,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.08448,
      "longitude": 108.14411,
      "radiusKm": 5
@@ -2354,7 +2354,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 15.999637,
      "longitude": 108.249179,
      "radiusKm": 7
@@ -2395,7 +2395,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.057844,
      "longitude": 108.188845,
      "radiusKm": 3
@@ -2441,7 +2441,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.06523,
      "longitude": 108.180632,
      "radiusKm": 10
@@ -2487,7 +2487,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.002992,
      "longitude": 108.257094,
      "radiusKm": 5
@@ -2533,7 +2533,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 15.999031,
      "longitude": 108.25067,
      "radiusKm": 10
@@ -2579,7 +2579,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.071497,
      "longitude": 108.154742,
      "radiusKm": 3
@@ -2630,7 +2630,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.072357,
      "longitude": 108.19082,
      "radiusKm": 5
@@ -2676,7 +2676,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.059032,
      "longitude": 108.194403,
      "radiusKm": 3
@@ -2717,7 +2717,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052622,
      "longitude": 108.212712,
      "radiusKm": 10
@@ -2758,7 +2758,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.072911,
      "longitude": 108.241991,
      "radiusKm": 7
@@ -2809,7 +2809,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.070156,
      "longitude": 108.154105,
      "radiusKm": 3
@@ -2850,7 +2850,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.058358,
      "longitude": 108.190016,
      "radiusKm": 10
@@ -2891,7 +2891,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.067274,
      "longitude": 108.231149,
      "radiusKm": 7
@@ -2932,7 +2932,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.088779,
      "longitude": 108.228006,
      "radiusKm": 5
@@ -2973,7 +2973,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.066478,
      "longitude": 108.144697,
      "radiusKm": 3
@@ -3019,7 +3019,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 15.993656,
      "longitude": 108.257689,
      "radiusKm": 3
@@ -3065,7 +3065,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.064628,
      "longitude": 108.176393,
      "radiusKm": 7
@@ -3111,7 +3111,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.074933,
      "longitude": 108.243339,
      "radiusKm": 5
@@ -3157,7 +3157,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.003492,
      "longitude": 108.246667,
      "radiusKm": 3
@@ -3203,7 +3203,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.014431,
      "longitude": 108.259834,
      "radiusKm": 10
@@ -3249,7 +3249,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.005033,
      "longitude": 108.246596,
      "radiusKm": 7
@@ -3295,7 +3295,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.075421,
      "longitude": 108.141784,
      "radiusKm": 3
@@ -3341,7 +3341,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.05088,
      "longitude": 108.220945,
      "radiusKm": 10
@@ -3382,7 +3382,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.053411,
      "longitude": 108.215437,
      "radiusKm": 7
@@ -3428,7 +3428,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070384,
      "longitude": 108.221402,
      "radiusKm": 3
@@ -3474,7 +3474,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.070443,
      "longitude": 108.194594,
      "radiusKm": 7
@@ -3520,7 +3520,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.05293,
      "longitude": 108.21527,
      "radiusKm": 5
@@ -3566,7 +3566,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.080849,
      "longitude": 108.232821,
      "radiusKm": 7
@@ -3612,7 +3612,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.051979,
      "longitude": 108.228941,
      "radiusKm": 7
@@ -3653,7 +3653,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.075959,
      "longitude": 108.1755,
      "radiusKm": 3
@@ -3699,7 +3699,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.068649,
      "longitude": 108.213329,
      "radiusKm": 5
@@ -3745,7 +3745,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.063829,
      "longitude": 108.233088,
      "radiusKm": 7
@@ -3786,7 +3786,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.068031,
      "longitude": 108.217268,
      "radiusKm": 3
@@ -3832,7 +3832,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.071956,
      "longitude": 108.142921,
      "radiusKm": 7
@@ -3873,7 +3873,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.060561,
      "longitude": 108.221729,
      "radiusKm": 10
@@ -3919,7 +3919,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.078144,
      "longitude": 108.145094,
      "radiusKm": 5
@@ -3965,7 +3965,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.068196,
      "longitude": 108.217678,
      "radiusKm": 5
@@ -4011,7 +4011,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.074666,
      "longitude": 108.148846,
      "radiusKm": 10
@@ -4057,7 +4057,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.066706,
      "longitude": 108.176233,
      "radiusKm": 5
@@ -4103,7 +4103,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.054824,
      "longitude": 108.177456,
      "radiusKm": 3
@@ -4149,7 +4149,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.088992,
      "longitude": 108.238618,
      "radiusKm": 3
@@ -4200,7 +4200,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.062121,
      "longitude": 108.176412,
      "radiusKm": 3
@@ -4246,7 +4246,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.000449,
      "longitude": 108.26296,
      "radiusKm": 7
@@ -4292,7 +4292,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.067335,
      "longitude": 108.225575,
      "radiusKm": 3
@@ -4338,7 +4338,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.018688,
      "longitude": 108.210393,
      "radiusKm": 3
@@ -4379,7 +4379,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.061169,
      "longitude": 108.180061,
      "radiusKm": 7
@@ -4420,7 +4420,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.057176,
      "longitude": 108.188826,
      "radiusKm": 3
@@ -4471,7 +4471,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.057845,
      "longitude": 108.212708,
      "radiusKm": 7
@@ -4517,7 +4517,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.025008,
      "longitude": 108.195815,
      "radiusKm": 5
@@ -4563,7 +4563,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052877,
      "longitude": 108.215767,
      "radiusKm": 7
@@ -4609,7 +4609,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.078621,
      "longitude": 108.244952,
      "radiusKm": 10
@@ -4655,7 +4655,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.068937,
      "longitude": 108.234358,
      "radiusKm": 7
@@ -4696,7 +4696,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.064336,
      "longitude": 108.148509,
      "radiusKm": 10
@@ -4737,7 +4737,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.090655,
      "longitude": 108.228253,
      "radiusKm": 5
@@ -4783,7 +4783,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.012759,
      "longitude": 108.197695,
      "radiusKm": 3
@@ -4829,7 +4829,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.057088,
      "longitude": 108.221185,
      "radiusKm": 10
@@ -4875,7 +4875,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.016703,
      "longitude": 108.207606,
      "radiusKm": 7
@@ -4921,7 +4921,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052807,
      "longitude": 108.214686,
      "radiusKm": 7
@@ -4967,7 +4967,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.062638,
      "longitude": 108.188121,
      "radiusKm": 10
@@ -5018,7 +5018,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.065824,
      "longitude": 108.195233,
      "radiusKm": 3
@@ -5064,7 +5064,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.01328,
      "longitude": 108.202607,
      "radiusKm": 10
@@ -5110,7 +5110,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.066943,
      "longitude": 108.180613,
      "radiusKm": 10
@@ -5151,7 +5151,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.076057,
      "longitude": 108.177212,
      "radiusKm": 3
@@ -5197,7 +5197,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.05073,
      "longitude": 108.225396,
      "radiusKm": 3
@@ -5243,7 +5243,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.057271,
      "longitude": 108.189202,
      "radiusKm": 3
@@ -5289,7 +5289,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.075762,
      "longitude": 108.182994,
      "radiusKm": 10
@@ -5335,7 +5335,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.021486,
      "longitude": 108.209055,
      "radiusKm": 10
@@ -5386,7 +5386,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.054355,
      "longitude": 108.217486,
      "radiusKm": 7
@@ -5432,7 +5432,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.070056,
      "longitude": 108.176847,
      "radiusKm": 10
@@ -5478,7 +5478,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.074924,
      "longitude": 108.148326,
      "radiusKm": 7
@@ -5519,7 +5519,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.061759,
      "longitude": 108.181837,
      "radiusKm": 3
@@ -5565,7 +5565,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.06119,
      "longitude": 108.188282,
      "radiusKm": 5
@@ -5611,7 +5611,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.009997,
      "longitude": 108.244279,
      "radiusKm": 7
@@ -5662,7 +5662,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.093403,
      "longitude": 108.237966,
      "radiusKm": 7
@@ -5713,7 +5713,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.071769,
      "longitude": 108.183245,
      "radiusKm": 7
@@ -5759,7 +5759,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.081308,
      "longitude": 108.243047,
      "radiusKm": 10
@@ -5810,7 +5810,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056702,
      "longitude": 108.193219,
      "radiusKm": 3
@@ -5856,7 +5856,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.058867,
      "longitude": 108.212862,
      "radiusKm": 3
@@ -5902,7 +5902,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052453,
      "longitude": 108.21686,
      "radiusKm": 7
@@ -5943,7 +5943,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.066502,
      "longitude": 108.226915,
      "radiusKm": 3
@@ -5989,7 +5989,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.069702,
      "longitude": 108.225453,
      "radiusKm": 7
@@ -6035,7 +6035,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.070169,
      "longitude": 108.15549,
      "radiusKm": 3
@@ -6086,7 +6086,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.072573,
      "longitude": 108.156709,
      "radiusKm": 3
@@ -6132,7 +6132,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.009763,
      "longitude": 108.246111,
      "radiusKm": 10
@@ -6178,7 +6178,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.085463,
      "longitude": 108.240883,
      "radiusKm": 5
@@ -6224,7 +6224,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070757,
      "longitude": 108.224729,
      "radiusKm": 10
@@ -6270,7 +6270,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.088207,
      "longitude": 108.236936,
      "radiusKm": 3
@@ -6321,7 +6321,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.05003,
      "longitude": 108.233073,
      "radiusKm": 3
@@ -6367,7 +6367,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.0658,
      "longitude": 108.195039,
      "radiusKm": 10
@@ -6413,7 +6413,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.064564,
      "longitude": 108.233706,
      "radiusKm": 7
@@ -6459,7 +6459,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.02431,
      "longitude": 108.204431,
      "radiusKm": 5
@@ -6500,7 +6500,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.077943,
      "longitude": 108.243053,
      "radiusKm": 5
@@ -6546,7 +6546,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056766,
      "longitude": 108.18677,
      "radiusKm": 5
@@ -6597,7 +6597,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056771,
      "longitude": 108.179898,
      "radiusKm": 10
@@ -6638,7 +6638,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.054683,
      "longitude": 108.188046,
      "radiusKm": 3
@@ -6679,7 +6679,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.087091,
      "longitude": 108.239159,
      "radiusKm": 10
@@ -6725,7 +6725,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.06921,
      "longitude": 108.158782,
      "radiusKm": 5
@@ -6771,7 +6771,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.073826,
      "longitude": 108.189226,
      "radiusKm": 10
@@ -6817,7 +6817,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.075056,
      "longitude": 108.176393,
      "radiusKm": 5
@@ -6863,7 +6863,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.014606,
      "longitude": 108.248229,
      "radiusKm": 3
@@ -6909,7 +6909,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070668,
      "longitude": 108.220058,
      "radiusKm": 3
@@ -6960,7 +6960,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.024784,
      "longitude": 108.190223,
      "radiusKm": 10
@@ -7011,7 +7011,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.053991,
      "longitude": 108.233611,
      "radiusKm": 10
@@ -7057,7 +7057,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.092409,
      "longitude": 108.23666,
      "radiusKm": 7
@@ -7103,7 +7103,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.027924,
      "longitude": 108.193608,
      "radiusKm": 10
@@ -7149,7 +7149,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052878,
      "longitude": 108.216641,
      "radiusKm": 5
@@ -7195,7 +7195,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.061944,
      "longitude": 108.18023,
      "radiusKm": 10
@@ -7241,7 +7241,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.072389,
      "longitude": 108.176626,
      "radiusKm": 5
@@ -7287,7 +7287,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.088193,
      "longitude": 108.242162,
      "radiusKm": 3
@@ -7333,7 +7333,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.060068,
      "longitude": 108.227487,
      "radiusKm": 10
@@ -7379,7 +7379,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.01117,
      "longitude": 108.247516,
      "radiusKm": 7
@@ -7425,7 +7425,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.054967,
      "longitude": 108.221401,
      "radiusKm": 10
@@ -7471,7 +7471,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.059465,
      "longitude": 108.190549,
      "radiusKm": 7
@@ -7517,7 +7517,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.058181,
      "longitude": 108.220504,
      "radiusKm": 3
@@ -7568,7 +7568,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.055013,
      "longitude": 108.196553,
      "radiusKm": 10
@@ -7614,7 +7614,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.085866,
      "longitude": 108.240267,
      "radiusKm": 10
@@ -7655,7 +7655,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.052418,
      "longitude": 108.223849,
      "radiusKm": 5
@@ -7701,7 +7701,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.057062,
      "longitude": 108.225797,
      "radiusKm": 5
@@ -7742,7 +7742,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.002914,
      "longitude": 108.262944,
      "radiusKm": 3
@@ -7788,7 +7788,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.079013,
      "longitude": 108.13984,
      "radiusKm": 3
@@ -7834,7 +7834,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.07244,
      "longitude": 108.154726,
      "radiusKm": 5
@@ -7875,7 +7875,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.089164,
      "longitude": 108.241876,
      "radiusKm": 5
@@ -7916,7 +7916,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.073592,
      "longitude": 108.186299,
      "radiusKm": 10
@@ -7962,7 +7962,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.056542,
      "longitude": 108.187938,
      "radiusKm": 10
@@ -8003,7 +8003,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.057732,
      "longitude": 108.219194,
      "radiusKm": 7
@@ -8049,7 +8049,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.070421,
      "longitude": 108.225877,
      "radiusKm": 3
@@ -8095,7 +8095,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.0165,
      "longitude": 108.205531,
      "radiusKm": 10
@@ -8146,7 +8146,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.065666,
      "longitude": 108.217522,
      "radiusKm": 10
@@ -8192,7 +8192,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.089214,
      "longitude": 108.227474,
      "radiusKm": 5
@@ -8233,7 +8233,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Son Tra",
+     "district": "Sơn Trà",
      "latitude": 16.078533,
      "longitude": 108.247877,
      "radiusKm": 10
@@ -8274,7 +8274,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Ngu Hanh Son",
+     "district": "Ngũ Hành Sơn",
      "latitude": 16.002846,
      "longitude": 108.242814,
      "radiusKm": 3
@@ -8320,7 +8320,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.070199,
      "longitude": 108.196444,
      "radiusKm": 10
@@ -8366,7 +8366,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Hai Chau",
+     "district": "Hải Châu",
      "latitude": 16.065798,
      "longitude": 108.222382,
      "radiusKm": 7
@@ -8412,7 +8412,7 @@
    "profile": {
     "playingStyle": "defensive",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.016897,
      "longitude": 108.195014,
      "radiusKm": 7
@@ -8458,7 +8458,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Cam Le",
+     "district": "Cẩm Lệ",
      "latitude": 16.014469,
      "longitude": 108.20249,
      "radiusKm": 10
@@ -8504,7 +8504,7 @@
    "profile": {
     "playingStyle": "attacking",
     "location": {
-     "district": "Lien Chieu",
+     "district": "Liên Chiểu",
      "latitude": 16.067297,
      "longitude": 108.159417,
      "radiusKm": 5
@@ -8545,7 +8545,7 @@
    "profile": {
     "playingStyle": "balanced",
     "location": {
-     "district": "Thanh Khe",
+     "district": "Thanh Khê",
      "latitude": 16.069734,
      "longitude": 108.181511,
      "radiusKm": 5

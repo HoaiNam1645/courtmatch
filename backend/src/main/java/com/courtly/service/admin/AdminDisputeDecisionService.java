@@ -57,10 +57,10 @@ public class AdminDisputeDecisionService {
     public Detail reject(UUID adminId, UUID disputeId, String note) {
         User admin = accessService.requirePermission(adminId, AdminDisputeService.PERMISSION);
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         String cleanNote = requireNote(note);
         if (!"reviewing".equals(dispute.getStatus())) {
-            throw invalid("Chi quyet dinh duoc bao cao dang cho quan tri vien xu ly.");
+            throw invalid("Chỉ quyết định được báo cáo đang chờ quản trị viên xử lý.");
         }
         boolean refundRequested = dispute.isRefundRequested();
         dispute.setStatus("rejected");
@@ -69,7 +69,7 @@ public class AdminDisputeDecisionService {
         dispute.setHandledBy(admin);
         dispute.setHandledAt(Instant.now());
         disputeRepository.saveAndFlush(dispute);
-        commissionService.restore(dispute.getBooking().getId(), disputeId, "Bao cao bi bac bo");
+        commissionService.restore(dispute.getBooking().getId(), disputeId, "Báo cáo bị bác bỏ");
         auditService.record(admin, "dispute.reject", "booking_disputes", disputeId,
                 Map.of("status", "reviewing"),
                 Map.of("status", "rejected", "resolution", dispute.getResolution(), "note", cleanNote,
@@ -81,8 +81,8 @@ public class AdminDisputeDecisionService {
     private static String requireNote(String note) {
         String clean = note == null ? "" : note.trim();
         if (clean.length() < 5 || clean.length() > 1000) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chu quyet dinh khong hop le.",
-                    Map.of("note", "Ghi chu tu 5 den 1000 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chú quyết định không hợp lệ.",
+                    Map.of("note", "Ghi chú từ 5 đến 1000 ký tự"));
         }
         return clean;
     }
@@ -90,23 +90,23 @@ public class AdminDisputeDecisionService {
     private Detail refund(UUID adminId, UUID disputeId, String note, boolean full) {
         User admin = accessService.requirePermission(adminId, AdminDisputeService.PERMISSION);
         BookingDispute dispute = disputeRepository.findByIdForUpdate(disputeId)
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay bao cao."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy báo cáo."));
         String cleanNote = note == null ? "" : note.trim();
         if (cleanNote.length() < 5 || cleanNote.length() > 1000) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chu quyet dinh khong hop le.",
-                    Map.of("note", "Ghi chu tu 5 den 1000 ky tu"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ghi chú quyết định không hợp lệ.",
+                    Map.of("note", "Ghi chú từ 5 đến 1000 ký tự"));
         }
         if (!"reviewing".equals(dispute.getStatus())) {
-            throw invalid("Chi quyet dinh duoc bao cao dang cho quan tri vien xu ly.");
+            throw invalid("Chỉ quyết định được báo cáo đang chờ quản trị viên xử lý.");
         }
         if (!dispute.isRefundRequested() || dispute.getRequestedRefundAmount() == null) {
-            throw invalid("Bao cao nay khong co yeu cau hoan tien.");
+            throw invalid("Báo cáo này không có yêu cầu hoàn tiền.");
         }
         UUID bookingId = dispute.getBooking().getId();
         List<UUID> payments = jdbc.query("SELECT id FROM payments WHERE booking_id = ? AND status IN ('confirmed', 'partially_refunded') ORDER BY created_at DESC FOR UPDATE",
                 (rs, row) -> rs.getObject("id", UUID.class), bookingId);
         if (payments.isEmpty()) {
-            throw invalid("Don chua co khoan thanh toan duoc chu san xac nhan nen khong the hoan tien.");
+            throw invalid("Đơn chưa có khoản thanh toán được chủ sân xác nhận nên không thể hoàn tiền.");
         }
         BigDecimal paid = jdbc.queryForObject("SELECT COALESCE(sum(amount), 0) FROM payments WHERE booking_id = ? AND status IN ('confirmed', 'partially_refunded', 'refunded')",
                 BigDecimal.class, bookingId);
@@ -114,7 +114,7 @@ public class AdminDisputeDecisionService {
                 BigDecimal.class, bookingId);
         BigDecimal refundable = paid.subtract(refunded);
         if (refundable.signum() <= 0) {
-            throw invalid("So tien da thu cua don da duoc hoan het.");
+            throw invalid("Số tiền đã thu của đơn đã được hoàn hết.");
         }
         BigDecimal requested = dispute.getRequestedRefundAmount();
         BigDecimal amount = full ? DisputeRefundAmounts.full(requested, refundable) : DisputeRefundAmounts.half(requested, refundable);

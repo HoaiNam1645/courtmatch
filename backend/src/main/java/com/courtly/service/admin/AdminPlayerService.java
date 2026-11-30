@@ -53,8 +53,8 @@ public class AdminPlayerService {
                                                   LocalDate to, int page, int size) {
         accessService.requirePermission(adminId, AdminUserService.PERMISSION);
         if (from != null && to != null && to.isBefore(from)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoang ngay khong hop le.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Khoảng ngày không hợp lệ.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         List<UserStatus> statuses = parseStatuses(status);
         boolean anySkill = skill == null || skill.isBlank() || "all".equals(skill);
@@ -105,7 +105,7 @@ public class AdminPlayerService {
     private User requirePlayer(UUID playerId) {
         return userRepository.findById(playerId)
                 .filter(user -> user.getUserRoles().stream().anyMatch(item -> Role.PLAYER.equals(item.getRole().getCode())))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay nguoi choi."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy người chơi."));
     }
 
     private AdminPlayerResponses.Detail toDetail(User user) {
@@ -141,8 +141,8 @@ public class AdminPlayerService {
         try {
             return List.of(UserStatus.from(status));
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai tai khoan khong hop le.",
-                    Map.of("status", "Chi nhan all, active, inactive, banned hoac pending"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái tài khoản không hợp lệ.",
+                    Map.of("status", "Chỉ nhận all, active, inactive, banned hoặc pending"));
         }
     }
 
@@ -150,8 +150,8 @@ public class AdminPlayerService {
         try {
             return SkillLevel.from(skill);
         } catch (IllegalArgumentException exception) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trinh do khong hop le.",
-                    Map.of("skill", "Chi nhan all, beginner, intermediate, advanced hoac professional"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trình độ không hợp lệ.",
+                    Map.of("skill", "Chỉ nhận all, beginner, intermediate, advanced hoặc professional"));
         }
     }
 }

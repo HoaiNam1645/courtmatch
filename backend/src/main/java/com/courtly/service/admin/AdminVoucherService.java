@@ -56,8 +56,8 @@ public class AdminVoucherService {
         accessService.requirePermission(adminId, PERMISSION);
         String wanted = state == null || state.isBlank() ? "all" : state;
         if (!STATES.contains(wanted)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai voucher khong hop le.",
-                    Map.of("state", "Chi nhan all, active, locked, scheduled, expired hoac exhausted"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái voucher không hợp lệ.",
+                    Map.of("state", "Chỉ nhận all, active, locked, scheduled, expired hoặc exhausted"));
         }
         String keyword = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
         List<Voucher> vouchers = voucherRepository.findAllNewestFirst();
@@ -86,10 +86,10 @@ public class AdminVoucherService {
         String code = request.code() == null ? "" : request.code().trim().toUpperCase(Locale.ROOT);
         Map<String, String> errors = validate(request, code);
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thong tin voucher khong hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thông tin voucher không hợp lệ.", errors);
         }
         if (voucherRepository.findByCode(code).isPresent()) {
-            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Ma voucher da ton tai.", Map.of("code", "Ma voucher da duoc dung"));
+            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Mã voucher đã tồn tại.", Map.of("code", "Mã voucher đã được dùng"));
         }
         Voucher voucher = new Voucher();
         voucher.setId(UUID.randomUUID());
@@ -100,7 +100,7 @@ public class AdminVoucherService {
         try {
             voucherRepository.saveAndFlush(voucher);
         } catch (DataIntegrityViolationException exception) {
-            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Ma voucher da ton tai.", Map.of("code", "Ma voucher da duoc dung"));
+            throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, "Mã voucher đã tồn tại.", Map.of("code", "Mã voucher đã được dùng"));
         }
         auditService.record(admin, "voucher.create", "vouchers", voucher.getId(), Map.of(), snapshot(voucher));
         voucherNotifier.issued(voucher);
@@ -114,19 +114,19 @@ public class AdminVoucherService {
         String code = voucher.getCode();
         Map<String, String> errors = validate(request, code);
         if (request.code() != null && !request.code().trim().equalsIgnoreCase(code)) {
-            errors.put("code", "Khong doi duoc ma voucher sau khi tao");
+            errors.put("code", "Không đổi được mã voucher sau khi tạo");
         }
         long ever = redemptionRepository.findByVoucher(voucherId).size();
         if (ever > 0 && (request.discountPercent() != null && request.discountPercent().compareTo(voucher.getDiscountPercent()) != 0
                 || !sameCap(request.maxDiscountAmount(), voucher.getMaxDiscountAmount()))) {
-            errors.put("discountPercent", "Voucher da co luot dung nen khong doi duoc muc giam; hay tao voucher moi");
+            errors.put("discountPercent", "Voucher đã có lượt dùng nên không đổi được mức giảm; hãy tạo voucher mới");
         }
         long used = redemptionRepository.countByVoucherIdAndStatus(voucherId, VoucherRedemption.APPLIED);
         if (request.totalLimit() != null && request.totalLimit() < used) {
-            errors.put("totalLimit", "Tong so luot khong duoc nho hon so luot da dung (" + used + ")");
+            errors.put("totalLimit", "Tổng số lượt không được nhỏ hơn số lượt đã dùng (" + used + ")");
         }
         if (!errors.isEmpty()) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thong tin voucher khong hop le.", errors);
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Thông tin voucher không hợp lệ.", errors);
         }
         Map<String, Object> before = snapshot(voucher);
         apply(voucher, request);
@@ -151,7 +151,7 @@ public class AdminVoucherService {
         Voucher voucher = require(voucherId);
         if (target.equals(voucher.getStatus())) {
             throw ApiException.conflict(ErrorCode.VOUCHER_INVALID, Voucher.LOCKED.equals(target)
-                    ? "Voucher da bi khoa." : "Voucher dang hoat dong.", Map.of("status", "Trang thai khong doi"));
+                    ? "Voucher đã bị khóa." : "Voucher đang hoạt động.", Map.of("status", "Trạng thái không đổi"));
         }
         String before = voucher.getStatus();
         voucher.setStatus(target);
@@ -163,7 +163,7 @@ public class AdminVoucherService {
     }
 
     private Voucher require(UUID voucherId) {
-        return voucherRepository.findById(voucherId).orElseThrow(() -> ApiException.notFound("Khong tim thay voucher."));
+        return voucherRepository.findById(voucherId).orElseThrow(() -> ApiException.notFound("Không tìm thấy voucher."));
     }
 
     private static boolean sameCap(BigDecimal first, BigDecimal second) {
@@ -173,36 +173,36 @@ public class AdminVoucherService {
     private static Map<String, String> validate(VoucherRequest request, String code) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (!CODE.matcher(code).matches()) {
-            errors.put("code", "Ma voucher tu 3 den 40 ky tu chu hoa, so, gach noi hoac gach duoi");
+            errors.put("code", "Mã voucher từ 3 đến 40 ký tự chữ hoa, số, gạch nối hoặc gạch dưới");
         }
         if (request.name() == null || request.name().trim().length() < 2 || request.name().trim().length() > 150) {
-            errors.put("name", "Ten voucher tu 2 den 150 ky tu");
+            errors.put("name", "Tên voucher từ 2 đến 150 ký tự");
         }
         BigDecimal percent = request.discountPercent();
         if (percent == null || percent.signum() <= 0 || percent.compareTo(BigDecimal.valueOf(100)) > 0) {
-            errors.put("discountPercent", "Phan tram giam lon hon 0 va toi da 100");
+            errors.put("discountPercent", "Phần trăm giảm lớn hơn 0 và tối đa 100");
         } else if (percent.stripTrailingZeros().scale() > 2) {
-            errors.put("discountPercent", "Phan tram giam toi da 2 chu so thap phan");
+            errors.put("discountPercent", "Phần trăm giảm tối đa 2 chữ số thập phân");
         }
         BigDecimal cap = request.maxDiscountAmount();
         if (cap != null && (cap.signum() <= 0 || cap.compareTo(MAX_CAP) > 0 || cap.stripTrailingZeros().scale() > 2)) {
-            errors.put("maxDiscountAmount", "Tran giam lon hon 0 va toi da 100.000.000 dong");
+            errors.put("maxDiscountAmount", "Trần giảm lớn hơn 0 và tối đa 100.000.000 đồng");
         }
         if (request.validFrom() != null && request.validUntil() != null && !request.validUntil().isAfter(request.validFrom())) {
-            errors.put("validUntil", "Ngay het han phai sau ngay bat dau");
+            errors.put("validUntil", "Ngày hết hạn phải sau ngày bắt đầu");
         }
         if (request.totalLimit() != null && (request.totalLimit() < 1 || request.totalLimit() > MAX_COUNT)) {
-            errors.put("totalLimit", "Tong so luot tu 1 den " + MAX_COUNT);
+            errors.put("totalLimit", "Tổng số lượt từ 1 đến " + MAX_COUNT);
         }
         BigDecimal elo = request.minElo();
         if (elo != null && (elo.signum() < 0 || elo.compareTo(MAX_ELO) > 0)) {
-            errors.put("minElo", "Elo toi thieu tu 0 den " + MAX_ELO.toPlainString());
+            errors.put("minElo", "Elo tối thiểu từ 0 đến " + MAX_ELO.toPlainString());
         }
         if (request.minBookingMatches() != null && (request.minBookingMatches() < 1 || request.minBookingMatches() > MAX_COUNT)) {
-            errors.put("minBookingMatches", "So tran toi thieu tu 1 den " + MAX_COUNT);
+            errors.put("minBookingMatches", "Số trận tối thiểu từ 1 đến " + MAX_COUNT);
         }
         if (request.minActiveWeeks() != null && (request.minActiveWeeks() < 1 || request.minActiveWeeks() > MAX_WEEKS)) {
-            errors.put("minActiveWeeks", "So tuan hoat dong toi thieu tu 1 den " + MAX_WEEKS);
+            errors.put("minActiveWeeks", "Số tuần hoạt động tối thiểu từ 1 đến " + MAX_WEEKS);
         }
         return errors;
     }

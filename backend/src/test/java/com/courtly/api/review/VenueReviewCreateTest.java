@@ -83,7 +83,7 @@ class VenueReviewCreateTest extends VenueReviewTestBase {
     void respectsTheReviewWindow() throws Exception {
         review(playerToken, completedBooking(playerToken, 6), 201, body(5, null));
         JsonNode late = review(playerToken, completedBooking(playerToken, 8), 409, body(5, null));
-        assertThat(late.get("message").asText()).contains("7 ngay");
+        assertThat(late.get("message").asText()).contains("7 ngày");
         assertThat(venueReviewCount()).isEqualTo(1);
     }
 

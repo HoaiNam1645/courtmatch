@@ -79,16 +79,16 @@ public class AdminAiModelService {
         ModelType type = aiType(modelType);
         Map<String, Object> metadata = readMetadata(version);
         if (!KIND.get(type).equals(metadata.get("kind"))) {
-            throw invalid("Model " + version + " khong phai loai " + KIND.get(type) + ".");
+            throw invalid("Model " + version + " không phải loại " + KIND.get(type) + ".");
         }
         Path file = dir(version).resolve("model.cbm");
         String checksum = sha256(file);
         if (!checksum.equals(metadata.get("checksum"))) {
-            throw invalid("Checksum file model khong khop metadata.json.");
+            throw invalid("Checksum file model không khớp metadata.json.");
         }
         boolean exists = modelRepository.findAll().stream().anyMatch(m -> m.getModelType() == type && version.equals(m.getModelVersion()));
         if (exists) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Phien ban " + version + " da duoc nhap.", Map.of());
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Phiên bản " + version + " đã được nhập.", Map.of());
         }
         AiModel model = new AiModel();
         model.setModelType(type);
@@ -126,36 +126,36 @@ public class AdminAiModelService {
 
     private Model switchTo(UUID adminId, UUID modelId, boolean rollback) {
         User admin = accessService.requirePermission(adminId, MANAGE);
-        AiModel target = modelRepository.findById(modelId).orElseThrow(() -> ApiException.notFound("Khong tim thay model."));
+        AiModel target = modelRepository.findById(modelId).orElseThrow(() -> ApiException.notFound("Không tìm thấy model."));
         if (!KIND.containsKey(target.getModelType())) {
-            throw invalid("Chi kich hoat duoc model AI, khong kich hoat baseline.");
+            throw invalid("Chỉ kích hoạt được model AI, không kích hoạt baseline.");
         }
         if (target.getStatus() == ModelStatus.ACTIVE) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model nay dang hoat dong.", Map.of());
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model này đang hoạt động.", Map.of());
         }
         if (target.getStatus() == ModelStatus.FAILED || target.getStatus() == ModelStatus.TRAINING) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model o trang thai " + target.getStatus().getValue() + " khong the kich hoat.", Map.of());
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model ở trạng thái " + target.getStatus().getValue() + " không thể kích hoạt.", Map.of());
         }
         if (rollback && target.getStatus() != ModelStatus.ARCHIVED) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Chi quay lai duoc phien ban da luu tru (archived).", Map.of());
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Chỉ quay lại được phiên bản đã lưu trữ (archived).", Map.of());
         }
         if (!rollback && target.getStatus() != ModelStatus.READY) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Chi kich hoat duoc model o trang thai ready; dung quay lai cho phien ban archived.", Map.of());
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Chỉ kích hoạt được model ở trạng thái ready; dùng quay lại cho phiên bản archived.", Map.of());
         }
         List<String> reasons = gateReasons(target);
         if (!gatePasses(target)) {
-            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model chua dat kiem thu so voi baseline nen khong the kich hoat.",
+            throw ApiException.conflict(ErrorCode.AI_MODEL_INVALID, "Model chưa đạt kiểm thử so với baseline nên không thể kích hoạt.",
                     Map.of("gate", String.join("; ", reasons)));
         }
         // AI service phai nap thu thanh cong dung phien ban va checksum truoc khi doi trang thai.
         try {
             AiServiceClient.Loaded loaded = client.loadModel(target.getModelType(), target.getModelVersion(), target.getArtifactChecksum());
             if (!target.getModelVersion().equals(loaded.modelVersion()) || !target.getArtifactChecksum().equals(loaded.checksum())) {
-                throw ApiException.conflict(ErrorCode.AI_SERVICE_UNAVAILABLE, "AI service nap sai phien ban hoac checksum.", Map.of());
+                throw ApiException.conflict(ErrorCode.AI_SERVICE_UNAVAILABLE, "Dịch vụ AI nạp sai phiên bản hoặc checksum.", Map.of());
             }
         } catch (AiUnavailableException exception) {
             throw ApiException.conflict(ErrorCode.AI_SERVICE_UNAVAILABLE,
-                    "AI service khong nap duoc model (" + exception.reason() + "), chua doi trang thai.", Map.of());
+                    "Dịch vụ AI không nạp được model (" + exception.reason() + "), chưa đổi trạng thái.", Map.of());
         }
         AiModel previous = modelRepository.findFirstByModelTypeAndStatus(target.getModelType(), ModelStatus.ACTIVE).orElse(null);
         if (previous != null) {
@@ -272,12 +272,12 @@ public class AdminAiModelService {
 
     private Path dir(String version) {
         if (version == null || !VERSION.matcher(version).matches()) {
-            throw invalid("Ten phien ban khong hop le.");
+            throw invalid("Tên phiên bản không hợp lệ.");
         }
         Path root = Path.of(properties.artifactDir()).toAbsolutePath().normalize();
         Path path = root.resolve(version).normalize();
         if (!path.startsWith(root)) {
-            throw invalid("Ten phien ban khong hop le.");
+            throw invalid("Tên phiên bản không hợp lệ.");
         }
         return path;
     }
@@ -286,18 +286,18 @@ public class AdminAiModelService {
     private Map<String, Object> readMetadata(String version) {
         Path file = dir(version).resolve("metadata.json");
         if (!Files.isRegularFile(file)) {
-            throw ApiException.notFound("Khong co artifact cho phien ban " + version + ".");
+            throw ApiException.notFound("Không có artifact cho phiên bản " + version + ".");
         }
         try {
             return objectMapper.readValue(file.toFile(), Map.class);
         } catch (IOException exception) {
-            throw invalid("Khong doc duoc metadata.json cua " + version + ".");
+            throw invalid("Không đọc được metadata.json của " + version + ".");
         }
     }
 
     private static String sha256(Path file) {
         if (!Files.isRegularFile(file)) {
-            throw ApiException.notFound("Khong co file model.cbm.");
+            throw ApiException.notFound("Không có file model.cbm.");
         }
         try (InputStream in = Files.newInputStream(file)) {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -308,7 +308,7 @@ public class AdminAiModelService {
             }
             return HexFormat.of().formatHex(digest.digest());
         } catch (IOException | java.security.NoSuchAlgorithmException exception) {
-            throw invalid("Khong doc duoc file model.");
+            throw invalid("Không đọc được file model.");
         }
     }
 
@@ -321,7 +321,7 @@ public class AdminAiModelService {
         for (ModelType type : KIND.keySet()) {
             if (type.getValue().equals(value)) return type;
         }
-        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loai model khong hop le.", Map.of("modelType", "Chi nhan catboost_ranker hoac double_team_ranker"));
+        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loại model không hợp lệ.", Map.of("modelType", "Chỉ nhận catboost_ranker hoặc double_team_ranker"));
     }
 
     private static ApiException invalid(String message) {

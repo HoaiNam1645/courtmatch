@@ -114,7 +114,7 @@ test.describe.serial('2.3.85 - 2.3.86 player reports a problem with a booking', 
     await page.getByTestId('dispute-description').fill('Bị thu thêm 50.000đ tiền nước ngoài giá niêm yết')
     runSql(`UPDATE booking_items SET start_time = now() - interval '9 days 90 minutes', end_time = now() - interval '9 days' WHERE booking_id = '${toExpire}'`)
     await page.getByTestId('dispute-submit').click()
-    await expect(page.getByTestId('dispute-form')).toContainText('7 ngay')
+    await expect(page.getByTestId('dispute-form')).toContainText('7 ngày')
     await expect(page.getByTestId('dispute-form')).toBeVisible()
     expect(runSql(`SELECT count(*) FROM booking_disputes WHERE booking_id = '${toExpire}'`)).toBe('0')
   })

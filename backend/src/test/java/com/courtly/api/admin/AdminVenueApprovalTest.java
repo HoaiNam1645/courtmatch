@@ -118,7 +118,7 @@ class AdminVenueApprovalTest extends AdminApiTestBase {
         court.getPriceRules().forEach(rule -> rule.setStatus(ActiveStatus.INACTIVE));
         courtRepository.saveAndFlush(court);
         mockMvc.perform(post(approvePath()).header("Authorization", bearer(adminToken)))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("bang gia")));
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("bảng giá")));
         mockMvc.perform(get(PATH + "/" + venue.getId()).header("Authorization", bearer(adminToken)))
                 .andExpect(jsonPath("$.canApprove").value(false));
 
@@ -126,21 +126,21 @@ class AdminVenueApprovalTest extends AdminApiTestBase {
         court.setStatus(CourtStatus.MAINTENANCE);
         courtRepository.saveAndFlush(court);
         mockMvc.perform(post(approvePath()).header("Authorization", bearer(adminToken)))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("san con dang hoat dong")));
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("sân con đang hoạt động")));
 
         court.setStatus(CourtStatus.ACTIVE);
         courtRepository.saveAndFlush(court);
         hoursRepository.findAllByVenueIdOrderByDayOfWeekAsc(venue.getId()).forEach(hours -> hours.setClosed(true));
         hoursRepository.flush();
         mockMvc.perform(post(approvePath()).header("Authorization", bearer(adminToken)))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("gio hoat dong")));
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("giờ hoạt động")));
 
         hoursRepository.findAllByVenueIdOrderByDayOfWeekAsc(venue.getId()).forEach(hours -> hours.setClosed(false));
         venue.setLatitude(BigDecimal.valueOf(21.03));
         venue.setLongitude(BigDecimal.valueOf(105.85));
         venueRepository.saveAndFlush(venue);
         mockMvc.perform(post(approvePath()).header("Authorization", bearer(adminToken)))
-                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("Da Nang")));
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.checks").value(org.hamcrest.Matchers.containsString("Đà Nẵng")));
         mockMvc.perform(get("/api/v1/venues/" + venue.getId())).andExpect(status().isNotFound());
     }
 

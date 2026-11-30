@@ -19,12 +19,12 @@ record MatchingRange(LocalDate from, LocalDate to) {
         LocalDate end = to == null ? LocalDate.now(ZONE) : to;
         LocalDate start = from == null ? end.minusDays(DEFAULT_DAYS - 1L) : from;
         if (end.isBefore(start)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngay ket thuc phai sau hoac bang ngay bat dau.",
-                    Map.of("to", "Ngay ket thuc phai sau hoac bang ngay bat dau"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.",
+                    Map.of("to", "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu"));
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_DAYS) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chi xem toi da " + MAX_DAYS + " ngay moi lan.",
-                    Map.of("to", "Khoang thoi gian toi da " + MAX_DAYS + " ngay"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Chỉ xem tối đa " + MAX_DAYS + " ngày mỗi lần.",
+                    Map.of("to", "Khoảng thời gian tối đa " + MAX_DAYS + " ngay"));
         }
         return new MatchingRange(start, end);
     }
@@ -42,7 +42,7 @@ record MatchingRange(LocalDate from, LocalDate to) {
     static String source(String source) {
         if (source == null || source.isBlank()) return null;
         if (source.equals("ai") || source.equals("baseline")) return source;
-        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nguon cham diem khong hop le.",
-                Map.of("source", "Chi nhan ai hoac baseline"));
+        throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Nguồn chấm điểm không hợp lệ.",
+                Map.of("source", "Chỉ nhận ai hoặc baseline"));
     }
 }

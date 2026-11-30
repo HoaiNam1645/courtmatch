@@ -129,7 +129,7 @@ class DisputeRefundFlowTest extends DisputeFinanceTestBase {
         JsonNode result = adminPost("/api/v1/admin/refunds/" + refundId + "/confirm", "{\"note\":\"Da doi chieu sao ke ngan hang\"}", 200);
         assertThat(result.get("status").asText()).isEqualTo("confirmed");
         assertThat(commissionStatus(ids[1])).isEqualTo("adjusted");
-        assertThat(jdbc.queryForObject("SELECT reason FROM refunds WHERE id = ?", String.class, UUID.fromString(refundId))).contains("Xac nhan: Da doi chieu");
+        assertThat(jdbc.queryForObject("SELECT reason FROM refunds WHERE id = ?", String.class, UUID.fromString(refundId))).contains("Xác nhận: Da doi chieu");
         adminPost("/api/v1/admin/refunds/" + refundId + "/confirm", "{\"note\":\"Da doi chieu sao ke ngan hang\"}", 409);
     }
 

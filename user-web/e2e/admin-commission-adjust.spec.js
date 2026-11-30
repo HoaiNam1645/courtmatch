@@ -163,7 +163,7 @@ test.describe.serial('2.3.51 admin adjusts the commission debt with a reason and
     await dialog.getByTestId('adjust-amount').fill('0')
     await dialog.getByTestId('adjust-reason').fill('Miễn toàn bộ hoa hồng booking này')
     await dialog.getByTestId('adjust-submit').click()
-    await expect(dialog.getByRole('alert')).toContainText('nho hon so da thu')
+    await expect(dialog.getByRole('alert')).toContainText('nhỏ hơn số đã thu')
     await expect(dialog).toBeVisible()
     await page.keyboard.press('Escape')
     expect(amount(bookings[1])).toBe('11000.00')

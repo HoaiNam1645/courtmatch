@@ -20,24 +20,24 @@ import java.util.UUID;
 public record CreateCommissionPaymentRequest(
         UUID settlementId,
 
-        @NotNull(message = "Vui long nhap so tien da thanh toan")
-        @DecimalMin(value = "1", message = "So tien phai lon hon 0")
-        @DecimalMax(value = "999999999", message = "So tien toi da 999.999.999 dong")
-        @Digits(integer = 9, fraction = 2, message = "So tien khong hop le")
+        @NotNull(message = "Vui lòng nhập số tiền đã thanh toán")
+        @DecimalMin(value = "1", message = "Số tiền phải lớn hơn 0")
+        @DecimalMax(value = "999999999", message = "Số tiền tối đa 999.999.999 đồng")
+        @Digits(integer = 9, fraction = 2, message = "Số tiền không hợp lệ")
         BigDecimal amount,
 
-        @NotNull(message = "Vui long nhap ngay thanh toan")
+        @NotNull(message = "Vui lòng nhập ngày thanh toán")
         LocalDate paidOn,
 
-        @NotBlank(message = "Vui long nhap ma tham chieu giao dich")
-        @Size(min = 3, max = 100, message = "Ma tham chieu tu 3 den 100 ky tu")
+        @NotBlank(message = "Vui lòng nhập mã tham chiếu giao dịch")
+        @Size(min = 3, max = 100, message = "Mã tham chiếu từ 3 đến 100 ký tự")
         String referenceCode,
 
-        @Size(max = 1000, message = "Duong dan bang chung toi da 1000 ky tu")
-        @Pattern(regexp = "^$|^https?://\\S+$", message = "Duong dan bang chung phai bat dau bang http:// hoac https://")
+        @Size(max = 1000, message = "Đường dẫn bằng chứng tối đa 1000 ký tự")
+        @Pattern(regexp = "^$|^https?://\\S+$", message = "Đường dẫn bằng chứng phải bắt đầu bằng http:// hoặc https://")
         String proofUrl,
 
-        @Size(max = 500, message = "Ghi chu toi da 500 ky tu")
+        @Size(max = 500, message = "Ghi chú tối đa 500 ký tự")
         String note) {
 
     public CreateCommissionPaymentRequest {

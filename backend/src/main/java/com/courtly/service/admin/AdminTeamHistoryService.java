@@ -101,13 +101,13 @@ public class AdminTeamHistoryService {
         String scoringSource = MatchingRange.source(source);
         String matchType = type == null || type.isBlank() || "all".equals(type) ? null : type;
         if (matchType != null && !TYPES.contains(matchType)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loai doi khong hop le.",
-                    Map.of("type", "Chi nhan mens, womens hoac mixed"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Loại đội không hợp lệ.",
+                    Map.of("type", "Chỉ nhận mens, womens hoặc mixed"));
         }
         String playedFilter = played == null || played.isBlank() ? "all" : played;
         if (!PLAYED.contains(playedFilter)) {
-            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trang thai doi chieu khong hop le.",
-                    Map.of("played", "Chi nhan all, played hoac unplayed"));
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Trạng thái đối chiếu không hợp lệ.",
+                    Map.of("played", "Chỉ nhận all, played hoặc unplayed"));
         }
 
         StringBuilder where = new StringBuilder(" AND d.created_at >= ? AND d.created_at < ?");
@@ -151,7 +151,7 @@ public class AdminTeamHistoryService {
         List<Item> found = jdbc.query(COLUMNS + BASE + " AND d.batch_id = ?", (rs, row) -> item(rs),
                 AdminTeamAccuracyService.RECONCILE_DAYS, batchId);
         if (found.isEmpty()) {
-            throw ApiException.notFound("Khong tim thay lan chia doi.");
+            throw ApiException.notFound("Không tìm thấy lần chia đội.");
         }
         List<JsonNode> details = jdbc.query("SELECT detail_json::text FROM double_team_suggestions WHERE batch_id = ? ORDER BY rank_no",
                 (rs, row) -> read(rs.getString(1)), batchId);
@@ -169,7 +169,7 @@ public class AdminTeamHistoryService {
         try {
             return objectMapper.readTree(json);
         } catch (Exception e) {
-            throw new IllegalStateException("detail_json khong hop le", e);
+            throw new IllegalStateException("detail_json không hợp lệ", e);
         }
     }
 

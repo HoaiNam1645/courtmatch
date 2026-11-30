@@ -67,7 +67,7 @@ public class OwnerPaymentActionService {
     private Payment requireOwned(UUID ownerId, UUID paymentId) {
         return paymentRepository.findDetailById(paymentId)
                 .filter(payment -> payment.getRecipientOwner().getId().equals(ownerId))
-                .orElseThrow(() -> ApiException.notFound("Khong tim thay giao dich thanh toan."));
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy giao dịch thanh toán."));
     }
 
     private OwnerPaymentDetailResponse toDetail(Payment payment, Instant now) {

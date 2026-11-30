@@ -29,6 +29,6 @@ public enum PlayingStyle implements PersistableEnum {
                 return item;
             }
         }
-        throw new IllegalArgumentException("Gia tri '" + value + "' khong hop le cho PlayingStyle");
+        throw new IllegalArgumentException("Giá trị '" + value + "' không hợp lệ cho PlayingStyle");
     }
 }

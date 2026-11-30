@@ -74,7 +74,7 @@ public class AiServiceClient {
 
     public RankResponse rankPartners(String requesterId, List<RankCandidate> candidates) {
         if (candidates.size() > MAX_CANDIDATES) {
-            throw new AiUnavailableException("too_many_candidates", "Qua nhieu ung vien cho mot lan goi AI");
+            throw new AiUnavailableException("too_many_candidates", "Quá nhiều ứng viên cho một lần gọi AI");
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("requesterId", requesterId);
@@ -105,13 +105,13 @@ public class AiServiceClient {
 
     private <T> T post(String path, Object body, Class<T> type) {
         if (!usable()) {
-            throw new AiUnavailableException("ai_disabled", "AI service chua duoc bat hoac chua cau hinh token");
+            throw new AiUnavailableException("ai_disabled", "Dịch vụ AI chưa được bật hoặc chưa cấu hình token");
         }
         try {
             T result = client.post().uri(path).contentType(MediaType.APPLICATION_JSON).header("X-Internal-Token", properties.token())
                     .body(body).retrieve().body(type);
             if (result == null) {
-                throw new AiUnavailableException("empty_response", "AI service tra ve noi dung rong");
+                throw new AiUnavailableException("empty_response", "Dịch vụ AI trả về nội dung rỗng");
             }
             return result;
         } catch (AiUnavailableException exception) {
@@ -130,8 +130,8 @@ public class AiServiceClient {
             Throwable cause = access.getCause();
             boolean timeout = cause instanceof java.net.http.HttpTimeoutException || cause instanceof TimeoutException
                     || cause instanceof java.net.SocketTimeoutException;
-            return new AiUnavailableException(timeout ? "timeout" : "connection", "Khong goi duoc AI service", exception);
+            return new AiUnavailableException(timeout ? "timeout" : "connection", "Không gọi được dịch vụ AI", exception);
         }
-        return new AiUnavailableException("error", "Loi khi goi AI service", exception);
+        return new AiUnavailableException("error", "Lỗi khi gọi dịch vụ AI", exception);
     }
 }

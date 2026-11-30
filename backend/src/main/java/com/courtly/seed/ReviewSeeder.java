@@ -154,7 +154,7 @@ public class ReviewSeeder implements Seeder {
         pending.setTargetType(ReportTargetType.VENUE_REVIEW);
         pending.setTargetId(reportedReview.getId());
         pending.setReason("false_information");
-        pending.setDescription("Danh gia khong dung su that, nguoi viet chua tung den san.");
+        pending.setDescription("Đánh giá không đúng sự thật, người viết chưa từng đến sân.");
         pending.setStatus(ReportStatus.PENDING);
         pending.setCreatedAt(Instant.now().minus(3, ChronoUnit.DAYS));
         reportRepository.save(pending);
@@ -167,7 +167,7 @@ public class ReviewSeeder implements Seeder {
         resolved.setTargetType(ReportTargetType.USER);
         resolved.setTargetId(user("player-08").getId());
         resolved.setReason("no_show");
-        resolved.setDescription("Hen danh doi nhung khong den va khong bao truoc.");
+        resolved.setDescription("Hẹn đánh đôi nhưng không đến và không báo trước.");
         resolved.setStatus(ReportStatus.RESOLVED);
         resolved.setHandledBy(user("admin"));
         resolved.setHandledAt(reportedAt.plus(2, ChronoUnit.DAYS));

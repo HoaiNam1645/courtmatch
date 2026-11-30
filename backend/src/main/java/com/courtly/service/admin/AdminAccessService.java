@@ -28,13 +28,13 @@ public class AdminAccessService {
     @Transactional(readOnly = true)
     public User requireActiveAdmin(UUID userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.forbidden(ErrorCode.FORBIDDEN, "Ban khong co quyen truy cap trang quan tri."));
+                .orElseThrow(() -> ApiException.forbidden(ErrorCode.FORBIDDEN, "Bạn không có quyền truy cập trang quản trị."));
         boolean isAdmin = user.getUserRoles().stream().anyMatch(userRole -> Role.ADMIN.equals(userRole.getRole().getCode()));
         if (!isAdmin) {
-            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Ban khong co quyen truy cap trang quan tri.");
+            throw ApiException.forbidden(ErrorCode.FORBIDDEN, "Bạn không có quyền truy cập trang quản trị.");
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
-            throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tai khoan dang bi khoa.");
+            throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED, "Tài khoản đang bị khóa.");
         }
         return user;
     }
@@ -56,7 +56,7 @@ public class AdminAccessService {
     public User requirePermission(UUID userId, String permissionCode) {
         User admin = requireActiveAdmin(userId);
         if (!rolePermissionRepository.userHasPermission(userId, permissionCode)) {
-            throw ApiException.forbidden(ErrorCode.PERMISSION_DENIED, "Ban chua duoc cap quyen thuc hien thao tac nay.");
+            throw ApiException.forbidden(ErrorCode.PERMISSION_DENIED, "Bạn chưa được cấp quyền thực hiện thao tác này.");
         }
         return admin;
     }

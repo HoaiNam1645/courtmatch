@@ -93,23 +93,23 @@ public class OwnerOperatingHoursService {
             OperatingHoursInput day = days.get(index);
             String prefix = "days[" + index + "].";
             if (!seen.add(day.dayOfWeek())) {
-                errors.put(prefix + "dayOfWeek", "Ngay nay bi khai bao hai lan");
+                errors.put(prefix + "dayOfWeek", "Ngày này bị khai báo hai lần");
             }
             if (day.closed()) {
                 continue;
             }
             if (day.openTime() == null) {
-                errors.put(prefix + "openTime", "Vui long nhap gio mo cua");
+                errors.put(prefix + "openTime", "Vui lòng nhập giờ mở cửa");
             }
             if (day.closeTime() == null) {
-                errors.put(prefix + "closeTime", "Vui long nhap gio dong cua");
+                errors.put(prefix + "closeTime", "Vui lòng nhập giờ đóng cửa");
             } else if (day.openTime() != null && !day.closeTime().isAfter(day.openTime())) {
-                errors.put(prefix + "closeTime", "Gio dong cua phai sau gio mo cua");
+                errors.put(prefix + "closeTime", "Giờ đóng cửa phải sau giờ mở cửa");
             }
         }
         if (!errors.isEmpty()) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Gio hoat dong chua hop le, vui long kiem tra lai.", errors);
+                    "Giờ hoạt động chưa hợp lệ, vui lòng kiểm tra lại.", errors);
         }
     }
 

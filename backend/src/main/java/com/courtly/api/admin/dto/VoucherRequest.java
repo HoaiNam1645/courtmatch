@@ -14,13 +14,13 @@ import java.time.Instant;
  * @param totalLimit         tong so luot phat hanh, null = khong gioi han
  */
 public record VoucherRequest(
-        @NotBlank(message = "Vui long nhap ma voucher") @Size(max = 40, message = "Ma voucher toi da 40 ky tu") String code,
-        @NotBlank(message = "Vui long nhap ten voucher") @Size(min = 2, max = 150, message = "Ten voucher tu 2 den 150 ky tu") String name,
-        @Size(max = 1000, message = "Mo ta toi da 1000 ky tu") String description,
-        @NotNull(message = "Vui long nhap phan tram giam") BigDecimal discountPercent,
+        @NotBlank(message = "Vui lòng nhập mã voucher") @Size(max = 40, message = "Mã voucher tối đa 40 ký tự") String code,
+        @NotBlank(message = "Vui lòng nhập tên voucher") @Size(min = 2, max = 150, message = "Tên voucher từ 2 đến 150 ký tự") String name,
+        @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự") String description,
+        @NotNull(message = "Vui lòng nhập phần trăm giảm") BigDecimal discountPercent,
         BigDecimal maxDiscountAmount,
-        @NotNull(message = "Vui long chon ngay bat dau") Instant validFrom,
-        @NotNull(message = "Vui long chon ngay het han") Instant validUntil,
+        @NotNull(message = "Vui lòng chọn ngày bắt đầu") Instant validFrom,
+        @NotNull(message = "Vui lòng chọn ngày hết hạn") Instant validUntil,
         Integer totalLimit,
         BigDecimal minElo,
         Integer minBookingMatches,

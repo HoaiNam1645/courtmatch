@@ -136,8 +136,8 @@ public class EmailVerificationService {
             }
             int remaining = properties.maxAttempts() - verification.getAttemptCount();
             throw ApiException.badRequest(ErrorCode.VERIFICATION_CODE_INVALID,
-                    "Ma xac minh khong dung. Ban con " + remaining + " lan thu.",
-                    Map.of("code", "Ma xac minh khong dung"));
+                    "Mã xác minh không đúng. Bạn còn " + remaining + " lan thu.",
+                    Map.of("code", "Mã xác minh không đúng"));
         }
 
         verification.setVerifiedAt(now);
@@ -150,7 +150,7 @@ public class EmailVerificationService {
             user.setStatus(UserStatus.ACTIVE);
         } else if (user.getStatus() != UserStatus.ACTIVE) {
             throw ApiException.forbidden(ErrorCode.ACCOUNT_DISABLED,
-                    "Tai khoan dang bi khoa.");
+                    "Tài khoản đang bị khóa.");
         }
 
         log.info("Tai khoan {} da xac minh email va duoc kich hoat", user.getId());
@@ -178,12 +178,12 @@ public class EmailVerificationService {
     /** Gop moi ly do that bai vao mot ma loi de khong lo dia chi nao dang cho xac minh. */
     private static ApiException invalidCode() {
         return ApiException.badRequest(ErrorCode.VERIFICATION_CODE_INVALID,
-                "Ma xac minh khong dung hoac da het han. Vui long yeu cau ma moi.",
-                Map.of("code", "Ma xac minh khong dung hoac da het han"));
+                "Mã xác minh không đúng hoặc đã hết hạn. Vui lòng yêu cầu mã mới.",
+                Map.of("code", "Mã xác minh không đúng hoặc đã hết hạn"));
     }
 
     private static ApiException tooManyAttempts() {
         return ApiException.tooManyRequests(ErrorCode.VERIFICATION_TOO_MANY_ATTEMPTS,
-                "Ban da nhap sai qua nhieu lan. Vui long yeu cau ma moi.", Map.of());
+                "Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.", Map.of());
     }
 }

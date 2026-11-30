@@ -64,7 +64,7 @@ class OwnerBookingRejectTest extends OwnerApiTestBase {
                         .content("{\"reasonCode\":\"maintenance\",\"note\":\"  Thay luoi moi  \"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("rejected"))
-                .andExpect(jsonPath("$.rejectionReason").value("San dang bao tri hoac sua chua: Thay luoi moi"))
+                .andExpect(jsonPath("$.rejectionReason").value("Sân đang bảo trì hoặc sửa chữa: Thay luoi moi"))
                 .andExpect(jsonPath("$.ownerRespondedByName").exists());
 
         Booking saved = bookingRepository.findById(UUID.fromString(id)).orElseThrow();
@@ -89,7 +89,7 @@ class OwnerBookingRejectTest extends OwnerApiTestBase {
         mockMvc.perform(get("/api/v1/bookings/" + id).header("Authorization", bearer(playerToken)))
                 .andExpect(jsonPath("$.status").value("rejected"))
                 .andExpect(jsonPath("$.statusHistory[?(@.newStatus=='rejected')].reason").value(hasItem(
-                        "San dang bao tri hoac sua chua: Thay luoi moi")));
+                        "Sân đang bảo trì hoặc sửa chữa: Thay luoi moi")));
     }
 
     @Test
@@ -112,7 +112,7 @@ class OwnerBookingRejectTest extends OwnerApiTestBase {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reasonCode\":\"other\",\"note\":\"Chu san di vang\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.rejectionReason").value("Ly do khac: Chu san di vang"));
+                .andExpect(jsonPath("$.rejectionReason").value("Lý do khác: Chu san di vang"));
     }
 
     @Test
