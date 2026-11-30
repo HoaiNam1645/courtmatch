@@ -29,11 +29,12 @@ function OwnerBookingHistoryPage() {
   // Thông báo về một booking mở thẳng chi tiết: /owner/bookings?booking=<id>.
   const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('booking'))
   const q = useDebounced(query)
+  const invalidRange = Boolean(filters.from && filters.to && filters.to < filters.from)
   const venues = useApiResource(() => fetchOwnerVenues(), [])
   const { status, data, error, reload, refresh } = useApiResource(
-    () => fetchBookingHistory({ ...filters, q }),
-    [filters.venueId, filters.group, filters.from, filters.to, filters.page, q],
-    { isEmpty: (result) => result.bookings.length === 0 },
+    () => (invalidRange ? Promise.resolve(null) : fetchBookingHistory({ ...filters, q })),
+    [filters.venueId, filters.group, filters.from, filters.to, filters.page, q, invalidRange],
+    { isEmpty: (result) => !result || result.bookings.length === 0 },
   )
   // Góp ý #12: tự cập nhật khi có thay đổi từ người chơi hoặc quản trị viên, không cần F5.
   useAutoRefresh(refresh)
@@ -41,8 +42,6 @@ function OwnerBookingHistoryPage() {
   function setFilter(patch) {
     setFilters((current) => ({ ...current, page: 0, ...patch }))
   }
-
-  const invalidRange = filters.from && filters.to && filters.to < filters.from
 
   return (
     <OwnerLayout eyebrow="Lịch sử đặt sân" title="Lịch sử đặt sân" description="Toàn bộ booking của các sân bạn quản lý, kèm trạng thái và tiến trình xử lý.">
@@ -69,10 +68,10 @@ function OwnerBookingHistoryPage() {
         {invalidRange && <p className="mt-2 text-sm font-medium text-red-600" role="alert">Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.</p>}
 
         <div className="mt-5">
-          {status === 'loading' && <OwnerLoading rows={3} />}
-          {status === 'error' && <OwnerError message={error?.message} onRetry={reload} />}
-          {status === 'empty' && <OwnerEmpty title="Không có booking phù hợp" description={q || filters.from || filters.to || filters.venueId ? 'Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.' : 'Booking mới sẽ xuất hiện tại đây.'} />}
-          {status === 'success' && (
+          {!invalidRange && status === 'loading' && <OwnerLoading rows={3} />}
+          {!invalidRange && status === 'error' && <OwnerError message={error?.message} onRetry={reload} />}
+          {!invalidRange && status === 'empty' && <OwnerEmpty title="Không có booking phù hợp" description={q || filters.from || filters.to || filters.venueId ? 'Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.' : 'Booking mới sẽ xuất hiện tại đây.'} />}
+          {!invalidRange && status === 'success' && data && (
             <>
               <ul className="grid gap-3" data-testid="history-list">
                 {data.bookings.map((item) => {
