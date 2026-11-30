@@ -1,5 +1,6 @@
+import { loginHref } from '../shared/loginRedirect'
 import { useEffect, useState } from 'react'
-import { Bell, CalendarDays, LogOut, Zap } from 'lucide-react'
+import { CalendarDays, LogOut, Zap } from 'lucide-react'
 import { classNames } from '../shared/utils'
 import { isOwner } from '../shared/roles'
 import { readCachedUser } from '../shared/session'
@@ -163,10 +164,7 @@ function AppHeader({ user, onLogout }) {
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <button className="hidden size-9 place-items-center rounded-lg text-white/90 hover:bg-white/8 sm:grid">
-              <Bell className="size-[18px]" />
-            </button>
-            <a className="grid h-10 place-items-center rounded-lg border border-white/22 bg-white/7 px-5 text-sm font-semibold text-white backdrop-blur" href="/login">
+            <a className="grid h-10 place-items-center rounded-lg border border-white/22 bg-white/7 px-5 text-sm font-semibold text-white backdrop-blur" href={loginHref()} data-testid="header-login">
               Đăng nhập
             </a>
             <a className="hidden h-10 place-items-center rounded-lg bg-lime-300 px-5 text-sm font-semibold text-emerald-950 shadow-[0_10px_22px_rgba(163,230,53,0.2)] sm:grid" href="/register">

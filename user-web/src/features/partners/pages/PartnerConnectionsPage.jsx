@@ -1,3 +1,4 @@
+import { ProfileEmptyState } from '../../profile/ProfilePages'
 import { savePendingPartner } from '../../../shared/session'
 import { ArrowLeft, ArrowRight, LoaderCircle, RefreshCw, Search, Swords, Users } from 'lucide-react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
@@ -9,6 +10,7 @@ const playTypeLabels = { single: 'Đánh đơn', double: 'Đánh đôi', mixed: 
 
 function PartnerConnectionsPage({ user, onLogout }) {
   const connections = usePartnerConnections()
+  if (!user) return <ProfileEmptyState />
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_88%_4%,rgba(190,242,100,0.24),transparent_24%),linear-gradient(145deg,#edf8f2,#fbfcf8)] pb-24 text-emerald-950">
       <AppHeader user={user} onLogout={onLogout} />

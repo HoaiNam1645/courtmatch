@@ -67,7 +67,7 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
     @DisplayName("Nguoi dung moi chua co ban ghi: moi loai co nhan, mo ta, mac dinh bat ca hai kenh, push chua ho tro, loai bat buoc duoc danh dau")
     void defaults() throws Exception {
         JsonNode body = preferences();
-        assertThat(body.get("preferences")).hasSize(NotificationType.ALL.length);
+        assertThat(body.get("preferences")).hasSize(PLAYER_TYPES);
         for (JsonNode item : body.get("preferences")) {
             assertThat(item.get("label").asText()).isNotBlank();
             assertThat(item.get("description").asText()).isNotBlank();
@@ -75,7 +75,6 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
             assertThat(item.get("emailEnabled").asBoolean()).isTrue();
             assertThat(item.get("pushSupported").asBoolean()).isFalse();
         }
-        assertThat(find(body, "debt_restriction").get("mandatory").asBoolean()).isTrue();
         assertThat(find(body, "booking_confirmed").get("mandatory").asBoolean()).isFalse();
         assertThat(preferenceRepository.findByUserId(player.getId())).isEmpty();
     }
@@ -85,7 +84,7 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
     void updatePersistsAndIsApplied() throws Exception {
         mockMvc.perform(put(PATH).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
                         .content(body(item("booking_confirmed", false, true), item("payment_status", true, false))))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.preferences", hasSize(NotificationType.ALL.length)));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.preferences", hasSize(PLAYER_TYPES)));
         JsonNode body = preferences();
         assertThat(find(body, "booking_confirmed").get("inAppEnabled").asBoolean()).isFalse();
         assertThat(find(body, "booking_confirmed").get("emailEnabled").asBoolean()).isTrue();
@@ -116,11 +115,14 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
     @Test
     @DisplayName("Loai bat buoc khong tat duoc kenh trong ung dung (400) nhung tat email duoc; khong ghi gi khi that bai")
     void mandatory() throws Exception {
-        mockMvc.perform(put(PATH).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
-                        .content(body(item("booking_confirmed", false, false), item("debt_restriction", false, true))))
+        // Loai bat buoc (han che do cong no) chi danh cho chu san.
+        User owner = persistOwner("pref-owner-mandatory");
+        String ownerToken = loginAs(owner);
+        mockMvc.perform(put(PATH).header("Authorization", bearer(ownerToken)).contentType(MediaType.APPLICATION_JSON)
+                        .content(body(item("payment_status", false, false), item("debt_restriction", false, true))))
                 .andExpect(status().isBadRequest());
-        assertThat(preferenceRepository.findByUserId(player.getId())).isEmpty();
-        mockMvc.perform(put(PATH).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+        assertThat(preferenceRepository.findByUserId(owner.getId())).isEmpty();
+        mockMvc.perform(put(PATH).header("Authorization", bearer(ownerToken)).contentType(MediaType.APPLICATION_JSON)
                         .content(body(item("debt_restriction", true, false)))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.preferences[?(@.type=='debt_restriction')].emailEnabled").value(false));
     }
@@ -148,6 +150,34 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
         mockMvc.perform(put(PATH).header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
                 .content(body(many.toString()))).andExpect(status().isBadRequest());
         assertThat(preferenceRepository.findByUserId(player.getId())).isEmpty();
+    }
+
+    /** So loai thong bao nguoi choi co the nhan (khong gom loai chi danh cho chu san hoac quan tri vien). */
+    private static final int PLAYER_TYPES = 19;
+
+    private java.util.Set<String> typesOf(User user) throws Exception {
+        JsonNode body = objectMapper.readTree(mockMvc.perform(get(PATH).header("Authorization", bearer(loginAs(user))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        java.util.Set<String> types = new java.util.HashSet<>();
+        body.get("preferences").forEach(item -> types.add(item.get("type").asText()));
+        return types;
+    }
+
+    @Test
+    @DisplayName("S11 - moi vai tro chi thay loai thong bao minh co the nhan; loai bat buoc cua chu san van danh dau bat buoc")
+    void listedByRole() throws Exception {
+        assertThat(typesOf(player)).contains("booking_confirmed", "voucher_available", "partner_request", "match_scheduled", "booking_refund_updated")
+                .doesNotContain("booking_request", "debt_restriction", "venue_approval", "commission_update", "player_restricted", "booking_dispute_opened");
+
+        User owner = persistOwner("pref-owner-role");
+        assertThat(typesOf(owner)).contains("booking_request", "debt_restriction", "venue_approval", "booking_dispute_opened", "payment_status")
+                .doesNotContain("voucher_available", "partner_request", "match_scheduled", "booking_partner", "booking_completed");
+        JsonNode ownerBody = objectMapper.readTree(mockMvc.perform(get(PATH).header("Authorization", bearer(loginAs(owner))))
+                .andReturn().getResponse().getContentAsString());
+        assertThat(find(ownerBody, "debt_restriction").get("mandatory").asBoolean()).isTrue();
+
+        User admin = persistUser("pref-admin-role", Role.ADMIN);
+        assertThat(typesOf(admin)).containsExactlyInAnyOrder("venue_approval", "commission_update", "report_update", "venue_suspended", "booking_refund_updated");
     }
 
     @Test

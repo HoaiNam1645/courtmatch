@@ -1,3 +1,4 @@
+import { ProfileEmptyState } from '../../profile/ProfilePages'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Flag, LoaderCircle, MessageSquareText, RefreshCw, Star, UserRoundX } from 'lucide-react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
@@ -9,6 +10,7 @@ function PartnerReviewsPage({ playerId, user, onLogout }) {
   // S8: xem trang của người khác thì báo cáo được người đó; xem trang của chính mình thì báo cáo được từng đánh giá.
   const [reporting, setReporting] = useState(null)
   const isMe = Boolean(user) && user.id === playerId
+  if (!user) return <ProfileEmptyState />
   if (data.status === 'not-found') return <StatePage user={user} onLogout={onLogout} icon={UserRoundX} title="Không tìm thấy người chơi" />
 
   return (

@@ -1,3 +1,4 @@
+import { ProfileEmptyState } from '../../profile/ProfilePages'
 import { ArrowLeft, ArrowRight, Check, Inbox, LoaderCircle, RefreshCw, Search, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
@@ -35,6 +36,7 @@ function PartnerRequestsPage({ user, onLogout }) {
     }
   }
 
+  if (!user) return <ProfileEmptyState />
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_10%_4%,rgba(190,242,100,0.22),transparent_23%),linear-gradient(145deg,#edf8f2,#fbfcf8)] pb-24 text-emerald-950">
       <AppHeader user={user} onLogout={onLogout} />

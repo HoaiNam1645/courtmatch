@@ -8,7 +8,8 @@ const EMPTY_STATISTICS = {
   totalWins: 0,
   totalLosses: 0,
   winRate: 0,
-  ratingScore: 0,
+  // Elo khởi điểm của mọi người chơi (backend cũng trả 1000 khi chưa có trận).
+  ratingScore: 1000,
   lastPlayedAt: null,
 }
 
@@ -52,7 +53,7 @@ function toUiProfile(data) {
       totalWins: statistics.totalWins ?? 0,
       totalLosses: statistics.totalLosses ?? 0,
       winRate: Number(statistics.winRate ?? 0),
-      ratingScore: Number(statistics.ratingScore ?? 0),
+      ratingScore: Number(statistics.ratingScore ?? 1000),
       lastPlayedAt: statistics.lastPlayedAt ?? null,
     },
   }

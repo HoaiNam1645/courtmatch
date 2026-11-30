@@ -134,13 +134,12 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     await loginByApi(page, PLAYER)
     await page.goto('/notifications?tab=settings')
     await expect(page.getByTestId('notif-tab-settings')).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(30)
-    // S1: yêu cầu đặt sân mới là loại bắt buộc, không tắt được kênh trong ứng dụng.
-    await expect(page.getByTestId('pref-booking_request').getByTestId('pref-in-app')).toBeDisabled()
-    const restriction = page.getByTestId('pref-debt_restriction')
-    await expect(restriction.getByTestId('pref-mandatory')).toBeVisible()
-    await expect(restriction.getByTestId('pref-in-app')).toBeDisabled()
-    await expect(restriction.getByTestId('pref-email')).toBeEnabled()
+    // S11: người chơi chỉ thấy 19 loại mình có thể nhận, không thấy loại dành cho chủ sân.
+    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(19)
+    await expect(page.getByTestId('pref-voucher_available')).toBeVisible()
+    for (const ownerOnly of ['booking_request', 'debt_restriction', 'venue_approval', 'commission_update', 'booking_dispute_opened']) {
+      await expect(page.getByTestId(`pref-${ownerOnly}`)).toHaveCount(0)
+    }
     await expect(page.getByTestId('pref-booking_confirmed').getByTestId('pref-push')).toHaveText('Chưa hỗ trợ')
     await expect(page.getByTestId('pref-save')).toBeDisabled()
 
@@ -158,6 +157,21 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     await expect(page.getByTestId('pref-booking_confirmed').getByTestId('pref-in-app')).not.toBeChecked()
     await expect(page.getByTestId('pref-payment_status').getByTestId('pref-email')).not.toBeChecked()
     await expect(page.getByTestId('pref-booking_cancelled').getByTestId('pref-in-app')).toBeChecked()
+    assertNoErrors()
+  })
+
+  test('S11 chủ sân: chỉ thấy loại của chủ sân; loại bắt buộc (yêu cầu đặt sân, hạn chế công nợ) khóa kênh trong ứng dụng', async ({ page }) => {
+    const assertNoErrors = watchRuntimeErrors(page)
+    await loginByApi(page, SEED_OWNER_EMAIL)
+    await page.goto('/notifications?tab=settings')
+    await expect(page.getByTestId('pref-booking_request').getByTestId('pref-in-app')).toBeDisabled()
+    const restriction = page.getByTestId('pref-debt_restriction')
+    await expect(restriction.getByTestId('pref-mandatory')).toBeVisible()
+    await expect(restriction.getByTestId('pref-in-app')).toBeDisabled()
+    await expect(restriction.getByTestId('pref-email')).toBeEnabled()
+    for (const playerOnly of ['voucher_available', 'partner_request', 'match_scheduled', 'booking_partner', 'booking_completed']) {
+      await expect(page.getByTestId(`pref-${playerOnly}`)).toHaveCount(0)
+    }
     assertNoErrors()
   })
 
@@ -236,10 +250,14 @@ test('every notification type sent by the server has a Vietnamese label in the b
   const source = (await import('node:fs')).readFileSync(new URL('../src/api/notifications.js', import.meta.url), 'utf8')
   const block = source.slice(source.indexOf('NOTIFICATION_TYPE_META = {'), source.indexOf('\n}', source.indexOf('NOTIFICATION_TYPE_META = {')))
   const NOTIFICATION_TYPE_META = Object.fromEntries([...block.matchAll(/^\s+([a-z_]+): \{ label:/gm)].map((match) => [match[1], true]))
-  const login = await request.post('http://127.0.0.1:8080/api/v1/auth/login', { data: { emailOrPhone: SEED_ADMIN_EMAIL, password: 'Courtly@123' } })
-  const token = (await login.json()).accessToken
-  const preferences = await (await request.get('http://127.0.0.1:8080/api/v1/notifications/preferences', { headers: { Authorization: `Bearer ${token}` } })).json()
-  const types = preferences.preferences.map((item) => item.type)
-  expect(types.length).toBeGreaterThan(20)
-  expect(types.filter((type) => !NOTIFICATION_TYPE_META[type])).toEqual([])
+  // S11: mỗi vai trò chỉ thấy loại của mình, nên gộp danh sách của người chơi, chủ sân và quản trị viên.
+  const types = new Set()
+  for (const email of ['an.nguyen@example.com', SEED_OWNER_EMAIL, SEED_ADMIN_EMAIL]) {
+    const login = await request.post('http://127.0.0.1:8080/api/v1/auth/login', { data: { emailOrPhone: email, password: 'Courtly@123' } })
+    const token = (await login.json()).accessToken
+    const preferences = await (await request.get('http://127.0.0.1:8080/api/v1/notifications/preferences', { headers: { Authorization: `Bearer ${token}` } })).json()
+    preferences.preferences.forEach((item) => types.add(item.type))
+  }
+  expect(types.size).toBe(30)
+  expect([...types].filter((type) => !NOTIFICATION_TYPE_META[type])).toEqual([])
 })

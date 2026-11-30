@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ArrowLeft, Eye, EyeOff, Mail } from 'lucide-react'
 import { ApiError } from '../../../api/client'
 import { login as loginApi } from '../../../api/auth'
-import { homePathFor } from '../../../shared/roles'
+import { homePathFor, isAdmin, isOwner } from '../../../shared/roles'
+import { pathAfterLogin } from '../../../shared/loginRedirect'
 import { saveCachedUser, savePendingVerification } from '../../../shared/session'
 import { FieldError, FormAlert } from '../../../shared/FormFeedback'
 
@@ -40,7 +41,9 @@ function LoginPage() {
     try {
       const user = await loginApi({ emailOrPhone, password })
       saveCachedUser(user)
-      window.location.href = homePathFor(user)
+      // Quay lại trang đang xem trước khi đăng nhập (vd đang chọn giờ ở trang sân hoặc ở bước xác nhận đặt sân).
+      const next = new URLSearchParams(window.location.search).get('next')
+      window.location.href = pathAfterLogin(next, homePathFor(user), { isAdmin: isAdmin(user), isOwner: isOwner(user), passwordChangeRequired: user.passwordChangeRequired })
     } catch (error) {
       if (error instanceof ApiError) {
         // Tài khoản đã đăng ký nhưng chưa xác minh email: đưa thẳng sang màn hình

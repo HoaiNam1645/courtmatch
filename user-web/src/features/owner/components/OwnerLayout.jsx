@@ -1,3 +1,4 @@
+import { loginHref } from '../../../shared/loginRedirect'
 import { useEffect, useState } from 'react'
 import { LogOut, ShieldAlert } from 'lucide-react'
 import { Navigate, NavLink, useLocation } from 'react-router-dom'
@@ -53,7 +54,7 @@ function OwnerLayout({ eyebrow, title, description, actions, children }) {
       <OwnerGate
         title="Đăng nhập để quản lý sân"
         description="Khu quản lý dành cho chủ sân đăng nhập bằng tài khoản do quản trị viên Courtly cấp."
-        action={<a className="mt-6 flex h-12 items-center justify-center rounded-lg bg-emerald-700 text-sm font-semibold text-white" href="/login">Đăng nhập</a>}
+        action={<a className="mt-6 flex h-12 items-center justify-center rounded-lg bg-emerald-700 text-sm font-semibold text-white" href={loginHref()}>Đăng nhập</a>}
       />
     )
   }

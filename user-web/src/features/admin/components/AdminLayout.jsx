@@ -1,3 +1,4 @@
+import { loginHref } from '../../../shared/loginRedirect'
 import { LogOut, ShieldAlert } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { BrandMark } from '../../../app/AppLayout'
@@ -33,7 +34,7 @@ function AdminLayout({ eyebrow, title, description, actions, children }) {
   const { user, logout } = useApp()
 
   if (!user) {
-    return <AdminGate title="Đăng nhập để quản trị" description="Khu quản trị dành cho quản trị viên Courtly." href="/login" action="Đăng nhập" />
+    return <AdminGate title="Đăng nhập để quản trị" description="Khu quản trị dành cho quản trị viên Courtly." href={loginHref()} action="Đăng nhập" />
   }
   if (!isAdmin(user)) {
     return <AdminGate title="Bạn không có quyền truy cập" description="Trang này chỉ dành cho tài khoản quản trị viên." href="/" action="Về trang chủ" />

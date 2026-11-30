@@ -71,6 +71,21 @@ async function parseError(response) {
  * @param {string} path đường dẫn bắt đầu bằng /api/v1
  * @param {{ method?: string, body?: unknown, auth?: boolean, timeoutMs?: number }} options
  */
+/**
+ * API mở cho khách, giống danh sách công khai ở backend (SecurityConfig). Mọi API khác cần đăng nhập:
+ * khách gọi tới sẽ bị từ chối ngay tại trình duyệt, không gửi lên máy chủ để rồi nhận 401.
+ */
+const PUBLIC_POST = ['/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/verify-email', '/api/v1/auth/verify-email/resend',
+  '/api/v1/auth/password-reset', '/api/v1/auth/password-reset/verify', '/api/v1/auth/password-reset/confirm', '/api/v1/bookings/quote']
+const PUBLIC_GET_PREFIXES = ['/api/v1/venues', '/api/v1/media/', '/api/v1/vouchers/public']
+
+export function isPublicEndpoint(method, path) {
+  const pathname = path.split('?')[0]
+  if (method === 'POST') return PUBLIC_POST.includes(pathname)
+  if (method === 'GET') return PUBLIC_GET_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`))
+  return false
+}
+
 export async function request(path, { method = 'GET', body, auth = true, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
@@ -82,6 +97,10 @@ export async function request(path, { method = 'GET', body, auth = true, timeout
 
   const token = auth ? readToken() : null
   if (token) headers.Authorization = `Bearer ${token}`
+  if (auth && !token && !isPublicEndpoint(method, path)) {
+    window.clearTimeout(timeoutId)
+    throw new ApiError({ status: 401, code: 'LOGIN_REQUIRED', message: 'Vui lòng đăng nhập để tiếp tục.' })
+  }
 
   let response
   try {

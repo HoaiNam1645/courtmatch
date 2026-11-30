@@ -100,7 +100,7 @@ function ProfilePage({ user, onLogout }) {
         <div className="grid overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-[0_18px_46px_rgba(24,65,44,0.12)] sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: 'Trình độ', value: getOptionLabel(skillOptions, profile.skillLevel) || 'Chưa thiết lập', icon: Award },
-            { label: 'Điểm kỹ năng', value: (profile.skillScore ?? statistics.ratingScore).toLocaleString('vi-VN'), icon: Activity },
+            { label: 'Điểm kỹ năng Elo', value: Math.round(statistics.ratingScore).toLocaleString('vi-VN'), icon: Activity },
             { label: 'Trận đã chơi', value: statistics.totalMatches.toLocaleString('vi-VN'), icon: Target },
             { label: 'Tỷ lệ thắng', value: `${statistics.winRate}% (${statistics.totalWins}/${statistics.totalMatches})`, icon: Star },
           ].map((item, index) => {
@@ -226,21 +226,22 @@ function ProfilePage({ user, onLogout }) {
  */
 
 function getProfileCompletion(user, profile) {
+  // Ba mục đầu là điều kiện để tìm đối tác (khu vực có toạ độ và lịch rảnh), nên đứng trước và luôn hiện.
   const checks = [
-    { done: Boolean(user.avatarUrl), label: 'Thêm ảnh đại diện' },
-    { done: Boolean(profile.bio), label: 'Viết giới thiệu bản thân' },
-    { done: Boolean(profile.dateOfBirth), label: 'Bổ sung ngày sinh' },
-    { done: Boolean(profile.gender), label: 'Chọn giới tính' },
+    { done: profile.locations.length > 0, label: 'Thêm khu vực chơi (cần để tìm đối tác)' },
+    {
+      done: profile.locations.some((location) => location.latitude != null),
+      label: 'Ghim vị trí khu vực chơi trên bản đồ (cần để tìm đối tác)',
+    },
+    { done: profile.availability.length > 0, label: 'Thiết lập lịch rảnh (cần để tìm đối tác)' },
     { done: Boolean(profile.skillLevel), label: 'Chọn trình độ' },
     { done: Boolean(profile.playingStyle), label: 'Chọn phong cách chơi' },
     { done: Boolean(profile.preferredPlayType), label: 'Chọn hình thức chơi' },
     { done: Boolean(profile.dominantHand), label: 'Chọn tay thuận' },
-    { done: profile.availability.length > 0, label: 'Thiết lập khung giờ chơi' },
-    { done: profile.locations.length > 0, label: 'Thêm khu vực ưu tiên' },
-    {
-      done: profile.locations.some((location) => location.latitude != null),
-      label: 'Ghim toạ độ khu vực ưu tiên',
-    },
+    { done: Boolean(profile.gender), label: 'Chọn giới tính' },
+    { done: Boolean(profile.dateOfBirth), label: 'Bổ sung ngày sinh' },
+    { done: Boolean(user.avatarUrl), label: 'Thêm ảnh đại diện' },
+    { done: Boolean(profile.bio), label: 'Viết giới thiệu bản thân' },
   ]
 
   const done = checks.filter((check) => check.done).length

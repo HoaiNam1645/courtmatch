@@ -1,3 +1,4 @@
+import { ProfileEmptyState } from '../../profile/ProfilePages'
 import { ArrowLeft, History, LoaderCircle, RefreshCw, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
@@ -22,6 +23,7 @@ function DoubleTeamHistoryPage({ user, onLogout }) {
     { isEmpty: (result) => result.items.length === 0 },
   )
 
+  if (!user) return <ProfileEmptyState />
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_88%_4%,rgba(190,242,100,0.24),transparent_24%),linear-gradient(145deg,#edf8f2,#fbfcf8)] pb-28 text-emerald-950">
       <AppHeader user={user} onLogout={onLogout} />
