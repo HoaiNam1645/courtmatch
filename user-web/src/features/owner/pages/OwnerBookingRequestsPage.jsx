@@ -1,5 +1,5 @@
 import { OwnerVoucherNote } from '../components/OwnerVoucherNote'
-import { PARTNER_STATUS_LABEL } from '../../../api/bookings'
+import { partnersText } from '../../../api/bookings'
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Clock, RefreshCw } from 'lucide-react'
 import { acceptBookingRequest, bookingStatusMeta, BOOKING_STATUS_META, fetchBookingRequests } from '../../../api/ownerBookingRequests'
@@ -65,7 +65,7 @@ function RequestCard({ item, onAccept, onReject, busy }) {
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3 text-sm">
         <div className="min-w-0">
           <p className="font-semibold text-emerald-950">{item.playerName}{item.playerPhone ? ` · ${item.playerPhone}` : ''}</p>
-          {item.partnerName && <p className="text-xs font-semibold text-stone-500" data-testid="request-partner">Chơi cùng {item.partnerName} · {PARTNER_STATUS_LABEL[item.partnerStatus] ?? ''}</p>}
+          {item.partners.length > 0 && <p className="text-xs font-semibold text-stone-500" data-testid="request-partner">Chơi cùng {partnersText(item.partners)}</p>}
           {item.note && <p className="mt-1 break-words text-stone-500">Ghi chú: “{item.note}”</p>}
           <p className="mt-1 text-xs font-medium text-stone-400">Gửi lúc {formatDateTime(item.createdAt)}</p>
         </div>

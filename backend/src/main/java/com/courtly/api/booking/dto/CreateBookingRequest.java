@@ -29,7 +29,23 @@ public record CreateBookingRequest(
         @Size(max = 40, message = "Mã voucher tối đa 40 ký tự")
         String voucherCode,
 
-        UUID partnerUserId) {
+        UUID partnerUserId,
+
+        /* Toi da 3 nguoi choi cung (danh doi du 4 nguoi); partnerUserId cu van nhan de tuong thich. */
+        @Size(max = 3, message = "Mời tối đa 3 người chơi cùng")
+        java.util.List<UUID> partnerUserIds) {
+
+    /** Danh sach nguoi choi cung da gop partnerUserId (cu) va partnerUserIds, bo trung, giu thu tu. */
+    public java.util.List<UUID> allPartnerIds() {
+        java.util.LinkedHashSet<UUID> ids = new java.util.LinkedHashSet<>();
+        if (partnerUserId != null) {
+            ids.add(partnerUserId);
+        }
+        if (partnerUserIds != null) {
+            partnerUserIds.stream().filter(java.util.Objects::nonNull).forEach(ids::add);
+        }
+        return java.util.List.copyOf(ids);
+    }
 
     public CreateBookingRequest {
         note = note == null || note.isBlank() ? null : note.trim();

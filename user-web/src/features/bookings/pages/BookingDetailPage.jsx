@@ -56,15 +56,28 @@ const ACTIVE_STATUSES = ['pending_owner_confirmation', 'awaiting_payment', 'conf
 /**
  * S5: khối "Chơi cùng". Người đặt thấy đối tác và trạng thái trả lời; đối tác B thấy lời mời và trả lời tham gia hay không.
  */
-function PartnerSection({ booking, onChanged }) {
+function PartnerStatusChip({ status, testId = 'partner-status' }) {
+  return <span className={classNames('rounded-full px-2.5 py-1 text-xs font-bold', status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : status === 'declined' ? 'bg-stone-200 text-stone-600' : 'bg-amber-100 text-amber-800')} data-testid={testId}>{PARTNER_STATUS_LABEL[status] ?? status}</span>
+}
+
+/**
+ * S5 + đánh đôi: người đặt thấy từng người chơi cùng (tối đa 3) và trạng thái trả lời; người được mời thấy ai mời,
+ * ai chơi cùng, tự trả lời phần của mình. Tiền sân chia đều cho người đặt và những người chưa từ chối.
+ */
+function PartnerSection({ booking, user, onChanged }) {
   const [declining, setDeclining] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const { partner } = booking
   const isPartner = booking.viewerRole === 'partner'
-  const canRespond = isPartner && ACTIVE_STATUSES.includes(booking.status) && new Date(booking.startTime) > new Date()
-  const mate = isPartner ? booking.bookerName : partner.fullName
+  const me = isPartner ? booking.partners.find((partner) => partner.id === user?.id) : null
+  const myStatus = me?.status
+  const others = booking.partners.filter((partner) => partner.id !== me?.id)
+  const active = booking.partners.filter((partner) => partner.status !== 'declined')
+  const players = 1 + active.length
+  const canRespond = isPartner && me && ACTIVE_STATUSES.includes(booking.status) && new Date(booking.startTime) > new Date()
+  const mates = isPartner ? [booking.bookerName, ...others.filter((partner) => partner.status !== 'declined').map((partner) => partner.fullName)] : active.map((partner) => partner.fullName)
+  const mateText = mates.join(', ')
 
   async function respond(join) {
     if (busy) return
@@ -82,29 +95,42 @@ function PartnerSection({ booking, onChanged }) {
 
   return (
     <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]" data-testid="detail-partner">
-      <ProfileSectionTitle icon={FileText} eyebrow="Chơi cùng" title={isPartner ? `${booking.bookerName} mời bạn chơi cùng` : partner.fullName} />
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium text-stone-600">
-        <span className={classNames('rounded-full px-2.5 py-1 text-xs font-bold', partner.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : partner.status === 'declined' ? 'bg-stone-200 text-stone-600' : 'bg-amber-100 text-amber-800')} data-testid="partner-status">{PARTNER_STATUS_LABEL[partner.status] ?? partner.status}</span>
-        {!isPartner && partner.status === 'invited' && <span>Đang chờ {partner.fullName} trả lời.</span>}
-        {!isPartner && partner.status === 'declined' && <span>{partner.fullName} không tham gia{partner.declineReason ? `: ${partner.declineReason}` : '.'}</span>}
-        {isPartner && partner.status === 'accepted' && <span>Bạn đã nhận lời chơi cùng.</span>}
-      </p>
-      {partner.status !== 'declined' && booking.status !== 'cancelled' && booking.payableAmount > 0 && (
+      <ProfileSectionTitle icon={FileText} eyebrow="Chơi cùng" title={isPartner ? `${booking.bookerName} mời bạn chơi cùng` : `Chơi cùng ${booking.partners.length} người`} />
+      {isPartner && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium text-stone-600">
+          <PartnerStatusChip status={myStatus} />
+          {myStatus === 'accepted' && <span>Bạn đã nhận lời chơi cùng.</span>}
+          {others.filter((partner) => partner.status !== 'declined').length > 0 && <span data-testid="partner-others">Cùng chơi: {others.filter((partner) => partner.status !== 'declined').map((partner) => partner.fullName).join(', ')}.</span>}
+        </p>
+      )}
+      {!isPartner && (
+        <ul className="mt-3 grid gap-2" data-testid="partner-list">
+          {booking.partners.map((partner) => (
+            <li key={partner.id} className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-600" data-testid={`partner-row-${partner.id}`}>
+              <span className="font-semibold text-emerald-950">{partner.fullName}</span>
+              <PartnerStatusChip status={partner.status} />
+              {partner.status === 'invited' && <span>Đang chờ trả lời.</span>}
+              {partner.status === 'declined' && <span>Không tham gia{partner.declineReason ? `: ${partner.declineReason}` : '.'}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {(!isPartner || myStatus !== 'declined') && active.length > 0 && booking.status !== 'cancelled' && booking.payableAmount > 0 && (
         <div className="mt-4 rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-100" data-testid="partner-share">
           <p className="flex justify-between text-sm font-medium text-stone-600"><span>Tiền sân phải trả</span><span className="font-semibold text-emerald-950">{formatCurrency(booking.payableAmount)}</span></p>
-          <p className="mt-2 flex justify-between text-sm font-medium text-stone-600"><span>Chia đều 2 người, mỗi người</span><span className="font-semibold text-emerald-700" data-testid="partner-share-amount">{formatCurrency(Math.ceil(booking.payableAmount / 2))}</span></p>
+          <p className="mt-2 flex justify-between text-sm font-medium text-stone-600"><span>Chia đều {players} người, mỗi người</span><span className="font-semibold text-emerald-700" data-testid="partner-share-amount">{formatCurrency(Math.ceil(booking.payableAmount / players))}</span></p>
           <p className="mt-2 text-xs font-medium leading-5 text-stone-500">{isPartner
-            ? `${booking.bookerName} thanh toán toàn bộ cho chủ sân. Phần của bạn, hai bạn tự chuyển cho nhau; Courtly không thu hộ.`
-            : `Bạn thanh toán toàn bộ cho chủ sân. Phần của ${partner.fullName}, hai bạn tự chuyển cho nhau; Courtly không thu hộ.`}</p>
+            ? `${booking.bookerName} thanh toán toàn bộ cho chủ sân. Phần của bạn, mọi người tự chuyển cho nhau; Courtly không thu hộ.`
+            : `Bạn thanh toán toàn bộ cho chủ sân. Phần của ${mateText}, mọi người tự chuyển cho nhau; Courtly không thu hộ.`}</p>
         </div>
       )}
-      {canRespond && partner.status === 'invited' && !declining && (
+      {canRespond && myStatus === 'invited' && !declining && (
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" disabled={busy} className="h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-60" data-testid="partner-join" onClick={() => respond(true)}>Tham gia</button>
           <button type="button" disabled={busy} className="h-11 rounded-lg border border-stone-200 px-5 text-sm font-semibold text-stone-600" data-testid="partner-decline-open" onClick={() => setDeclining(true)}>Không tham gia</button>
         </div>
       )}
-      {canRespond && partner.status === 'accepted' && !declining && (
+      {canRespond && myStatus === 'accepted' && !declining && (
         <button type="button" className="mt-4 h-10 rounded-lg border border-stone-200 px-4 text-xs font-semibold text-stone-600" data-testid="partner-decline-open" onClick={() => setDeclining(true)}>Không tham gia nữa</button>
       )}
       {declining && (
@@ -119,8 +145,8 @@ function PartnerSection({ booking, onChanged }) {
         </div>
       )}
       {error && <p className="mt-3 text-xs font-semibold text-red-600" role="alert">{error}</p>}
-      {booking.status === 'completed' && (isPartner ? partner.status === 'accepted' : partner.status !== 'declined') && <a className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white" href={`/matches/new?booking=${booking.id}`} data-testid="detail-record-match">Ghi kết quả trận với {mate}</a>}
-      {booking.status !== 'completed' && partner.status !== 'declined' && <p className="mt-3 text-sm font-medium text-stone-500">Sau khi chơi xong, hai bạn có thể ghi kết quả trận cùng nhau.</p>}
+      {booking.status === 'completed' && (isPartner ? myStatus === 'accepted' : active.length > 0) && <a className="mt-4 inline-flex h-10 items-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white" href={`/matches/new?booking=${booking.id}`} data-testid="detail-record-match">Ghi kết quả trận với {mateText}</a>}
+      {booking.status !== 'completed' && active.length > 0 && (!isPartner || myStatus !== 'declined') && <p className="mt-3 text-sm font-medium text-stone-500">Sau khi chơi xong, mọi người có thể ghi kết quả trận cùng nhau{players === 4 ? ' (trận đôi đủ 4 người)' : ''}.</p>}
     </section>
   )
 }
@@ -215,7 +241,7 @@ function BookingDetailPage({ bookingId, user, onLogout }) {
               <div className="p-5"><h2 className="text-xl font-semibold">{venue.name}</h2><p className="mt-2 flex gap-2 text-sm font-medium leading-6 text-stone-500"><MapPin className="mt-0.5 size-4 shrink-0 text-emerald-600" />{venue.address}</p><div className="mt-5 grid gap-3 sm:grid-cols-3">{[[court.name, 'Sân con'], [formatBookingDate(booking.startTime), 'Ngày chơi'], [`${formatBookingTime(booking.startTime)} - ${formatBookingTime(booking.endTime)}`, `${booking.durationMinutes} phút`]].map(([value, label]) => <div key={label} className="rounded-lg bg-emerald-50/70 p-3 ring-1 ring-emerald-100"><p className="text-xs font-medium text-stone-400">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}</div><div className="mt-5 flex flex-wrap gap-3"><a className="flex h-10 items-center gap-2 rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white" href={directionsHref} target="_blank" rel="noreferrer"><Navigation className="size-4" />Chỉ đường</a><a className="flex h-10 items-center gap-2 rounded-lg border border-emerald-100 px-4 text-xs font-semibold text-emerald-700" href={`tel:${venue.phone}`}><Phone className="size-4" />Gọi sân</a></div></div>
             </section>
 
-            {booking.partner && <PartnerSection booking={booking} onChanged={setBooking} />}
+            {booking.partners.length > 0 && <PartnerSection booking={booking} user={user} onChanged={setBooking} />}
 
             {booking.note && <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_12px_34px_rgba(24,65,44,0.08)]"><ProfileSectionTitle icon={FileText} eyebrow="Ghi chú" title="Yêu cầu với sân" /><p className="mt-4 text-sm font-medium leading-6 text-stone-600">{booking.note}</p></section>}
           </div>

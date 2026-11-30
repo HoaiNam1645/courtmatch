@@ -274,3 +274,12 @@ export function restoreSeedOwnerCommissions() {
     DELETE FROM e2e_parked_commissions;
   `)
 }
+
+/**
+ * E2E báo cáo đơn đặt sân xử thua nhiều lần trên sân mẫu làm hệ thống tự tạm ngưng sân (đúng nghiệp vụ, ngưỡng 3 lần),
+ * nhưng sân mẫu bị ngưng thì các spec sau không còn sân hoạt động để dùng. Bật lại sân mẫu bị ngưng do test.
+ */
+export function reactivateSeedVenues() {
+  runSql(`UPDATE venues SET status = 'active', suspension_reason = NULL, suspended_at = NULL
+    WHERE name NOT LIKE 'E2E %' AND approval_status = 'approved' AND status = 'inactive' AND suspension_reason IS NOT NULL`)
+}

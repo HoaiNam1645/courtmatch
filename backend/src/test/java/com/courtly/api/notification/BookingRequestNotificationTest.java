@@ -62,7 +62,7 @@ class BookingRequestNotificationTest extends NotificationFlowTestBase {
 
         assertThat(requestNotices(owner)).singleElement().satisfies(notice ->
                 assertThat(notice.getContent()).contains("Chơi cùng " + partner.getFullName()));
-        assertThat(booking(bookingId).getPartner().getId()).isEqualTo(partner.getId());
+        assertThat(booking(bookingId).getPartners().getFirst().getUser().getId()).isEqualTo(partner.getId());
     }
 
     @Test

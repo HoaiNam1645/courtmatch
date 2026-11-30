@@ -70,7 +70,7 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
     @DisplayName("Tao booking co doi tac: B duoc bao (mo chi tiet booking), thay trong Lich dat voi vai tro doi tac, xem chi tiet chi xem")
     void partnerInvitedAndCanView() throws Exception {
         String id = bookWithPartner();
-        assertThat(booking(id).getPartnerStatus()).isEqualTo(BookingPartnerStatus.INVITED);
+        assertThat(booking(id).getPartners().getFirst().getStatus()).isEqualTo(BookingPartnerStatus.INVITED);
         assertThat(notificationsOf(partner, "booking_partner")).singleElement().satisfies(n -> {
             assertThat(n.getTitle()).isEqualTo("Bạn được mời chơi cùng");
             assertThat(n.getContent()).contains(player.getFullName()).contains("San Thong Bao");
@@ -78,7 +78,7 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
             // Gop y #1: B biet gia san va phan cua minh khi chia deu.
             java.math.BigDecimal payable = booking(id).getPayableAmount();
             java.math.BigDecimal half = payable.divide(java.math.BigDecimal.valueOf(2), 0, java.math.RoundingMode.CEILING);
-            assertThat(n.getContent()).contains("Tiền sân " + money(payable)).contains("chia đều mỗi người " + money(half));
+            assertThat(n.getContent()).contains("Tiền sân " + money(payable)).contains("chia đều 2 người mỗi người " + money(half));
         });
         mockMvc.perform(get("/api/v1/bookings/" + id).header("Authorization", bearer(partnerToken)))
                 .andExpect(jsonPath("$.payableAmount").isNumber());
@@ -94,7 +94,7 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
                 .andExpect(jsonPath("$.viewerRole").value("partner"))
                 .andExpect(jsonPath("$.cancellable").value(false))
                 .andExpect(jsonPath("$.cancellation").doesNotExist())
-                .andExpect(jsonPath("$.partner.status").value("invited"));
+                .andExpect(jsonPath("$.partners[0].status").value("invited"));
         // B khong huy, khong thanh toan thay nguoi dat.
         mockMvcPost("/api/v1/bookings/" + id + "/cancel", partnerToken, "{\"reason\":\"Khong di\"}", 404);
     }
@@ -106,12 +106,12 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
         respond(id, partnerToken, true, null, 200);
         respond(id, partnerToken, true, null, 200);
 
-        assertThat(booking(id).getPartnerStatus()).isEqualTo(BookingPartnerStatus.ACCEPTED);
+        assertThat(booking(id).getPartners().getFirst().getStatus()).isEqualTo(BookingPartnerStatus.ACCEPTED);
         assertThat(notificationsOf(player, "booking_partner")).singleElement().satisfies(n ->
                 assertThat(n.getTitle()).isEqualTo("Đối tác sẽ chơi cùng bạn"));
         mockMvc.perform(get("/api/v1/owner/booking-requests?page=0&size=20").header("Authorization", bearer(ownerToken)))
-                .andExpect(jsonPath("$.content[?(@.bookingId=='" + id + "')].partnerName").value(partner.getFullName()))
-                .andExpect(jsonPath("$.content[?(@.bookingId=='" + id + "')].partnerStatus").value("accepted"));
+                .andExpect(jsonPath("$.content[?(@.bookingId=='" + id + "')].partners[0].fullName").value(partner.getFullName()))
+                .andExpect(jsonPath("$.content[?(@.bookingId=='" + id + "')].partners[0].status").value("accepted"));
     }
 
     @Test
@@ -121,7 +121,7 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
         respond(id, partnerToken, false, "Ban viec nha", 200);
 
         Booking declined = booking(id);
-        assertThat(declined.getPartnerStatus()).isEqualTo(BookingPartnerStatus.DECLINED);
+        assertThat(declined.getPartners().getFirst().getStatus()).isEqualTo(BookingPartnerStatus.DECLINED);
         assertThat(declined.getStatus()).isEqualTo(BookingStatus.PENDING_OWNER_CONFIRMATION);
         assertThat(notificationsOf(player, "booking_partner")).singleElement().satisfies(n -> {
             assertThat(n.getTitle()).isEqualTo("Đối tác không tham gia");

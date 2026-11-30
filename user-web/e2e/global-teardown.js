@@ -1,5 +1,6 @@
-import { restoreSeedOwnerCommissions } from './helpers'
+import { reactivateSeedVenues, restoreSeedOwnerCommissions } from './helpers'
 
 export default function globalTeardown() {
   restoreSeedOwnerCommissions()
+  reactivateSeedVenues()
 }

@@ -129,8 +129,7 @@ public class OwnerBookingHistoryService {
                         .map(OwnerBookingHistoryService::toStep)
                         .toList(),
                 booking.getCreatedAt(),
-                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
-                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue(),
+                com.courtly.api.booking.dto.BookingSummaryResponse.partnersOf(booking),
                 com.courtly.api.owner.dto.OwnerVoucherInfo.of(booking));
     }
 

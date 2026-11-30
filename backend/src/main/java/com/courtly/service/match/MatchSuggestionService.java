@@ -38,9 +38,14 @@ public class MatchSuggestionService {
 
     /** Nguoi choi cung goi y cho nguoi xem: voi nguoi dat la doi tac B da tham gia, voi B la nguoi dat (S5). */
     private static MatchSuggestionResponse toSuggestion(Booking booking, UUID viewerId) {
-        com.courtly.domain.account.User mate = booking.getUser().getId().equals(viewerId)
-                ? (booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.DECLINED ? null : booking.getPartner())
-                : booking.getUser();
+        // Nhung nguoi con lai cua booking voi nguoi xem: nguoi dat va nguoi choi cung chua tu choi (toi da 3 nguoi).
+        java.util.List<com.courtly.domain.account.User> mates = new java.util.ArrayList<>();
+        if (!booking.getUser().getId().equals(viewerId)) {
+            mates.add(booking.getUser());
+        }
+        booking.activePartners().stream().map(com.courtly.domain.booking.BookingPartner::getUser)
+                .filter(user -> !user.getId().equals(viewerId)).forEach(mates::add);
+        com.courtly.domain.account.User mate = mates.isEmpty() ? null : mates.getFirst();
         BookingItem first = booking.getItems().stream()
                 .min(Comparator.comparing(BookingItem::getStartTime))
                 .orElse(null);
@@ -52,6 +57,7 @@ public class MatchSuggestionService {
                 first == null ? 0 : Math.toIntExact(Duration.between(
                         first.getStartTime(), first.getEndTime()).toMinutes()),
                 mate == null ? null : mate.getId(),
-                mate == null ? null : mate.getFullName());
+                mate == null ? null : mate.getFullName(),
+                mates.stream().map(user -> new MatchSuggestionResponse.Mate(user.getId(), user.getFullName())).toList());
     }
 }

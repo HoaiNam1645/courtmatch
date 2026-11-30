@@ -9,10 +9,11 @@ import { classNames } from '../../../shared/utils'
 
 const matchTypeLabels = { single: 'Đánh đơn', double: 'Đánh đôi', mixed_double: 'Đôi nam nữ' }
 
-/** Người chơi cùng của booking đang chọn, nếu có trong danh sách người chơi có thể ghi trận. */
-function selectedSuggestionPartner(setup, bookingId, players) {
-  const partnerUserId = setup.suggestions.find((item) => item.bookingId === bookingId)?.partnerUserId
-  return partnerUserId && players.some((player) => player.id === partnerUserId) ? partnerUserId : ''
+/** Những người còn lại của booking đang chọn (người đặt, người chơi cùng chưa từ chối) có trong danh sách ghi trận được. */
+function selectedSuggestionMates(setup, bookingId, players) {
+  const suggestion = setup.suggestions.find((item) => item.bookingId === bookingId)
+  const mates = suggestion?.mates ?? (suggestion?.partnerUserId ? [{ id: suggestion.partnerUserId, fullName: suggestion.partnerName }] : [])
+  return mates.filter((mate) => players.some((player) => player.id === mate.id))
 }
 
 function NewMatchPage({ user, onLogout }) {
@@ -37,14 +38,18 @@ function NewMatchPage({ user, onLogout }) {
     [source, effectiveBookingId])
   const players = source === 'booking' ? (bookingPlayers.data?.players ?? []) : setup.players
 
-  // B5: booking đặt từ kết quả ghép cặp gợi ý sẵn người chơi cùng làm đối thủ.
-  const partnerId = source === 'booking' ? selectedSuggestionPartner(setup, effectiveBookingId, players) : ''
-  // Góp ý #4: booking hai người (có người chơi cùng) mặc định là trận đơn với đúng người đó, không phải chọn lại.
-  const matchType = chosenMatchType ?? (partnerId ? 'single' : 'double')
-  const lockedOpponent = matchType === 'single' && partnerId ? players.find((player) => player.id === partnerId) : null
-  const effectiveTeam1Partner = team1Partner || players.find((player) => player.id !== partnerId)?.id || ''
-  const effectiveTeam2First = lockedOpponent ? partnerId : team2First || partnerId || players[1]?.id || players[0]?.id || ''
-  const effectiveTeam2Second = team2Second || players[2]?.id || players[1]?.id || players[0]?.id || ''
+  // B5 + góp ý #4: người trong booking được điền sẵn. 1 người chơi cùng -> trận đơn cố định đối thủ;
+  // 3 người -> trận đôi đủ 4 người, chỉ chọn ai là đồng đội, hai người còn lại là đối thủ.
+  const mates = source === 'booking' ? selectedSuggestionMates(setup, effectiveBookingId, players) : []
+  const partnerId = mates[0]?.id ?? ''
+  const matchType = chosenMatchType ?? (mates.length === 1 ? 'single' : 'double')
+  const lockedOpponent = matchType === 'single' && mates.length === 1 ? players.find((player) => player.id === partnerId) : null
+  const fullDouble = matchType !== 'single' && mates.length === 3
+  const teammateId = fullDouble ? (mates.some((mate) => mate.id === team1Partner) ? team1Partner : mates[0].id) : ''
+  const lockedOpponents = fullDouble ? mates.filter((mate) => mate.id !== teammateId) : []
+  const effectiveTeam1Partner = fullDouble ? teammateId : team1Partner || players.find((player) => player.id !== partnerId)?.id || ''
+  const effectiveTeam2First = lockedOpponent ? partnerId : fullDouble ? lockedOpponents[0].id : team2First || partnerId || players[1]?.id || players[0]?.id || ''
+  const effectiveTeam2Second = fullDouble ? lockedOpponents[1].id : team2Second || players[2]?.id || players[1]?.id || players[0]?.id || ''
 
   const selectedSuggestion = useMemo(
     () => setup.suggestions.find((item) => item.bookingId === effectiveBookingId),
@@ -125,7 +130,9 @@ function NewMatchPage({ user, onLogout }) {
                 <ProfileSectionTitle icon={Users} eyebrow="Người tham gia" title="Chia đội thi đấu" />
                 <div className="mt-5 grid grid-cols-3 gap-2">{Object.entries(matchTypeLabels).map(([id, label]) => <button type="button" key={id} onClick={() => setMatchType(id)} className={classNames('min-h-11 rounded-lg border px-2 text-xs font-semibold', matchType === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400' : 'border-stone-200 text-stone-500')}>{label}</button>)}</div>
                 {!hasEnoughPlayers && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-100" data-testid="match-type-short">{matchType === 'single' ? 'Cần ít nhất một người chơi khác.' : `Trận đôi cần ${minimumOpponentCount} người chơi khác, hiện chỉ có ${players.length}${source === 'booking' ? ' (người trong booking và đối tác đã kết nối)' : ''}. Hãy chọn Đánh đơn.`}</p>}
-                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={players} />}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber">{lockedOpponent
+                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <div data-testid="teammate-select"><PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={fullDouble ? mates : players} />{fullDouble && <p className="mt-2 text-xs font-medium text-stone-500">Chọn đồng đội trong 3 người chơi cùng của booking; hai người còn lại tự vào đội đối phương.</p>}</div>}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber">{fullDouble
+                  ? <div className="grid gap-3" data-testid="locked-opponents">{lockedOpponents.map((mate) => <PlayerSelect key={mate.id} value={mate.id} disabled options={[mate]} />)}</div>
+                  : lockedOpponent
                   ? <div data-testid="locked-opponent"><PlayerSelect value={lockedOpponent.id} disabled options={[lockedOpponent]} /><p className="mt-2 text-xs font-medium text-stone-500">Người chơi cùng trong booking này. Nếu buổi chơi có 4 người, chọn Đánh đôi.</p></div>
                   : <PlayerSelect value={effectiveTeam2First} onChange={setTeam2First} options={players} />}{matchType !== 'single' && <PlayerSelect value={effectiveTeam2Second} onChange={setTeam2Second} options={players} />}</TeamEditor></div>
               </section>

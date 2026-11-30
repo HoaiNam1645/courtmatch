@@ -167,8 +167,7 @@ public class OwnerBookingRequestService {
                 booking.getOwnerRespondedBy() == null ? null : booking.getOwnerRespondedBy().getFullName(),
                 booking.getStatus() == BookingStatus.AWAITING_PAYMENT ? booking.getPaymentExpiresAt() : null,
                 booking.getRejectionReason(),
-                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
-                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue(),
+                com.courtly.api.booking.dto.BookingSummaryResponse.partnersOf(booking),
                 com.courtly.api.owner.dto.OwnerVoucherInfo.of(booking));
     }
 }

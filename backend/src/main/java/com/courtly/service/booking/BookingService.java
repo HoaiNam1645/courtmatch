@@ -120,7 +120,13 @@ public class BookingService {
                 .orElseThrow(() -> ApiException.conflict(ErrorCode.BOOKING_TOO_SOON,
                         "Khung giờ này quá gần, chủ sân không kịp duyệt. Vui lòng chọn giờ khác hoặc gọi sân.",
                         Map.of("startTime", "Khung giờ quá gần giờ chơi")));
-        User partner = request.partnerUserId() == null ? null : requirePartner(user, request.partnerUserId());
+        // S5 + danh doi: toi da 3 nguoi choi cung, moi nguoi la nguoi choi khac dang hoat dong.
+        List<UUID> partnerIds = request.allPartnerIds();
+        if (partnerIds.size() > 3) {
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Mời tối đa 3 người chơi cùng.",
+                    Map.of("partnerUserIds", "Mời tối đa 3 người chơi cùng"));
+        }
+        List<User> partners = partnerIds.stream().map(id -> requirePartner(user, id)).toList();
         // B4 - voucher: kiem tra va khoa truoc khi tao booking; Courtly chiu phan giam.
         VoucherService.Application voucher = request.voucherCode() == null ? null
                 : voucherService.prepare(userId, request.voucherCode(), quote.totalAmount());
@@ -133,9 +139,10 @@ public class BookingService {
         booking.setVenue(venue);
         booking.setStatus(BookingStatus.PENDING_OWNER_CONFIRMATION);
         booking.setTotalAmount(quote.totalAmount());
-        booking.setPartner(partner);
-        // S5 - B phai duoc bao va tra loi; chua tra loi thi o trang thai duoc moi.
-        booking.setPartnerStatus(partner == null ? null : com.courtly.common.enums.BookingPartnerStatus.INVITED);
+        // S5 - moi nguoi choi cung phai duoc bao va tra loi; chua tra loi thi o trang thai duoc moi.
+        for (int index = 0; index < partners.size(); index++) {
+            booking.getPartners().add(new com.courtly.domain.booking.BookingPartner(booking, partners.get(index), (short) (index + 1)));
+        }
         if (voucher != null) {
             booking.setVoucher(voucher.voucher());
             booking.setDiscountAmount(voucher.discountAmount());
@@ -272,8 +279,7 @@ public class BookingService {
     }
 
     private static boolean isInvitedPartner(Booking booking, UUID userId) {
-        return booking.getPartner() != null && booking.getPartner().getId().equals(userId)
-                && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED;
+        return booking.partnerOf(userId).filter(partner -> !partner.isDeclined()).isPresent();
     }
 
     /**
@@ -297,14 +303,15 @@ public class BookingService {
         }
         com.courtly.common.enums.BookingPartnerStatus next = join
                 ? com.courtly.common.enums.BookingPartnerStatus.ACCEPTED : com.courtly.common.enums.BookingPartnerStatus.DECLINED;
-        if (booking.getPartnerStatus() == next) {
+        com.courtly.domain.booking.BookingPartner partner = booking.partnerOf(userId).orElseThrow();
+        if (partner.getStatus() == next) {
             return toDetail(booking, now, false, userId);
         }
-        booking.setPartnerStatus(next);
-        booking.setPartnerRespondedAt(now);
-        booking.setPartnerDeclineReason(join || reason == null || reason.isBlank() ? null : reason.trim());
+        partner.setStatus(next);
+        partner.setRespondedAt(now);
+        partner.setDeclineReason(join || reason == null || reason.isBlank() ? null : reason.trim());
         bookingRepository.save(booking);
-        bookingNotifier.partnerResponded(booking);
+        bookingNotifier.partnerResponded(booking, partner);
         return toDetail(booking, now, false, userId);
     }
 
@@ -418,8 +425,7 @@ public class BookingService {
                 reviewDeadline,
                 viewerRole,
                 booking.getUser().getFullName(),
-                booking.getPartner() == null ? null : booking.getPartner().getFullName(),
-                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue());
+                BookingSummaryResponse.partnersOf(booking));
     }
 
     private Map<UUID, String> coversFor(List<Booking> bookings) {
@@ -482,10 +488,9 @@ public class BookingService {
                                 history.getOldStatus(), history.getNewStatus(), history.getReason(),
                                 history.getChangedBy() == null, history.getCreatedAt()))
                         .toList(),
-                booking.getPartner() == null ? null
-                        : new BookingDetailResponse.Partner(booking.getPartner().getId(), booking.getPartner().getFullName(),
-                                booking.getPartnerStatus() == null ? null : booking.getPartnerStatus().getValue(),
-                                booking.getPartnerRespondedAt(), booking.getPartnerDeclineReason()),
+                booking.getPartners().stream().map(partner -> new BookingDetailResponse.Partner(partner.getUser().getId(),
+                        partner.getUser().getFullName(), partner.getStatus().getValue(), partner.getRespondedAt(),
+                        partner.getDeclineReason())).toList(),
                 forBooker && disputeService.canReport(booking, activeDispute != null, now),
                 forBooker && BookingDisputeService.REPORTABLE.contains(booking.getStatus()) ? disputeService.reportDeadline(booking) : null,
                 forBooker && disputeService.hasConfirmedPayment(booking.getId()),

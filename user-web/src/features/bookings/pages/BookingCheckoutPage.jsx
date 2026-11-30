@@ -3,7 +3,7 @@ import { ClipboardCheck, ChevronRight, CreditCard, FileText, MapPin, UserRound }
 import { createBooking as createBookingApi } from '../../../api/bookings'
 import { ApiError } from '../../../api/client'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
-import { clearPendingBooking, clearPendingPartner, readPendingBooking, readPendingPartner } from '../../../shared/session'
+import { clearPendingBooking, clearPendingPartner, readPendingBooking, readPendingPartners } from '../../../shared/session'
 import { formatError } from '../../../shared/formatError'
 import { classNames, formatCurrency } from '../../../shared/utils'
 import { PageBackLink, ProfileEmptyState, ProfileSectionTitle } from '../../profile/components/ProfileUi'
@@ -46,7 +46,7 @@ function BookingCheckoutPage({ user, onLogout }) {
         durationMinutes: pending.durationMinutes,
         note: note.trim(),
         voucherCode: voucher?.code,
-        partnerUserId: readPendingPartner()?.userId,
+        partnerUserIds: readPendingPartners().map((partner) => partner.userId),
       })
       // Tạo xong thì bỏ lựa chọn tạm để bấm back không tạo đơn thứ hai.
       clearPendingBooking()

@@ -49,8 +49,9 @@ function InitialAvatar({ name }) {
 
 function PartnerCard({ partner, requestSent, onInvite }) {
   const bookTogether = () => {
-    savePendingPartner({ userId: partner.id, name: partner.fullName })
-    window.location.href = '/#venues'
+    // Đã có người chơi cùng khác (đánh đôi) thì quay về trang đối tác để chọn tiếp hoặc chọn sân.
+    const next = savePendingPartner({ userId: partner.id, name: partner.fullName })
+    window.location.href = next.length > 1 ? '/partners/connections' : '/#venues'
   }
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-emerald-100 bg-white p-5 shadow-[0_12px_32px_rgba(26,72,49,0.07)] transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_18px_38px_rgba(26,72,49,0.11)]">

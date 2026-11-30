@@ -34,8 +34,8 @@ public class BookingNotifier {
     public void requested(Booking booking) {
         StringBuilder content = new StringBuilder("%s đặt %s, %s lúc %s. Mã %s.".formatted(booking.getUser().getFullName(),
                 booking.getVenue().getName(), courtName(booking), when(booking), booking.getBookingCode()));
-        if (booking.getPartner() != null) {
-            content.append(" Chơi cùng ").append(booking.getPartner().getFullName()).append('.');
+        if (!booking.activePartners().isEmpty()) {
+            content.append(" Chơi cùng ").append(names(booking.activePartners())).append('.');
         }
         if (booking.getVoucher() != null) {
             content.append(" Có dùng voucher %s, Courtly bù phần giảm.".formatted(booking.getVoucher().getCode()));
@@ -49,37 +49,39 @@ public class BookingNotifier {
 
     /** S5 - A gan B lam doi tac: B duoc moi, xem booking va tra loi tham gia hay khong. */
     public void partnerInvited(Booking booking) {
-        if (booking.getPartner() == null) {
-            return;
+        int players = booking.sharingPlayers();
+        for (com.courtly.domain.booking.BookingPartner partner : booking.activePartners()) {
+            String others = booking.activePartners().stream().filter(other -> other != partner)
+                    .map(other -> other.getUser().getFullName()).collect(java.util.stream.Collectors.joining(", "));
+            notifications.send(partner.getUser().getId(), NotificationType.BOOKING_PARTNER, "Bạn được mời chơi cùng",
+                    "%s đặt %s, %s lúc %s và mời bạn chơi cùng%s. Tiền sân %s, chia đều %d người mỗi người %s (%s thanh toán cho chủ sân, mọi người tự chia với nhau). Đang chờ chủ sân duyệt. Hãy cho %s biết bạn có tham gia không."
+                            .formatted(booking.getUser().getFullName(), booking.getVenue().getName(), courtName(booking), when(booking),
+                                    others.isEmpty() ? "" : " (cùng " + others + ")",
+                                    money(booking.getPayableAmount()), players, money(share(booking.getPayableAmount(), players)),
+                                    booking.getUser().getFullName(), booking.getUser().getFullName()),
+                    "/bookings/" + booking.getId(), extra(booking));
         }
-        notifications.send(booking.getPartner().getId(), NotificationType.BOOKING_PARTNER, "Bạn được mời chơi cùng",
-                "%s đặt %s, %s lúc %s và mời bạn chơi cùng. Tiền sân %s, chia đều mỗi người %s (%s thanh toán cho chủ sân, hai bạn tự chia với nhau). Đang chờ chủ sân duyệt. Hãy cho %s biết bạn có tham gia không."
-                        .formatted(booking.getUser().getFullName(), booking.getVenue().getName(), courtName(booking), when(booking),
-                                money(booking.getPayableAmount()), money(halfShare(booking.getPayableAmount())),
-                                booking.getUser().getFullName(), booking.getUser().getFullName()),
-                "/bookings/" + booking.getId(), extra(booking));
     }
 
     /** S5 - B tra loi: bao nguoi dat. */
-    public void partnerResponded(Booking booking) {
-        boolean joined = booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED;
-        String reason = booking.getPartnerDeclineReason() == null ? "" : " Lý do: " + booking.getPartnerDeclineReason() + ".";
+    public void partnerResponded(Booking booking, com.courtly.domain.booking.BookingPartner partner) {
+        boolean joined = partner.isAccepted();
+        String reason = partner.getDeclineReason() == null ? "" : " Lý do: " + partner.getDeclineReason() + ".";
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_PARTNER,
                 joined ? "Đối tác sẽ chơi cùng bạn" : "Đối tác không tham gia",
                 joined
-                        ? "%s xác nhận sẽ chơi cùng bạn ở booking %s tại %s lúc %s.".formatted(booking.getPartner().getFullName(),
+                        ? "%s xác nhận sẽ chơi cùng bạn ở booking %s tại %s lúc %s.".formatted(partner.getUser().getFullName(),
                                 booking.getBookingCode(), booking.getVenue().getName(), when(booking))
                         : "%s không tham gia booking %s tại %s lúc %s.%s Booking của bạn vẫn giữ nguyên.".formatted(
-                                booking.getPartner().getFullName(), booking.getBookingCode(), booking.getVenue().getName(), when(booking), reason),
+                                partner.getUser().getFullName(), booking.getBookingCode(), booking.getVenue().getName(), when(booking), reason),
                 "/bookings/" + booking.getId(), extra(booking));
     }
 
     /** S5 - B (chua tu choi) cung biet cac moc cua booking minh duoc moi. */
     private void toPartner(Booking booking, String type, String title, String content) {
-        if (booking.getPartner() == null || booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.DECLINED) {
-            return;
+        for (com.courtly.domain.booking.BookingPartner partner : booking.activePartners()) {
+            notifications.send(partner.getUser().getId(), type, title, content, "/bookings/" + booking.getId(), extra(booking));
         }
-        notifications.send(booking.getPartner().getId(), type, title, content, "/bookings/" + booking.getId(), extra(booking));
     }
 
     /**
@@ -87,16 +89,14 @@ public class BookingNotifier {
      * ghi ket qua tran (B khong danh gia san thay nguoi dat).
      */
     public void completed(Booking booking, Instant reviewDeadline) {
-        String partnerText = booking.getPartner() != null
-                && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED
-                ? " với " + booking.getPartner().getFullName() : "";
+        String partnerText = booking.activePartners().isEmpty() ? "" : " với " + names(booking.activePartners());
         String review = reviewDeadline == null ? "" : " và đánh giá sân trước " + NotificationText.vietnamTime(reviewDeadline);
         notifications.send(booking.getUser().getId(), NotificationType.BOOKING_COMPLETED, "Buổi chơi đã xong",
                 "Booking %s tại %s đã hoàn thành. Ghi kết quả trận%s%s để cập nhật thành tích."
                         .formatted(booking.getBookingCode(), booking.getVenue().getName(), partnerText, review),
                 "/bookings/" + booking.getId(), extra(booking));
-        if (booking.getPartner() != null && booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED) {
-            notifications.send(booking.getPartner().getId(), NotificationType.BOOKING_COMPLETED, "Buổi chơi đã xong",
+        for (com.courtly.domain.booking.BookingPartner partner : booking.acceptedPartners()) {
+            notifications.send(partner.getUser().getId(), NotificationType.BOOKING_COMPLETED, "Buổi chơi đã xong",
                     "Buổi chơi cùng %s tại %s đã xong. Ghi kết quả trận để cập nhật thành tích."
                             .formatted(booking.getUser().getFullName(), booking.getVenue().getName()),
                     "/bookings/" + booking.getId(), extra(booking));
@@ -154,9 +154,14 @@ public class BookingNotifier {
                         booking.getVenue().getName(), when(booking)));
     }
 
-    /** Gop y #1 - phan moi nguoi khi chia deu hai nguoi, lam tron len theo dong (giong giao dien). */
-    static java.math.BigDecimal halfShare(java.math.BigDecimal payable) {
-        return payable == null ? java.math.BigDecimal.ZERO : payable.divide(java.math.BigDecimal.valueOf(2), 0, java.math.RoundingMode.CEILING);
+    /** Gop y #1 - phan moi nguoi khi chia deu cho so nguoi choi, lam tron len theo dong (giong giao dien). */
+    static java.math.BigDecimal share(java.math.BigDecimal payable, int players) {
+        return payable == null ? java.math.BigDecimal.ZERO
+                : payable.divide(java.math.BigDecimal.valueOf(Math.max(1, players)), 0, java.math.RoundingMode.CEILING);
+    }
+
+    private static String names(java.util.List<com.courtly.domain.booking.BookingPartner> partners) {
+        return partners.stream().map(partner -> partner.getUser().getFullName()).collect(java.util.stream.Collectors.joining(", "));
     }
 
     private static String money(java.math.BigDecimal amount) {

@@ -132,23 +132,45 @@ export function maskRecoveryDestination(method, destination) {
 }
 
 const PENDING_PARTNER_STORAGE_KEY = 'courtly_pending_partner'
+/** Đánh đôi đủ 4 người: người đặt mời tối đa 3 người chơi cùng. */
+export const MAX_PENDING_PARTNERS = 3
 
-/** Người chơi cùng được chọn từ kết quả ghép cặp (B5), giữ cho tới khi đặt xong hoặc bỏ chọn. */
-export function readPendingPartner() {
+/**
+ * Người chơi cùng đã chọn cho lần đặt sân tới (B5, tối đa 3 người), giữ cho tới khi đặt xong hoặc bỏ chọn.
+ * Dữ liệu cũ lưu một người ({ userId, name }) vẫn đọc được.
+ */
+export function readPendingPartners() {
   try {
-    const value = window.sessionStorage.getItem(PENDING_PARTNER_STORAGE_KEY)
-    return value ? JSON.parse(value) : null
+    const value = JSON.parse(window.sessionStorage.getItem(PENDING_PARTNER_STORAGE_KEY) ?? 'null')
+    if (!value) return []
+    return (Array.isArray(value) ? value : [value]).filter((item) => item?.userId).slice(0, MAX_PENDING_PARTNERS)
   } catch {
-    return null
+    return []
   }
 }
 
-export function savePendingPartner(partner) {
+function writePendingPartners(partners) {
   try {
-    window.sessionStorage.setItem(PENDING_PARTNER_STORAGE_KEY, JSON.stringify(partner))
+    if (partners.length === 0) window.sessionStorage.removeItem(PENDING_PARTNER_STORAGE_KEY)
+    else window.sessionStorage.setItem(PENDING_PARTNER_STORAGE_KEY, JSON.stringify(partners))
   } catch {
     // Không lưu được thì người chơi vẫn đặt sân bình thường, chỉ không ghi nhớ người chơi cùng.
   }
+}
+
+/** Thêm một người chơi cùng; trả về danh sách mới. Đã đủ 3 người hoặc đã có thì không thêm. */
+export function savePendingPartner(partner) {
+  const current = readPendingPartners()
+  if (current.some((item) => item.userId === partner.userId) || current.length >= MAX_PENDING_PARTNERS) return current
+  const next = [...current, partner]
+  writePendingPartners(next)
+  return next
+}
+
+export function removePendingPartner(userId) {
+  const next = readPendingPartners().filter((item) => item.userId !== userId)
+  writePendingPartners(next)
+  return next
 }
 
 export function clearPendingPartner() {

@@ -32,13 +32,14 @@ function toUiBooking(booking) {
     payableAmount: Number(booking.payableAmount ?? booking.totalAmount ?? 0),
     voucherCode: booking.voucherCode ?? null,
     // S5: đối tác B và trạng thái trả lời (invited, accepted, declined); viewerRole cho biết người xem là người đặt hay B.
-    partner: booking.partner ? {
-      id: booking.partner.id,
-      fullName: booking.partner.fullName,
-      status: booking.partner.status ?? 'accepted',
-      respondedAt: booking.partner.respondedAt ?? null,
-      declineReason: booking.partner.declineReason ?? '',
-    } : null,
+    // Tối đa 3 người chơi cùng (đánh đôi), mỗi người trả lời riêng; theo thứ tự mời.
+    partners: (booking.partners ?? []).map((partner) => ({
+      id: partner.id,
+      fullName: partner.fullName,
+      status: partner.status ?? 'accepted',
+      respondedAt: partner.respondedAt ?? null,
+      declineReason: partner.declineReason ?? '',
+    })),
     viewerRole: booking.viewerRole ?? 'booker',
     bookerName: booking.bookerName ?? '',
     note: booking.note ?? '',
@@ -134,8 +135,8 @@ function toUiSummary(booking) {
     reviewDeadline: booking.reviewDeadline ?? null,
     viewerRole: booking.viewerRole ?? 'booker',
     bookerName: booking.bookerName ?? '',
-    partnerName: booking.partnerName ?? '',
-    partnerStatus: booking.partnerStatus ?? null,
+    // Người chơi cùng chưa từ chối, kèm trạng thái trả lời.
+    partners: (booking.partners ?? []).map((partner) => ({ id: partner.id, fullName: partner.fullName, status: partner.status })),
   }
 }
 
@@ -145,10 +146,10 @@ function toUiSummary(booking) {
  * Chỉ gửi lựa chọn, **không gửi số tiền**. Server tính lại từ court_price_rules
  * và kiểm tra lại khung giờ còn trống.
  */
-export async function createBooking({ courtId, startTime, durationMinutes, note, voucherCode, partnerUserId }) {
+export async function createBooking({ courtId, startTime, durationMinutes, note, voucherCode, partnerUserIds = [] }) {
   const data = await request('/api/v1/bookings', {
     method: 'POST',
-    body: { courtId, startTime, durationMinutes, note: note || null, voucherCode: voucherCode || null, partnerUserId: partnerUserId || null },
+    body: { courtId, startTime, durationMinutes, note: note || null, voucherCode: voucherCode || null, partnerUserIds },
   })
   return toUiBooking(data)
 }
@@ -193,4 +194,9 @@ export const PARTNER_STATUS_LABEL = {
   invited: 'Chờ trả lời',
   accepted: 'Sẽ chơi cùng',
   declined: 'Không tham gia',
+}
+
+/** "B (Đã tham gia), C (Chờ trả lời)" — danh sách người chơi cùng kèm trạng thái, dùng ở danh sách và màn chủ sân. */
+export function partnersText(partners = []) {
+  return partners.map((partner) => `${partner.fullName} (${PARTNER_STATUS_LABEL[partner.status] ?? partner.status})`).join(', ')
 }

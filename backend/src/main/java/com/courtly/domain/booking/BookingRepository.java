@@ -31,8 +31,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             SELECT b FROM Booking b
             JOIN FETCH b.venue v
             WHERE (b.user.id = :userId
-                   OR (b.partner.id = :userId
-                       AND b.partnerStatus <> com.courtly.common.enums.BookingPartnerStatus.DECLINED))
+                   OR EXISTS (SELECT bp.id FROM BookingPartner bp WHERE bp.booking = b AND bp.user.id = :userId
+                               AND bp.status <> com.courtly.common.enums.BookingPartnerStatus.DECLINED))
               AND b.status IN :statuses
               AND (lower(b.bookingCode) LIKE lower(:keyword)
                    OR lower(function('courtly_unaccent', v.name))
@@ -42,8 +42,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             countQuery = """
                     SELECT count(b) FROM Booking b
                     WHERE (b.user.id = :userId
-                           OR (b.partner.id = :userId
-                               AND b.partnerStatus <> com.courtly.common.enums.BookingPartnerStatus.DECLINED))
+                           OR EXISTS (SELECT bp.id FROM BookingPartner bp WHERE bp.booking = b AND bp.user.id = :userId
+                               AND bp.status <> com.courtly.common.enums.BookingPartnerStatus.DECLINED))
                       AND b.status IN :statuses
                       AND (lower(b.bookingCode) LIKE lower(:keyword)
                            OR lower(function('courtly_unaccent', b.venue.name))
@@ -230,8 +230,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             SELECT b FROM Booking b
             JOIN FETCH b.venue
             WHERE (b.user.id = :userId
-                   OR (b.partner.id = :userId
-                       AND b.partnerStatus = com.courtly.common.enums.BookingPartnerStatus.ACCEPTED))
+                   OR EXISTS (SELECT bp.id FROM BookingPartner bp WHERE bp.booking = b AND bp.user.id = :userId
+                               AND bp.status = com.courtly.common.enums.BookingPartnerStatus.ACCEPTED))
               AND b.status = com.courtly.common.enums.BookingStatus.COMPLETED
               AND b.completedAt >= :since
               AND NOT EXISTS (
@@ -244,8 +244,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             countQuery = """
                     SELECT count(b) FROM Booking b
                     WHERE (b.user.id = :userId
-                   OR (b.partner.id = :userId
-                       AND b.partnerStatus = com.courtly.common.enums.BookingPartnerStatus.ACCEPTED))
+                   OR EXISTS (SELECT bp.id FROM BookingPartner bp WHERE bp.booking = b AND bp.user.id = :userId
+                               AND bp.status = com.courtly.common.enums.BookingPartnerStatus.ACCEPTED))
                       AND b.status = com.courtly.common.enums.BookingStatus.COMPLETED
                       AND b.completedAt >= :since
                       AND NOT EXISTS (

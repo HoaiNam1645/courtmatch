@@ -20,7 +20,7 @@ const MESSAGE = 'E2E: ket noi de dat san cung nhau'
 function cleanup() {
   deleteE2eVenues()
   resetPartnerE2eData()
-  runSql("DELETE FROM matches WHERE booking_id IN (SELECT id FROM bookings WHERE partner_user_id IS NOT NULL AND venue_id NOT IN (SELECT id FROM venues))")
+  runSql("DELETE FROM matches WHERE booking_id IN (SELECT b.id FROM bookings b WHERE EXISTS (SELECT 1 FROM booking_partners bp WHERE bp.booking_id = b.id) AND b.venue_id NOT IN (SELECT id FROM venues))")
 }
 
 test.describe.serial('B5 from partner matching to booking and match', () => {
@@ -75,7 +75,7 @@ test.describe.serial('B5 from partner matching to booking and match', () => {
     await expect(page).toHaveURL(/\/#venues$/)
     await expect(page.getByTestId('pending-partner-name')).toHaveText(partnerName)
     await page.goto(`/san/${venue.id}`)
-    await expect(page.getByTestId('pending-partner')).toContainText(`chơi cùng ${partnerName}`)
+    await expect(page.getByTestId("pending-partner-list")).toContainText(partnerName)
     await shot(page, 'b5-venue-banner')
 
     await page.getByTestId('pending-partner-remove').click()
@@ -125,7 +125,7 @@ test.describe.serial('B5 from partner matching to booking and match', () => {
     await expect(page.getByTestId('detail-partner')).toContainText(partnerName)
     await expect(page.getByTestId('detail-partner')).toContainText('Sau khi chơi xong')
     await expect(page.getByTestId('detail-record-match')).toHaveCount(0)
-    expect(runSql(`SELECT partner_user_id FROM bookings WHERE id = '${bookingId}'`)).toBe(partnerId)
+    expect(runSql(`SELECT string_agg(user_id::text, ',') FROM booking_partners WHERE booking_id = '${bookingId}'`)).toBe(partnerId)
     // Đặt xong thì bỏ ghi nhớ để lần đặt sau không tự gắn người chơi cùng.
     await page.goto('/')
     await expect(page.getByTestId('pending-partner')).toHaveCount(0)

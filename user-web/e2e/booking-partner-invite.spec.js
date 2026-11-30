@@ -80,7 +80,7 @@ test.describe.serial('S5 đối tác B được mời chơi cùng', () => {
     await loginByApi(ownerPage, SEED_OWNER_EMAIL)
     await ownerPage.goto('/owner/booking-requests')
     await expect(ownerPage.getByText(booking.bookingCode)).toBeVisible()
-    await expect(ownerPage.getByTestId('request-partner').filter({ hasText: 'E2E Doi Tac B' })).toContainText('Chơi cùng E2E Doi Tac B · Sẽ chơi cùng')
+    await expect(ownerPage.getByTestId('request-partner').filter({ hasText: 'E2E Doi Tac B' })).toContainText('Chơi cùng E2E Doi Tac B (Sẽ chơi cùng)')
     await owner.close()
   })
 
@@ -112,7 +112,8 @@ test.describe.serial('S5 đối tác B được mời chơi cùng', () => {
     const aPage = await a.newPage()
     await loginByApi(aPage, A)
     await aPage.goto(`/bookings/${booking.id}`)
-    await expect(aPage.getByTestId('detail-partner')).toContainText('E2E Doi Tac B không tham gia: Trùng lịch học')
+    await expect(aPage.getByTestId(`partner-row-${ctx.bId}`)).toContainText('E2E Doi Tac B')
+    await expect(aPage.getByTestId(`partner-row-${ctx.bId}`)).toContainText('Không tham gia: Trùng lịch học')
     await a.close()
   })
 })

@@ -65,14 +65,14 @@ class BookingPartnerTest extends AdminApiTestBase {
     @DisplayName("Dat san cung nguoi choi khac: luu va tra ve nguoi choi cung o chi tiet booking; khong chon thi khong co")
     void storesPartner() throws Exception {
         String id = objectMapper.readTree(book(partnerOf(partner.getId())).andExpect(status().isCreated())
-                .andExpect(jsonPath("$.partner.id").value(partner.getId().toString()))
-                .andExpect(jsonPath("$.partner.fullName").value(partner.getFullName()))
+                .andExpect(jsonPath("$.partners[0].id").value(partner.getId().toString()))
+                .andExpect(jsonPath("$.partners[0].fullName").value(partner.getFullName()))
                 .andReturn().getResponse().getContentAsString()).get("id").asText();
         mockMvc.perform(get("/api/v1/bookings/" + id).header("Authorization", bearer(playerToken)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.partner.fullName").value(partner.getFullName()));
-        assertThat(bookingRepository.findById(UUID.fromString(id)).orElseThrow().getPartner().getId()).isEqualTo(partner.getId());
-        book("").andExpect(status().isCreated()).andExpect(jsonPath("$.partner").doesNotExist());
-        book(",\"partnerUserId\":null").andExpect(status().isCreated()).andExpect(jsonPath("$.partner").doesNotExist());
+                .andExpect(status().isOk()).andExpect(jsonPath("$.partners[0].fullName").value(partner.getFullName()));
+        assertThat(bookingRepository.findById(UUID.fromString(id)).orElseThrow().getPartners().getFirst().getUser().getId()).isEqualTo(partner.getId());
+        book("").andExpect(status().isCreated()).andExpect(jsonPath("$.partners").isEmpty());
+        book(",\"partnerUserId\":null").andExpect(status().isCreated()).andExpect(jsonPath("$.partners").isEmpty());
     }
 
     @Test

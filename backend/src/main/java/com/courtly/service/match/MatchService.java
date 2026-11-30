@@ -128,10 +128,8 @@ public class MatchService {
             if (!booking.getUser().getId().equals(userId)) {
                 known.put(booking.getUser().getId(), booking.getUser());
             }
-            if (booking.getPartner() != null && !booking.getPartner().getId().equals(userId)
-                    && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED) {
-                known.put(booking.getPartner().getId(), booking.getPartner());
-            }
+            booking.activePartners().stream().map(com.courtly.domain.booking.BookingPartner::getUser)
+                    .filter(partner -> !partner.getId().equals(userId)).forEach(partner -> known.put(partner.getId(), partner));
             connectionRepository.findByUserAndStatus(userId, com.courtly.common.enums.ConnectionStatus.ACTIVE, PageRequest.of(0, 200))
                     .forEach(connection -> known.putIfAbsent(connection.getPartner().getId(), connection.getPartner()));
             String needle = query == null ? "" : java.text.Normalizer.normalize(query.trim().toLowerCase(), java.text.Normalizer.Form.NFD)
@@ -375,8 +373,7 @@ public class MatchService {
         for (UUID playerId : playerIds) {
             boolean known = playerId.equals(creatorId)
                     || playerId.equals(booking.getUser().getId())
-                    || booking.getPartner() != null && booking.getPartner().getId().equals(playerId)
-                            && booking.getPartnerStatus() != com.courtly.common.enums.BookingPartnerStatus.DECLINED
+                    || booking.partnerOf(playerId).filter(partner -> !partner.isDeclined()).isPresent()
                     || connectionRepository.existsByUserIdAndPartnerIdAndStatus(creatorId, playerId,
                             com.courtly.common.enums.ConnectionStatus.ACTIVE);
             if (!known) {
@@ -394,8 +391,7 @@ public class MatchService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> ApiException.notFound("Không tìm thấy booking."));
         // S5 - doi tac B da tham gia cung ghi tran tu booking duoc.
-        boolean acceptedPartner = booking.getPartner() != null && booking.getPartner().getId().equals(userId)
-                && booking.getPartnerStatus() == com.courtly.common.enums.BookingPartnerStatus.ACCEPTED;
+        boolean acceptedPartner = booking.partnerOf(userId).filter(com.courtly.domain.booking.BookingPartner::isAccepted).isPresent();
         if (!booking.getUser().getId().equals(userId) && !acceptedPartner) {
             throw ApiException.notFound("Không tìm thấy booking.");
         }

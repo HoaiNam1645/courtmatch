@@ -55,20 +55,31 @@ public class Booking extends AuditedEntity {
     @Column(name = "discount_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal discountAmount = BigDecimal.ZERO;
 
-    /** Nguoi choi cung (B5): dat san tu ket qua ghep cap, dung de goi y doi thu khi ghi tran dau. */
-    @jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
-    @jakarta.persistence.JoinColumn(name = "partner_user_id")
-    private com.courtly.domain.account.User partner;
+    /**
+     * Nguoi choi cung (B5, S5): toi da 3 nguoi, moi nguoi duoc moi va tra loi rieng.
+     * Sap theo thu tu moi; nguoi thu nhat la dong doi mac dinh khi ghi tran doi.
+     */
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @jakarta.persistence.OrderBy("position ASC")
+    private List<BookingPartner> partners = new ArrayList<>();
 
-    /** S5 - B tra loi loi moi choi cung: invited, accepted hoac declined; null khi khong co doi tac. */
-    @Column(name = "partner_status", length = 20)
-    private com.courtly.common.enums.BookingPartnerStatus partnerStatus;
+    /** Nguoi choi cung chua tu choi (dang duoc moi hoac da tham gia). */
+    public List<BookingPartner> activePartners() {
+        return partners.stream().filter(partner -> !partner.isDeclined()).toList();
+    }
 
-    @Column(name = "partner_responded_at")
-    private Instant partnerRespondedAt;
+    public List<BookingPartner> acceptedPartners() {
+        return partners.stream().filter(BookingPartner::isAccepted).toList();
+    }
 
-    @Column(name = "partner_decline_reason", length = 300)
-    private String partnerDeclineReason;
+    public java.util.Optional<BookingPartner> partnerOf(java.util.UUID userId) {
+        return partners.stream().filter(partner -> partner.getUser().getId().equals(userId)).findFirst();
+    }
+
+    /** So nguoi cung chi tien san: nguoi dat + nguoi choi cung chua tu choi. */
+    public int sharingPlayers() {
+        return 1 + activePartners().size();
+    }
 
     /** So tien nguoi choi phai tra sau khi tru voucher. */
     public BigDecimal getPayableAmount() {
