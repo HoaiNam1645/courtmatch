@@ -99,7 +99,7 @@ test.describe.serial('Đánh đôi: mời 3 người chơi cùng', () => {
     await a.close()
   })
 
-  test('Ghi trận đôi từ booking có 3 người đã tham gia: điền sẵn 4 người, A chọn đồng đội, hai người còn lại là đối thủ', async ({ page }) => {
+  test('Ghi trận đôi từ booking có 3 người đã tham gia: điền sẵn 4 người, A chọn đồng đội, hai người còn lại là đối thủ', async ({ page, browser }) => {
     const created = await page.request.post(`${API}/api/v1/bookings`, {
       headers: { Authorization: `Bearer ${ctx.aToken}` },
       data: { courtId: ctx.venue.courts[0].id, startTime: `${nextMondayIso()}T11:00:00+07:00`, durationMinutes: 60, partnerUserIds: [ctx.bId, ctx.cId, ctx.dId] },
@@ -107,8 +107,19 @@ test.describe.serial('Đánh đôi: mời 3 người chơi cùng', () => {
     expect(created.status(), await created.text()).toBe(201)
     const played = await created.json()
     for (const tag of ['b', 'c', 'd']) {
-      await page.request.post(`${API}/api/v1/bookings/${played.id}/partner-response`, { headers: { Authorization: `Bearer ${ctx[`${tag}Token`]}` }, data: { join: true } })
+      const partnerContext = await browser.newContext()
+      const partnerPage = await partnerContext.newPage()
+      await loginByApi(partnerPage, email(tag))
+      await partnerPage.goto(`/bookings/${played.id}`)
+      await expect(partnerPage.getByTestId('partner-share')).toContainText('Chia đều 4 người')
+      await expect(partnerPage.getByTestId('partner-others')).toBeVisible()
+      await partnerPage.getByTestId('partner-join').click()
+      await expect(partnerPage.getByTestId('partner-status')).toHaveText('Sẽ chơi cùng')
+      await expect(partnerPage.getByText('Bạn đã nhận lời chơi cùng.')).toBeVisible()
+      await expect(partnerPage.getByTestId('partner-join')).toHaveCount(0)
+      await partnerContext.close()
     }
+    expect(runSql(`SELECT count(*) FROM booking_partners WHERE booking_id = '${played.id}' AND status = 'accepted'`)).toBe('3')
     runSql(`UPDATE booking_items SET start_time = now() - interval '3 hours', end_time = now() - interval '2 hours' WHERE booking_id = '${played.id}';
             UPDATE bookings SET status = 'completed', completed_at = now() WHERE id = '${played.id}'`)
 
