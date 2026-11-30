@@ -952,3 +952,14 @@ S11. Giao diện và dữ liệu
 S12. Hiệu năng và kiểm thử
   - Đối soát Elo hằng đêm tính trong bộ nhớ (nạp một lần), chạy dưới 1 phút với ~6.000 trận.
   - Sửa E2E công nợ để không phụ thuộc công nợ có sẵn; sửa E2E dùng loại báo cáo đã bỏ.
+  - Đã làm: đối soát chất lượng dữ liệu và Elo tính trong bộ nhớ, ghi lịch sử theo lô; ~6.000 trận chạy ~6 giây (trước đây ~34 phút, test bị treo). Đã đối chiếu kết quả trùng khớp cách tính cũ (196 người chơi, 17.852 dòng lịch sử Elo, 56 trận bị loại). Log thời gian từng bước.
+  - E2E: trước khi chạy tạm cất hoa hồng không thuộc sân E2E của chủ sân mẫu, chạy xong trả lại (global setup/teardown).
+
+G. Góp ý nghiệp vụ (GOP-Y-NGHIEP-VU-COURTLY.docx, 30/11/2026)
+G1 (#10). Nút "Gửi thông tin thanh toán" công nợ ẩn khi đã gửi đủ và đang chờ Courtly xác nhận; hiện số tiền đang chờ; số tối đa được gửi = còn nợ - đang chờ. Áp dụng cả trả chung và trả theo kỳ (kỳ đã gửi một phần vẫn gửi được phần còn lại).
+G2 (#9). Admin sửa họ tên, email đăng nhập, số điện thoại của chủ sân: kiểm tra trùng với tài khoản khác, không thay đổi thì không lưu, cảnh báo khi đổi email đăng nhập; chủ sân nhận thông báo bắt buộc account_update (kèm email); ghi nhật ký.
+G3 (#5, #6). Người ghi tỷ số không thấy và không gọi được "Báo kết quả sai"; người đã xác nhận không báo sai được nữa. Trận bị báo sai: hiện lý do, hạn tự hủy (7 ngày), người tạo được hướng dẫn sửa tỷ số rồi lưu lại hoặc hủy trận; đối thủ được báo xác nhận lại. Tỷ số sai luật báo ngay trên giao diện (set nào, luật đúng), backend báo rõ set và luật.
+G4 (#1). B và A thấy tiền sân phải trả và phần mỗi người khi chia đều (làm tròn lên theo đồng); người đặt thanh toán cho chủ sân, hai bên tự chia, Courtly không thu hộ. Thông báo mời B kèm giá và phần chia.
+G5 (#2, #3). Hủy kết nối đối tác: bắt buộc lý do (5-300 ký tự), hủy cả hai chiều, người còn lại nhận thông báo partner_connection kèm lý do (trong ứng dụng và email); sau đó hai người lại tìm và ghép cặp lại được (bật lại kết nối cũ). Migration V55.
+G6 (#4). Ghi trận từ booking có người chơi cùng: mặc định đánh đơn, đối thủ cố định là người đó (đổi sang đánh đôi nếu có 4 người); giải thích tab "Từ booking" (tính Elo) và "Nhập thủ công" (trận ngoài Courtly, không tính Elo).
+G7 (#12). Trang tự cập nhật không cần F5: tải lại ngầm khi quay lại tab và mỗi 30 giây khi tab đang mở (chi tiết và danh sách booking, chi tiết trận, lời mời ghép cặp, các màn chủ sân: tổng quan, yêu cầu đặt sân, lịch sử booking, thanh toán).

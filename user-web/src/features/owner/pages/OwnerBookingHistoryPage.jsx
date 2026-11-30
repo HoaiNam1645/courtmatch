@@ -3,6 +3,7 @@ import { ChevronRight, Search, X } from 'lucide-react'
 import { bookingStatusMeta } from '../../../api/ownerBookingRequests'
 import { fetchBookingHistory, HISTORY_GROUPS, paymentStatusMeta } from '../../../api/ownerBookings'
 import { fetchOwnerVenues } from '../../../api/ownerVenues'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { useApiResource } from '../../../hooks/useApiResource'
 import { classNames, formatCurrency } from '../../../shared/utils'
 import { BookingDetailDrawer } from '../components/BookingDetailDrawer'
@@ -29,11 +30,13 @@ function OwnerBookingHistoryPage() {
   const [selectedId, setSelectedId] = useState(() => new URLSearchParams(window.location.search).get('booking'))
   const q = useDebounced(query)
   const venues = useApiResource(() => fetchOwnerVenues(), [])
-  const { status, data, error, reload } = useApiResource(
+  const { status, data, error, reload, refresh } = useApiResource(
     () => fetchBookingHistory({ ...filters, q }),
     [filters.venueId, filters.group, filters.from, filters.to, filters.page, q],
     { isEmpty: (result) => result.bookings.length === 0 },
   )
+  // Góp ý #12: tự cập nhật khi có thay đổi từ người chơi hoặc quản trị viên, không cần F5.
+  useAutoRefresh(refresh)
 
   function setFilter(patch) {
     setFilters((current) => ({ ...current, page: 0, ...patch }))

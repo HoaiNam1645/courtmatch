@@ -51,6 +51,7 @@ public class NotificationPreferenceService {
         META.put(NotificationType.PARTNER_REQUEST, new Meta("Yêu cầu ghép cặp", "Có người gửi lời mời ghép cặp cho bạn.", Set.of(Role.PLAYER)));
         META.put(NotificationType.PARTNER_REQUEST_RESPONSE, new Meta("Phản hồi ghép cặp", "Lời mời ghép cặp của bạn được chấp nhận hoặc từ chối.", Set.of(Role.PLAYER)));
         META.put(NotificationType.PARTNER_REQUEST_EXPIRED, new Meta("Lời mời ghép cặp hết hạn", "Lời mời ghép cặp của bạn không được phản hồi kịp thời gian.", Set.of(Role.PLAYER)));
+        META.put(NotificationType.PARTNER_CONNECTION, new Meta("Hủy kết nối đối tác", "Một đối tác hủy kết nối với bạn, kèm lý do.", Set.of(Role.PLAYER)));
         META.put(NotificationType.VENUE_REVIEW_REPLIED, new Meta("Chủ sân trả lời đánh giá", "Chủ sân trả lời đánh giá sân bạn đã viết.", Set.of(Role.PLAYER)));
         META.put(NotificationType.VENUE_REVIEW_HIDDEN, new Meta("Đánh giá sân bị ẩn", "Quản trị viên ẩn đánh giá sân bạn đã viết vì nội dung không phù hợp.", Set.of(Role.PLAYER)));
         META.put(NotificationType.BOOKING_DISPUTE_OPENED, new Meta("Báo cáo về đơn đặt sân", "Người chơi báo cáo vấn đề về đơn đặt sân của sân bạn, kèm hạn giải trình.", Set.of(Role.OWNER)));
@@ -65,6 +66,7 @@ public class NotificationPreferenceService {
         META.put(NotificationType.MATCH_SCHEDULED, new Meta("Lịch thi đấu", "Bạn được ghi vào một trận đấu, kết quả cần bạn xác nhận hoặc trận bị hủy.", Set.of(Role.PLAYER)));
         META.put(NotificationType.MATCH_REMINDER, new Meta("Nhắc nhở trận đấu", "Nhắc xác nhận kết quả trận đấu sắp tự xác nhận.", Set.of(Role.PLAYER)));
         META.put(NotificationType.DEBT_RESTRICTION, new Meta("Hạn chế do công nợ", "Chủ sân bị hạn chế hoặc được gỡ hạn chế vì công nợ hoa hồng quá hạn (bắt buộc).", Set.of(Role.OWNER)));
+        META.put(NotificationType.ACCOUNT_UPDATE, new Meta("Thông tin tài khoản", "Quản trị viên cập nhật họ tên, email đăng nhập hoặc số điện thoại của tài khoản (bắt buộc).", Set.of(Role.OWNER)));
     }
 
     private final NotificationPreferenceRepository preferenceRepository;

@@ -59,4 +59,12 @@ public class PartnerNotifier {
         String text = message == null ? "" : message.trim();
         return text.length() <= MAX_MESSAGE ? text : text.substring(0, MAX_MESSAGE - 1) + "…";
     }
+
+    /** Gop y #3 - bao nguoi con lai khi doi tac huy ket noi, kem ly do (trong ung dung va email). */
+    public void connectionRemoved(com.courtly.domain.account.User remover, com.courtly.domain.account.User other, String reason) {
+        notifications.send(other.getId(), NotificationType.PARTNER_CONNECTION, "Đối tác đã hủy kết nối",
+                "%s đã hủy kết nối đối tác với bạn. Lý do: %s. Bạn vẫn có thể tìm và gửi lời mời ghép cặp mới."
+                        .formatted(remover.getFullName(), reason),
+                "/partners/connections", java.util.Map.of("partnerId", remover.getId().toString()));
+    }
 }

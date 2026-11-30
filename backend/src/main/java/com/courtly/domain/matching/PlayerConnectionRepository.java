@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface PlayerConnectionRepository extends JpaRepository<PlayerConnection, UUID> {
 
+    java.util.Optional<PlayerConnection> findByUserIdAndPartnerId(UUID userId, UUID partnerId);
+
     boolean existsByUserIdAndPartnerIdAndStatus(
             UUID userId, UUID partnerId, ConnectionStatus status);
 

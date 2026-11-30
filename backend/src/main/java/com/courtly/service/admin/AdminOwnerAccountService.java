@@ -2,6 +2,7 @@ package com.courtly.service.admin;
 
 import com.courtly.api.admin.dto.AdminOwnerResponses;
 import com.courtly.api.admin.dto.CreateOwnerAccountRequest;
+import com.courtly.api.admin.dto.UpdateOwnerAccountRequest;
 import com.courtly.common.PhoneNumbers;
 import com.courtly.common.enums.UserStatus;
 import com.courtly.common.exception.ApiException;
@@ -51,6 +52,7 @@ public class AdminOwnerAccountService {
     private final AdminOwnerService ownerService;
     private final AdminUserService userService;
     private final AuditService auditService;
+    private final com.courtly.service.notification.NotificationService notificationService;
 
     /** Cap tai khoan chu san khi he thong chua co chu san. */
     @Transactional
@@ -92,6 +94,63 @@ public class AdminOwnerAccountService {
         auditService.record(admin, "owner.account.create", "users", owner.getId(), null,
                 Map.of("email", owner.getEmail(), "phone", phone, "fullName", owner.getFullName()));
         return new AdminOwnerResponses.Credentials(ownerService.build(owner), temporaryPassword);
+    }
+
+    /**
+     * Gop y #9 - sua ho ten, email dang nhap va so dien thoai cua chu san. Email/so dien thoai khong trung tai khoan khac;
+     * khong doi gi thi bao loi; chu san duoc bao (trong ung dung va email moi) vi email la thong tin dang nhap.
+     */
+    @Transactional
+    public AdminOwnerResponses.Detail update(UUID adminId, UpdateOwnerAccountRequest request) {
+        User admin = accessService.requirePermission(adminId, AdminUserService.PERMISSION);
+        User owner = requireOwner();
+        String phone = PhoneNumbers.normalize(request.phone());
+        if (!PhoneNumbers.isMobile(phone)) {
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Số điện thoại không hợp lệ.",
+                    Map.of("phone", "Số điện thoại di động Việt Nam gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09"));
+        }
+        if (userRepository.existsOtherWithEmail(request.email(), owner.getId())) {
+            throw ApiException.conflict(ErrorCode.EMAIL_ALREADY_EXISTS, "Email này đã được tài khoản khác sử dụng.",
+                    Map.of("email", "Email đã tồn tại"));
+        }
+        if (userRepository.existsOtherWithPhone(phone, owner.getId())) {
+            throw ApiException.conflict(ErrorCode.PHONE_ALREADY_EXISTS, "Số điện thoại này đã được tài khoản khác sử dụng.",
+                    Map.of("phone", "Số điện thoại đã tồn tại"));
+        }
+        Map<String, Object> before = new java.util.LinkedHashMap<>();
+        Map<String, Object> after = new java.util.LinkedHashMap<>();
+        java.util.List<String> changed = new java.util.ArrayList<>();
+        if (!request.fullName().equals(owner.getFullName())) {
+            before.put("fullName", owner.getFullName());
+            after.put("fullName", request.fullName());
+            changed.add("họ tên");
+        }
+        if (!request.email().equalsIgnoreCase(String.valueOf(owner.getEmail()))) {
+            before.put("email", owner.getEmail());
+            after.put("email", request.email());
+            changed.add("email đăng nhập");
+        }
+        if (!phone.equals(owner.getPhone())) {
+            before.put("phone", owner.getPhone());
+            after.put("phone", phone);
+            changed.add("số điện thoại");
+        }
+        if (changed.isEmpty()) {
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Không có thay đổi nào để lưu.",
+                    Map.of("fullName", "Chưa thay đổi thông tin nào"));
+        }
+        owner.setFullName(request.fullName());
+        owner.setEmail(request.email());
+        owner.setPhone(phone);
+        userRepository.saveAndFlush(owner);
+        auditService.record(admin, "owner.account.update", "users", owner.getId(), before, after);
+        notificationService.send(owner.getId(), com.courtly.domain.notification.NotificationType.ACCOUNT_UPDATE,
+                "Tài khoản của bạn vừa được cập nhật",
+                "Quản trị viên Courtly đã cập nhật " + String.join(", ", changed) + " của tài khoản."
+                        + (after.containsKey("email") ? " Từ nay bạn đăng nhập bằng email " + request.email() + "." : "")
+                        + " Nếu bạn không yêu cầu thay đổi này, hãy liên hệ Courtly.",
+                Map.of("route", "/owner/profile"));
+        return ownerService.build(owner);
     }
 
     /** Khoa, ngung hoac kich hoat lai tai khoan chu san kem ly do; booking da xac nhan khong bi huy. */

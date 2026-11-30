@@ -11,6 +11,8 @@ export function useApiResource(loader, deps, { isEmpty } = {}) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null })
   const [tick, setTick] = useState(0)
   const loaderRef = useRef(loader)
+  // Tải lại ngầm (#12): giữ dữ liệu đang hiện, lỗi mạng tạm thời không làm mất dữ liệu.
+  const silentRef = useRef(false)
   const isEmptyRef = useRef(isEmpty)
 
   useEffect(() => {
@@ -20,6 +22,8 @@ export function useApiResource(loader, deps, { isEmpty } = {}) {
 
   useEffect(() => {
     let ignore = false
+    const silent = silentRef.current
+    silentRef.current = false
     loaderRef.current()
       .then((data) => {
         if (ignore) return
@@ -28,6 +32,7 @@ export function useApiResource(loader, deps, { isEmpty } = {}) {
       })
       .catch((error) => {
         if (ignore) return
+        if (silent) return
         setState({ status: 'error', data: null, error })
       })
     return () => {
@@ -42,5 +47,10 @@ export function useApiResource(loader, deps, { isEmpty } = {}) {
     setTick((value) => value + 1)
   }, [])
 
-  return { ...state, reload }
+  const refresh = useCallback(() => {
+    silentRef.current = true
+    setTick((value) => value + 1)
+  }, [])
+
+  return { ...state, reload, refresh }
 }

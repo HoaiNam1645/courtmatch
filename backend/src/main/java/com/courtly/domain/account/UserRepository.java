@@ -23,6 +23,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     boolean existsByPhone(String phone);
 
+    @Query("SELECT count(u) > 0 FROM User u WHERE lower(u.email) = lower(:email) AND u.id <> :id")
+    boolean existsOtherWithEmail(@Param("email") String email, @Param("id") java.util.UUID id);
+
+    @Query("SELECT count(u) > 0 FROM User u WHERE u.phone = :phone AND u.id <> :id")
+    boolean existsOtherWithPhone(@Param("phone") String phone, @Param("id") java.util.UUID id);
+
     @Query("""
             SELECT count(u) > 0 FROM User u
             JOIN u.userRoles ur

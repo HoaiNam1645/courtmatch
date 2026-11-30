@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { Check, CircleAlert, CreditCard, History, FileText, MapPin, Navigation, Phone } from 'lucide-react'
 import { cancelBooking as cancelBookingApi, PARTNER_STATUS_LABEL, respondAsPartner as respondAsPartnerApi } from '../../../api/bookings'
 import { DISPUTE_STATUS_LABEL } from '../../../api/bookingDisputes'
@@ -88,6 +89,15 @@ function PartnerSection({ booking, onChanged }) {
         {!isPartner && partner.status === 'declined' && <span>{partner.fullName} không tham gia{partner.declineReason ? `: ${partner.declineReason}` : '.'}</span>}
         {isPartner && partner.status === 'accepted' && <span>Bạn đã nhận lời chơi cùng.</span>}
       </p>
+      {partner.status !== 'declined' && booking.status !== 'cancelled' && booking.payableAmount > 0 && (
+        <div className="mt-4 rounded-lg bg-emerald-50 p-4 ring-1 ring-emerald-100" data-testid="partner-share">
+          <p className="flex justify-between text-sm font-medium text-stone-600"><span>Tiền sân phải trả</span><span className="font-semibold text-emerald-950">{formatCurrency(booking.payableAmount)}</span></p>
+          <p className="mt-2 flex justify-between text-sm font-medium text-stone-600"><span>Chia đều 2 người, mỗi người</span><span className="font-semibold text-emerald-700" data-testid="partner-share-amount">{formatCurrency(Math.ceil(booking.payableAmount / 2))}</span></p>
+          <p className="mt-2 text-xs font-medium leading-5 text-stone-500">{isPartner
+            ? `${booking.bookerName} thanh toán toàn bộ cho chủ sân. Phần của bạn, hai bạn tự chuyển cho nhau; Courtly không thu hộ.`
+            : `Bạn thanh toán toàn bộ cho chủ sân. Phần của ${partner.fullName}, hai bạn tự chuyển cho nhau; Courtly không thu hộ.`}</p>
+        </div>
+      )}
       {canRespond && partner.status === 'invited' && !declining && (
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" disabled={busy} className="h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white disabled:opacity-60" data-testid="partner-join" onClick={() => respond(true)}>Tham gia</button>
@@ -116,7 +126,9 @@ function PartnerSection({ booking, onChanged }) {
 }
 
 function BookingDetailPage({ bookingId, user, onLogout }) {
-  const { status, booking, error, notFound, setBooking, reload } = useBookingDetail(bookingId)
+  const { status, booking, error, notFound, setBooking, reload, refresh } = useBookingDetail(bookingId)
+  // Góp ý #12: chủ sân duyệt, xác nhận thu tiền, đối tác trả lời... trang tự cập nhật.
+  useAutoRefresh(refresh)
   // S5: đối tác B chỉ xem, không thanh toán thay người đặt.
   const paymentLookup = useBookingPayment(bookingId, booking?.status === 'awaiting_payment' && booking?.viewerRole !== 'partner')
   const [showCancelModal, setShowCancelModal] = useState(false)

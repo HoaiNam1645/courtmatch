@@ -53,6 +53,7 @@ function SettlementDrawer({ settlementId, onClose, footer }) {
                 <Row label="Phải thanh toán" value={formatCurrency(settlement.amountDue)} testId="settlement-drawer-due" strong />
                 <Row label="Đã thanh toán" value={formatCurrency(settlement.amountPaid)} testId="settlement-drawer-paid" />
                 <Row label="Còn phải trả" value={formatCurrency(settlement.remainingAmount)} testId="settlement-drawer-remaining" strong />
+                {settlement.pendingAmount > 0 && <Row label="Đã gửi, chờ Courtly xác nhận" value={formatCurrency(settlement.pendingAmount)} testId="settlement-drawer-pending" />}
               </dl>
               {settlement.note && <p className="mt-2 rounded-lg bg-stone-50 px-3 py-2 text-xs font-medium text-stone-600">Ghi chú: {settlement.note}</p>}
               {settlement.paidAt && <p className="mt-2 text-xs font-medium text-stone-500">Hoàn tất thanh toán: {formatDateTime(settlement.paidAt)}</p>}

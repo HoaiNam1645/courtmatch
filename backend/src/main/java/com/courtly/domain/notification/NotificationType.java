@@ -59,6 +59,10 @@ public final class NotificationType {
     public static final String MATCH_REMINDER = "match_reminder";
     /** Han che chu san do cong no hoa hong qua han (B2): bat buoc, khong tat duoc kenh trong ung dung. */
     public static final String DEBT_RESTRICTION = "debt_restriction";
+    /** Quan tri vien sua thong tin dang nhap/lien he cua tai khoan (gop y #9): bat buoc vi lien quan dang nhap. */
+    public static final String ACCOUNT_UPDATE = "account_update";
+    /** Gop y #3 - doi tac huy ket noi kem ly do. */
+    public static final String PARTNER_CONNECTION = "partner_connection";
 
     /** Danh sach day du, dung khi tao notification_preferences mac dinh cho user moi. */
     public static final String[] ALL = {
@@ -91,11 +95,13 @@ public final class NotificationType {
             VENUE_SUSPENDED,
             MATCH_SCHEDULED,
             MATCH_REMINDER,
-            DEBT_RESTRICTION
+            DEBT_RESTRICTION,
+            ACCOUNT_UPDATE,
+            PARTNER_CONNECTION
     };
 
     /** Loai bat buoc: luon co thong bao trong ung dung du nguoi dung tat tuy chon. */
-    public static final java.util.Set<String> MANDATORY = java.util.Set.of(BOOKING_REQUEST, DEBT_RESTRICTION, BOOKING_DISPUTE_RESOLVED, BOOKING_REFUND_UPDATED, COMMISSION_RESTORED, VENUE_SUSPENDED);
+    public static final java.util.Set<String> MANDATORY = java.util.Set.of(BOOKING_REQUEST, DEBT_RESTRICTION, BOOKING_DISPUTE_RESOLVED, BOOKING_REFUND_UPDATED, COMMISSION_RESTORED, VENUE_SUSPENDED, ACCOUNT_UPDATE);
 
     private NotificationType() {
     }

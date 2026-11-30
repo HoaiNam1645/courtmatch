@@ -290,6 +290,12 @@ public class MatchService {
             invalidState("Trận này không còn nhận báo sai.");
         }
         MatchPlayer current = participant(match, userId);
+        if (match.getCreatedBy() != null && match.getCreatedBy().getId().equals(userId)) {
+            invalidState("Bạn là người ghi tỷ số; hãy sửa tỷ số thay vì báo sai.");
+        }
+        if (current.getResultConfirmedAt() != null) {
+            invalidState("Bạn đã xác nhận kết quả này nên không báo sai được nữa.");
+        }
         current.setResultConfirmedAt(null);
         current.setResultDisputedAt(Instant.now());
         match.setStatus(MatchStatus.DISPUTED);
@@ -549,9 +555,20 @@ public class MatchService {
                 creator
                         && match.getStatus() != MatchStatus.COMPLETED && match.getStatus() != MatchStatus.CANCELLED,
                 pending && current.getResultConfirmedAt() == null,
-                pending,
+                // Gop y #5: nguoi ghi ty so (nguoi tao) va nguoi da xac nhan khong bao sai; nguoi tao sua ty so thay vi bao sai.
+                pending && !creator && current.getResultConfirmedAt() == null,
                 // S9 - nguoi bi ghi vao tran (khong phai nguoi tao) rut duoc khi tran chua chot va chua huy.
-                !creator && match.getStatus() != MatchStatus.COMPLETED && match.getStatus() != MatchStatus.CANCELLED);
+                !creator && match.getStatus() != MatchStatus.COMPLETED && match.getStatus() != MatchStatus.CANCELLED,
+                disputeExpiresAt(match));
+    }
+
+    /** Gop y #6: tran dang tranh chap tu huy sau DISPUTE_EXPIRY_DAYS ke tu lan bao sai som nhat. */
+    private static Instant disputeExpiresAt(Match match) {
+        if (match.getStatus() != MatchStatus.DISPUTED) {
+            return null;
+        }
+        return match.getPlayers().stream().map(MatchPlayer::getResultDisputedAt).filter(java.util.Objects::nonNull)
+                .min(Comparator.naturalOrder()).map(at -> at.plus(DISPUTE_EXPIRY_DAYS, ChronoUnit.DAYS)).orElse(null);
     }
 
     private static List<MatchResponse.Player> playersOf(

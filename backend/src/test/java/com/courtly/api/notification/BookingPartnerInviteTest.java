@@ -75,7 +75,13 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
             assertThat(n.getTitle()).isEqualTo("Bạn được mời chơi cùng");
             assertThat(n.getContent()).contains(player.getFullName()).contains("San Thong Bao");
             assertThat(n.getDataJson()).containsEntry("route", "/bookings/" + id);
+            // Gop y #1: B biet gia san va phan cua minh khi chia deu.
+            java.math.BigDecimal payable = booking(id).getPayableAmount();
+            java.math.BigDecimal half = payable.divide(java.math.BigDecimal.valueOf(2), 0, java.math.RoundingMode.CEILING);
+            assertThat(n.getContent()).contains("Tiền sân " + money(payable)).contains("chia đều mỗi người " + money(half));
         });
+        mockMvc.perform(get("/api/v1/bookings/" + id).header("Authorization", bearer(partnerToken)))
+                .andExpect(jsonPath("$.payableAmount").isNumber());
 
         mockMvc.perform(get("/api/v1/bookings?tab=all&page=0&size=20").header("Authorization", bearer(partnerToken)))
                 .andExpect(status().isOk())
@@ -211,5 +217,9 @@ class BookingPartnerInviteTest extends NotificationFlowTestBase {
                                 {"bookingId":"%s","venueId":"%s","matchType":"single","scheduledAt":"%s","team1UserIds":["%s"],"team2UserIds":["%s"]}
                                 """.formatted(id, venue.getId(), played, partner.getId(), player.getId())))
                 .andExpect(status().isCreated());
+    }
+
+    private static String money(java.math.BigDecimal amount) {
+        return String.format(java.util.Locale.ROOT, "%,d", amount.longValue()).replace(',', '.') + "đ";
     }
 }

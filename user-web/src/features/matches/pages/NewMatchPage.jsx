@@ -10,9 +10,9 @@ import { classNames } from '../../../shared/utils'
 const matchTypeLabels = { single: 'Đánh đơn', double: 'Đánh đôi', mixed_double: 'Đôi nam nữ' }
 
 /** Người chơi cùng của booking đang chọn, nếu có trong danh sách người chơi có thể ghi trận. */
-function selectedSuggestionPartner(setup, bookingId) {
+function selectedSuggestionPartner(setup, bookingId, players) {
   const partnerUserId = setup.suggestions.find((item) => item.bookingId === bookingId)?.partnerUserId
-  return partnerUserId && setup.players.some((player) => player.id === partnerUserId) ? partnerUserId : ''
+  return partnerUserId && players.some((player) => player.id === partnerUserId) ? partnerUserId : ''
 }
 
 function NewMatchPage({ user, onLogout }) {
@@ -22,7 +22,7 @@ function NewMatchPage({ user, onLogout }) {
   const [bookingId, setBookingId] = useState(requestedBookingId ?? '')
   const [venueId, setVenueId] = useState('')
   const [playedAt, setPlayedAt] = useState('')
-  const [matchType, setMatchType] = useState('double')
+  const [chosenMatchType, setMatchType] = useState(null)
   const [team1Partner, setTeam1Partner] = useState('')
   const [team2First, setTeam2First] = useState('')
   const [team2Second, setTeam2Second] = useState('')
@@ -38,9 +38,12 @@ function NewMatchPage({ user, onLogout }) {
   const players = source === 'booking' ? (bookingPlayers.data?.players ?? []) : setup.players
 
   // B5: booking đặt từ kết quả ghép cặp gợi ý sẵn người chơi cùng làm đối thủ.
-  const partnerId = source === 'booking' ? selectedSuggestionPartner(setup, effectiveBookingId) : ''
+  const partnerId = source === 'booking' ? selectedSuggestionPartner(setup, effectiveBookingId, players) : ''
+  // Góp ý #4: booking hai người (có người chơi cùng) mặc định là trận đơn với đúng người đó, không phải chọn lại.
+  const matchType = chosenMatchType ?? (partnerId ? 'single' : 'double')
+  const lockedOpponent = matchType === 'single' && partnerId ? players.find((player) => player.id === partnerId) : null
   const effectiveTeam1Partner = team1Partner || players.find((player) => player.id !== partnerId)?.id || ''
-  const effectiveTeam2First = team2First || partnerId || players[1]?.id || players[0]?.id || ''
+  const effectiveTeam2First = lockedOpponent ? partnerId : team2First || partnerId || players[1]?.id || players[0]?.id || ''
   const effectiveTeam2Second = team2Second || players[2]?.id || players[1]?.id || players[0]?.id || ''
 
   const selectedSuggestion = useMemo(
@@ -108,6 +111,9 @@ function NewMatchPage({ user, onLogout }) {
               <section className="rounded-xl border border-emerald-100 bg-white p-5 shadow-[0_10px_28px_rgba(34,52,40,0.06)]">
                 <ProfileSectionTitle icon={CalendarDays} eyebrow="Nguồn trận đấu" title="Thời gian và địa điểm" />
                 <div className="mt-5 grid grid-cols-2 gap-3">{[['booking', 'Từ booking'], ['manual', 'Nhập thủ công']].map(([id, label]) => <button type="button" key={id} onClick={() => setSource(id)} className={classNames('h-11 rounded-lg border text-sm font-semibold', source === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400' : 'border-stone-200 text-stone-500')}>{label}</button>)}</div>
+                <p className="mt-3 text-xs font-medium leading-5 text-stone-500" data-testid="source-hint">{source === 'booking'
+                  ? 'Trận ghi từ booking đã chơi xong trên Courtly: được tính Elo; người chơi là người trong booking và đối tác đã kết nối của bạn.'
+                  : 'Dùng cho trận chơi ngoài Courtly (sân khác, giao lưu): chỉ lưu vào lịch sử trận, không tính Elo; chọn được bất kỳ người chơi nào.'}</p>
                 {source === 'booking' ? (
                   setup.suggestions.length === 0 ? <p className="mt-4 rounded-lg bg-stone-50 p-4 text-sm text-stone-500">Không có booking hoàn tất nào cần ghi kết quả trong 30 ngày gần đây.</p> : <><select value={effectiveBookingId} onChange={(event) => setBookingId(event.target.value)} className="mt-4 h-12 w-full rounded-lg border border-stone-200 bg-white px-3 text-sm font-semibold">{setup.suggestions.map((item) => <option key={item.bookingId} value={item.bookingId}>{item.bookingCode} · {item.venueName}</option>)}</select>{selectedSuggestion && <div className="mt-3 rounded-xl bg-emerald-950 p-5 text-white"><p className="text-xs font-bold text-lime-300">{selectedSuggestion.bookingCode}</p><h3 className="mt-2 text-lg font-semibold">{selectedSuggestion.venueName}</h3><p className="mt-2 text-xs text-emerald-100/70">{selectedSuggestion.courtName} · {new Date(selectedSuggestion.playedAt).toLocaleString('vi-VN')}</p></div>}</>
                 ) : (
@@ -119,7 +125,9 @@ function NewMatchPage({ user, onLogout }) {
                 <ProfileSectionTitle icon={Users} eyebrow="Người tham gia" title="Chia đội thi đấu" />
                 <div className="mt-5 grid grid-cols-3 gap-2">{Object.entries(matchTypeLabels).map(([id, label]) => <button type="button" key={id} onClick={() => setMatchType(id)} className={classNames('min-h-11 rounded-lg border px-2 text-xs font-semibold', matchType === id ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400' : 'border-stone-200 text-stone-500')}>{label}</button>)}</div>
                 {!hasEnoughPlayers && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900 ring-1 ring-amber-100" data-testid="match-type-short">{matchType === 'single' ? 'Cần ít nhất một người chơi khác.' : `Trận đôi cần ${minimumOpponentCount} người chơi khác, hiện chỉ có ${players.length}${source === 'booking' ? ' (người trong booking và đối tác đã kết nối)' : ''}. Hãy chọn Đánh đơn.`}</p>}
-                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={players} />}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber"><PlayerSelect value={effectiveTeam2First} onChange={setTeam2First} options={players} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam2Second} onChange={setTeam2Second} options={players} />}</TeamEditor></div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2"><TeamEditor title="Đội của bạn" accent="emerald"><PlayerSelect value={user.id} disabled options={[{ id: user.id, fullName: user.name }]} />{matchType !== 'single' && <PlayerSelect value={effectiveTeam1Partner} onChange={setTeam1Partner} options={players} />}</TeamEditor><TeamEditor title="Đội đối phương" accent="amber">{lockedOpponent
+                  ? <div data-testid="locked-opponent"><PlayerSelect value={lockedOpponent.id} disabled options={[lockedOpponent]} /><p className="mt-2 text-xs font-medium text-stone-500">Người chơi cùng trong booking này. Nếu buổi chơi có 4 người, chọn Đánh đôi.</p></div>
+                  : <PlayerSelect value={effectiveTeam2First} onChange={setTeam2First} options={players} />}{matchType !== 'single' && <PlayerSelect value={effectiveTeam2Second} onChange={setTeam2Second} options={players} />}</TeamEditor></div>
               </section>
 
             </div>

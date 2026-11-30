@@ -29,6 +29,8 @@ function mapSummary(item) {
     amountDue: money(item.amountDue),
     amountPaid: money(item.amountPaid),
     remainingAmount: money(item.remainingAmount),
+    pendingAmount: money(item.pendingAmount),
+    payableAmount: money(item.payableAmount),
     status: item.status,
     bookingCount: Number(item.bookingCount ?? 0),
     ownerSubmittedAt: item.ownerSubmittedAt ?? null,

@@ -6,8 +6,8 @@ export function usePartnerRequests(direction, status) {
     status: 'loading', data: [], page: 0, totalElements: 0, totalPages: 0, error: '',
   })
 
-  const load = useCallback(async (page = 0) => {
-    setState((current) => ({ ...current, status: 'loading', error: '' }))
+  const load = useCallback(async (page = 0, silent = false) => {
+    if (!silent) setState((current) => ({ ...current, status: 'loading', error: '' }))
     try {
       const getRequests = direction === 'sent' ? getSentPartnerRequests : getReceivedPartnerRequests
       const result = await getRequests({ status, page })
@@ -20,6 +20,7 @@ export function usePartnerRequests(direction, status) {
         error: '',
       })
     } catch (error) {
+      if (silent) return
       setState((current) => ({
         ...current, status: 'error', error: error?.message ?? 'Không tải được yêu cầu ghép cặp.',
       }))
@@ -31,5 +32,7 @@ export function usePartnerRequests(direction, status) {
     // oxlint-disable-next-line react/set-state-in-effect
     load(0)
   }, [load])
-  return { ...state, load }
+  // Tải lại ngầm trang đang xem (#12).
+  const refresh = useCallback(() => load(state.page, true), [load, state.page])
+  return { ...state, load, refresh }
 }

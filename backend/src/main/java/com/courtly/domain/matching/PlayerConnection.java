@@ -42,4 +42,15 @@ public class PlayerConnection extends BaseEntity {
 
     @Column(name = "status", nullable = false, length = 30)
     private ConnectionStatus status = ConnectionStatus.ACTIVE;
+
+    /** Gop y #2/#3 - thoi diem, nguoi va ly do huy ket noi; xoa khi ket noi lai. */
+    @Column(name = "removed_at")
+    private java.time.Instant removedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "removed_by")
+    private User removedBy;
+
+    @Column(name = "removal_reason", length = 300)
+    private String removalReason;
 }

@@ -2,6 +2,7 @@ import { AlertTriangle, ChevronRight, KeyRound, Mail, Phone } from 'lucide-react
 import { Link } from 'react-router-dom'
 import { fetchOwnerOverview } from '../../../api/ownerOverview'
 import { useApp } from '../../../app/useApp'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { useApiResource } from '../../../hooks/useApiResource'
 import { classNames } from '../../../shared/utils'
 import { OwnerLayout } from '../components/OwnerLayout'
@@ -13,7 +14,9 @@ import { ownerNavigation } from '../ownerNavigation'
  * Không gọi khi tài khoản còn phải đổi mật khẩu: lúc đó mọi API chủ sân đều bị chặn.
  */
 function OwnerTodo({ enabled }) {
-  const { status, data, error, reload } = useApiResource(() => (enabled ? fetchOwnerOverview() : Promise.resolve(null)), [enabled])
+  const { status, data, error, reload, refresh } = useApiResource(() => (enabled ? fetchOwnerOverview() : Promise.resolve(null)), [enabled])
+  // Góp ý #12: tự cập nhật khi có thay đổi từ người chơi hoặc quản trị viên, không cần F5.
+  useAutoRefresh(refresh)
   if (!enabled) return null
   const items = data ? [
     { key: 'requests', label: 'Yêu cầu đặt sân chờ duyệt', count: data.pendingRequests, urgent: data.expiringRequests, urgentLabel: `${data.expiringRequests} sắp tự hết hạn`, to: '/owner/booking-requests' },

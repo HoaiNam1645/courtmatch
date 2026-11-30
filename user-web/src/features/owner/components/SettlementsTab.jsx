@@ -80,7 +80,7 @@ function SettlementsTab() {
           key={`${openId}-${reloadKey}`}
           settlementId={openId}
           onClose={() => setOpenId(null)}
-          footer={(settlement) => (settlement.remainingAmount > 0 && !['paid', 'disputed', 'pending_review'].includes(settlement.status)
+          footer={(settlement) => (settlement.payableAmount > 0 && !['paid', 'disputed'].includes(settlement.status)
             ? <button type="button" className={primaryButtonClass} data-testid="pay-settlement" onClick={() => setPaying(settlement)}>Gửi thông tin thanh toán</button>
             : null)}
         />
@@ -88,7 +88,7 @@ function SettlementsTab() {
       {paying && (
         <CommissionPaymentDialog
           settlement={paying}
-          maxAmount={paying.remainingAmount}
+          maxAmount={paying.payableAmount}
           onClose={() => setPaying(null)}
           onSubmitted={(payment) => {
             setPaying(null)

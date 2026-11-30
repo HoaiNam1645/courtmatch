@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { CheckCircle2, Clock, RefreshCw } from 'lucide-react'
 import { acceptBookingRequest, bookingStatusMeta, BOOKING_STATUS_META, fetchBookingRequests } from '../../../api/ownerBookingRequests'
 import { fetchOwnerVenues } from '../../../api/ownerVenues'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { useApiResource } from '../../../hooks/useApiResource'
 import { FormAlert } from '../../../shared/FormFeedback'
 import { classNames, formatCurrency } from '../../../shared/utils'
@@ -99,11 +100,13 @@ function OwnerBookingRequestsPage() {
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
   const [rejecting, setRejecting] = useState(null)
-  const { status, data, error, reload } = useApiResource(
+  const { status, data, error, reload, refresh } = useApiResource(
     () => fetchBookingRequests(filters),
     [filters.venueId, filters.status, filters.date, filters.page],
     { isEmpty: (result) => result.requests.length === 0 },
   )
+  // Góp ý #12: tự cập nhật khi có thay đổi từ người chơi hoặc quản trị viên, không cần F5.
+  useAutoRefresh(refresh)
 
   async function handleAccept(item) {
     if (busyId) return

@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, Info } from 'lucide-react'
 import { PAYMENT_METHOD_LABEL, paymentStatusMeta } from '../../../api/ownerBookings'
 import { fetchOwnerPayments, PAYMENT_TABS, safeProofUrl } from '../../../api/ownerPayments'
 import { fetchOwnerVenues } from '../../../api/ownerVenues'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { useApiResource } from '../../../hooks/useApiResource'
 import { classNames, formatCurrency } from '../../../shared/utils'
 import { OwnerLayout } from '../components/OwnerLayout'
@@ -50,11 +51,13 @@ function OwnerPaymentsPage() {
   const [openId, setOpenId] = useState(null)
   const [notice, setNotice] = useState('')
   const venues = useApiResource(() => fetchOwnerVenues(), [])
-  const { status, data, error, reload } = useApiResource(
+  const { status, data, error, reload, refresh } = useApiResource(
     () => fetchOwnerPayments(filters),
     [filters.venueId, filters.status, filters.page],
     { isEmpty: (result) => result.payments.length === 0 },
   )
+  // Góp ý #12: tự cập nhật khi có thay đổi từ người chơi hoặc quản trị viên, không cần F5.
+  useAutoRefresh(refresh)
 
   function setFilter(patch) {
     setFilters((current) => ({ ...current, page: 0, ...patch }))

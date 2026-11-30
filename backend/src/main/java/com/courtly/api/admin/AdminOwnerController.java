@@ -15,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,6 +45,13 @@ public class AdminOwnerController {
                                                                   @Valid @RequestBody CreateOwnerAccountRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore())
                 .body(accountService.create(AdminJwt.adminId(jwt), request));
+    }
+
+    /** Gop y #9 - sua ho ten, email dang nhap, so dien thoai cua chu san. */
+    @PutMapping("/account")
+    public ResponseEntity<AdminOwnerResponses.Detail> update(@AuthenticationPrincipal Jwt jwt,
+                                                             @Valid @RequestBody com.courtly.api.admin.dto.UpdateOwnerAccountRequest request) {
+        return ResponseEntity.ok(accountService.update(AdminJwt.adminId(jwt), request));
     }
 
     /** 2.3.33 - khoa, ngung hoac kich hoat lai tai khoan chu san. */

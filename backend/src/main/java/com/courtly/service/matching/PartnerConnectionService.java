@@ -25,6 +25,7 @@ public class PartnerConnectionService {
 
     private final UserRepository userRepository;
     private final PlayerConnectionRepository connectionRepository;
+    private final com.courtly.service.notification.PartnerNotifier partnerNotifier;
 
     @Transactional(readOnly = true)
     public PageResponse<PartnerConnectionResponse> listActive(UUID userId, int page, int size) {
@@ -39,6 +40,35 @@ public class PartnerConnectionService {
         return PageResponse.from(connections, connections.getContent().stream()
                 .map(PartnerConnectionService::toResponse)
                 .toList());
+    }
+
+    /**
+     * Gop y #2/#3 - huy ket noi doi tac ca hai chieu, bat buoc ly do; nguoi con lai duoc bao kem ly do.
+     * Hai nguoi lai thay nhau trong tim doi tac va co the ghep cap lai (ket noi cu duoc bat lai khi chap nhan).
+     */
+    @Transactional
+    public void remove(UUID userId, UUID partnerId, String reason) {
+        String trimmed = reason == null ? "" : reason.trim();
+        if (trimmed.length() < 5 || trimmed.length() > 300) {
+            throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED, "Vui lòng nhập lý do hủy kết nối (5 đến 300 ký tự).",
+                    java.util.Map.of("reason", "Lý do từ 5 đến 300 ký tự"));
+        }
+        PlayerConnection forward = connectionRepository.findByUserIdAndPartnerId(userId, partnerId)
+                .filter(connection -> connection.getStatus() == ConnectionStatus.ACTIVE)
+                .orElseThrow(() -> ApiException.notFound("Không tìm thấy kết nối đối tác này."));
+        java.time.Instant now = java.time.Instant.now();
+        User remover = forward.getUser();
+        User other = forward.getPartner();
+        java.util.List<PlayerConnection> both = new java.util.ArrayList<>(java.util.List.of(forward));
+        connectionRepository.findByUserIdAndPartnerId(partnerId, userId).ifPresent(both::add);
+        for (PlayerConnection connection : both) {
+            connection.setStatus(ConnectionStatus.REMOVED);
+            connection.setRemovedAt(now);
+            connection.setRemovedBy(remover);
+            connection.setRemovalReason(trimmed);
+        }
+        connectionRepository.saveAllAndFlush(both);
+        partnerNotifier.connectionRemoved(remover, other, trimmed);
     }
 
     private static PartnerConnectionResponse toResponse(PlayerConnection connection) {

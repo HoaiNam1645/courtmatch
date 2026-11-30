@@ -79,3 +79,8 @@ export async function getPartnerConnections({ page = 0, size = 20 } = {}) {
     })),
   }
 }
+
+/** Góp ý #2/#3 — hủy kết nối đối tác, bắt buộc lý do (5–300 ký tự); người còn lại được báo kèm lý do. */
+export async function removePartnerConnection(partnerId, reason) {
+  return request(`/api/v1/partners/connections/${partnerId}/remove`, { method: 'POST', body: { reason: reason.trim() } })
+}

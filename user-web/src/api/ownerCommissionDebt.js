@@ -33,6 +33,8 @@ export async function fetchCommissionDebt() {
     },
     commissionCredit: money(data.commissionCredit),
     payableWithoutSettlement: money(data.payableWithoutSettlement),
+    // Đã gửi thông tin thanh toán chung, đang chờ Courtly xác nhận (không gửi lại được phần này).
+    pendingWithoutSettlement: money(data.pendingWithoutSettlement),
     courtlyOwed: {
       amount: money(data.courtlyOwed?.amount),
       count: Number(data.courtlyOwed?.count ?? 0),

@@ -34,4 +34,15 @@ public class PartnerConnectionController {
         return ResponseEntity.ok(connectionService.listActive(
                 UUID.fromString(jwt.getSubject()), page, size));
     }
+
+    /** Gop y #2/#3 - huy ket noi doi tac kem ly do; nguoi con lai duoc bao. */
+    @org.springframework.web.bind.annotation.PostMapping("/{partnerId}/remove")
+    public ResponseEntity<Void> remove(@AuthenticationPrincipal Jwt jwt, @org.springframework.web.bind.annotation.PathVariable UUID partnerId,
+                                       @org.springframework.web.bind.annotation.RequestBody RemoveRequest request) {
+        connectionService.remove(UUID.fromString(jwt.getSubject()), partnerId, request == null ? null : request.reason());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record RemoveRequest(String reason) {
+    }
 }

@@ -31,6 +31,7 @@ public class OwnerSettlementService {
 
     private final CommissionSettlementRepository settlementRepository;
     private final BookingCommissionRepository commissionRepository;
+    private final com.courtly.domain.finance.CommissionPaymentReportRepository reportRepository;
 
     /** @param status all hoac mot trang thai ky doi soat */
     @Transactional(readOnly = true)
@@ -75,12 +76,14 @@ public class OwnerSettlementService {
         return List.of(status);
     }
 
-    static SettlementResponses.Summary toSummary(CommissionSettlement settlement, long bookingCount) {
+    private SettlementResponses.Summary toSummary(CommissionSettlement settlement, long bookingCount) {
         BigDecimal remaining = settlement.getAmountDue().subtract(settlement.getAmountPaid()).max(BigDecimal.ZERO);
+        BigDecimal pending = reportRepository.sumPendingForSettlement(settlement.getId());
         return new SettlementResponses.Summary(
                 settlement.getId(), settlement.getPeriodFrom(), settlement.getPeriodTo(),
                 settlement.getOpeningOutstanding(), settlement.getCommissionTotal(), settlement.getAdjustmentTotal(),
-                settlement.getAmountDue(), settlement.getAmountPaid(), remaining, settlement.getStatus(), bookingCount,
+                settlement.getAmountDue(), settlement.getAmountPaid(), remaining, pending, remaining.subtract(pending).max(BigDecimal.ZERO),
+                settlement.getStatus(), bookingCount,
                 settlement.getOwnerSubmittedAt(), settlement.getReviewedAt(), settlement.getPaidAt(),
                 settlement.getNote(), settlement.getCreatedAt());
     }

@@ -31,6 +31,7 @@ public class OwnerCommissionDebtService {
     private final OwnedVenueLookup ownedVenueLookup;
     private final VenueRepository venueRepository;
     private final BookingCommissionRepository commissionRepository;
+    private final com.courtly.domain.finance.CommissionPaymentReportRepository reportRepository;
     private final OwnerRestrictionService restrictionService;
     private final com.courtly.domain.account.CourtOwnerProfileRepository profileRepository;
     private final com.courtly.domain.finance.DebtRestrictionLevelRepository restrictionLevelRepository;
@@ -54,6 +55,8 @@ public class OwnerCommissionDebtService {
         Map<UUID, Long> countByVenue = new LinkedHashMap<>();
 
         BigDecimal credit = profileRepository.commissionCreditOf(ownerId);
+        // Khoan da gui dang cho Courtly xac nhan khong duoc gui lai lan nua (gop y #10).
+        BigDecimal pending = reportRepository.sumPendingWithoutSettlement(ownerId);
         for (BookingCommissionRepository.DebtRow row : rows) {
             String status = row.getStatus();
             if ("suspended".equals(status)) {
@@ -93,7 +96,8 @@ public class OwnerCommissionDebtService {
         return new CommissionDebtResponse(now, overdue.add(upcoming), overdueCount + upcomingCount,
                 overdue, overdueCount, upcoming, upcomingCount, suspended, suspendedCount, settled,
                 oldestOverdue, nextDue, byVenue, restriction(ownerId, now), courtlyOwed(ownerId), credit,
-                commissionRepository.sumOutstandingWithoutSettlement(ownerId).subtract(credit).max(BigDecimal.ZERO));
+                commissionRepository.sumOutstandingWithoutSettlement(ownerId).subtract(credit).subtract(pending).max(BigDecimal.ZERO),
+                pending);
     }
 
     private CommissionDebtResponse.CourtlyOwed courtlyOwed(UUID ownerId) {

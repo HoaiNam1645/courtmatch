@@ -158,6 +158,62 @@ class AdminOwnerAccountTest extends AdminApiTestBase {
         logs.forEach(log -> org.junit.jupiter.api.Assertions.assertFalse(String.valueOf(log.getNewData()).contains(second)));
     }
 
+    @Autowired private com.courtly.domain.notification.NotificationRepository notificationRepository;
+
+    private User withPhone(User user) {
+        user.setPhone("09" + String.format("%08d", new java.util.Random().nextInt(100_000_000)));
+        return userRepository.saveAndFlush(user);
+    }
+
+    private ResultActions update(String token, String json) throws Exception {
+        return mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(PATH)
+                .header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
+    @DisplayName("Gop y #9 - sua thong tin chu san: doi ten, email, so dien thoai; dang nhap bang email moi; chu san duoc bao; ghi nhat ky")
+    void updateOwner() throws Exception {
+        User owner = withPhone(persistOwner("owner-edit"));
+        keepOnlyOwner(owner);
+        String oldEmail = owner.getEmail();
+        String email = uniqueEmail();
+        update(adminToken, body("Nguyễn Chủ Sân Mới", email, "0987 654 321"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.owner.fullName").value("Nguyễn Chủ Sân Mới"))
+                .andExpect(jsonPath("$.owner.email").value(email))
+                .andExpect(jsonPath("$.owner.phone").value("0987654321"));
+        loginAs(email, PASSWORD);
+        mockMvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"emailOrPhone\":\"%s\",\"password\":\"%s\"}".formatted(oldEmail, PASSWORD))).andExpect(status().isUnauthorized());
+        org.assertj.core.api.Assertions.assertThat(notificationRepository.findForUser(owner.getId(), "account_update", false,
+                org.springframework.data.domain.PageRequest.of(0, 5)).getContent()).singleElement().satisfies(n -> {
+                    org.assertj.core.api.Assertions.assertThat(n.getContent()).contains("họ tên", "email đăng nhập", "số điện thoại", email);
+                });
+        org.assertj.core.api.Assertions.assertThat(auditLogRepository.findAll()).anyMatch(log -> "owner.account.update".equals(log.getAction())
+                && String.valueOf(log.getNewData()).contains(email));
+    }
+
+    @Test
+    @DisplayName("Gop y #9 - sua thong tin: khong doi gi 400; email/sdt trung tai khoan khac 409; sdt sai 400; thieu truong 400; nguoi choi 403")
+    void updateValidation() throws Exception {
+        User owner = withPhone(persistOwner("owner-edit-v"));
+        keepOnlyOwner(owner);
+        update(adminToken, body(owner.getFullName(), owner.getEmail(), owner.getPhone()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("Không có thay đổi nào để lưu."));
+        User taken = withPhone(persistUser("taken-edit", Role.PLAYER));
+        update(adminToken, body("Ten Moi", taken.getEmail(), owner.getPhone()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.email").value("Email đã tồn tại"));
+        update(adminToken, body("Ten Moi", owner.getEmail(), taken.getPhone()))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.fieldErrors.phone").value("Số điện thoại đã tồn tại"));
+        update(adminToken, body("Ten Moi", owner.getEmail(), "0123"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.phone").exists());
+        update(adminToken, "{}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.fullName").exists()).andExpect(jsonPath("$.fieldErrors.email").exists());
+        update(loginAs(persistUser("p-edit", Role.PLAYER)), body("Ten Moi", uniqueEmail(), "0912345678")).andExpect(status().isForbidden());
+        // Chi doi chu hoa/thuong cua email cung khong tinh la thay doi khi ten va sdt giu nguyen.
+        update(adminToken, body(owner.getFullName(), owner.getEmail().toUpperCase(), owner.getPhone())).andExpect(status().isBadRequest());
+    }
+
     @Test
     @DisplayName("Chua co chu san thi khoa / dat lai 404; can quyen user.manage; chu san va nguoi choi 403; chua dang nhap 401")
     void accessControl() throws Exception {

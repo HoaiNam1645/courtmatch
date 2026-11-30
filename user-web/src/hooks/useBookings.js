@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchBookings } from '../api/bookings'
 
 /** Chờ người dùng ngừng gõ rồi mới gọi API. */
@@ -11,9 +11,12 @@ export function useBookings({ tab, q }) {
   const [totalElements, setTotalElements] = useState(0)
   const [error, setError] = useState('')
   const [tick, setTick] = useState(0)
+  const silentRef = useRef(false)
 
   useEffect(() => {
     let ignore = false
+    const silent = silentRef.current
+    silentRef.current = false
     const timer = window.setTimeout(() => {
       fetchBookings({ tab, q })
         .then((data) => {
@@ -23,7 +26,7 @@ export function useBookings({ tab, q }) {
           setStatus(data.bookings.length === 0 ? 'empty' : 'success')
         })
         .catch((loadError) => {
-          if (ignore) return
+          if (ignore || silent) return
           setError(loadError?.message ?? 'Không tải được lịch sử đặt sân.')
           setStatus('error')
         })
@@ -41,5 +44,10 @@ export function useBookings({ tab, q }) {
     setTick((value) => value + 1)
   }, [])
 
-  return { status, bookings, totalElements, error, reload }
+  const refresh = useCallback(() => {
+    silentRef.current = true
+    setTick((value) => value + 1)
+  }, [])
+
+  return { status, bookings, totalElements, error, reload, refresh }
 }

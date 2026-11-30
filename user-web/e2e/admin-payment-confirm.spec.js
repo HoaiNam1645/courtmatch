@@ -145,13 +145,14 @@ test.describe.serial('2.3.47 admin confirms an owner commission payment', () => 
     await expect(page.getByTestId('payment-E2E-CONF-2').getByTestId('payment-reviewed')).toContainText('bù trừ 4.000đ')
   })
 
-  test('the owner sees the prepaid credit and pays the rest from the debt screen', async ({ page }) => {
+  test('the owner sees the prepaid credit; a pending report already covers the rest so no new payment can be sent', async ({ page }) => {
     await loginByApi(page, SEED_OWNER_EMAIL)
     await page.goto('/owner/finance?tab=debt')
     await expect(page.getByTestId('debt-credit')).toContainText('6.000đ')
-    // Hoa hồng chưa thuộc kỳ còn 15.000 + 8.000, trừ số dư 6.000 = 17.000 được gửi thanh toán chung.
-    await page.getByTestId('pay-debt').click()
-    await expect(page.getByText('Tối đa 17.000đ')).toBeVisible()
+    // Hoa hồng chưa thuộc kỳ còn 15.000 + 8.000, trừ số dư 6.000 = 17.000; báo cáo E2E-CONF-3 (99.999đ) đang chờ xác nhận
+    // nên không còn gì để gửi (góp ý #10): nút ẩn, hiện số tiền đang chờ.
+    await expect(page.getByTestId('debt-pending')).toContainText('99.999đ')
+    await expect(page.getByTestId('pay-debt')).toHaveCount(0)
   })
 
   test('a report larger than the remaining debt cannot be confirmed: the server message is shown and the report stays pending', async ({ page }) => {
@@ -160,7 +161,7 @@ test.describe.serial('2.3.47 admin confirms an owner commission payment', () => 
     await page.getByLabel('Tìm thanh toán').fill('E2E-CONF-3')
     await page.getByRole('button', { name: 'Xác nhận E2E-CONF-3' }).click()
     await page.getByTestId('payment-dialog-confirm').click()
-    await expect(page.getByTestId('payment-dialog').getByRole('alert')).toContainText('vuot qua so con no')
+    await expect(page.getByTestId('payment-dialog').getByRole('alert')).toContainText('vượt quá số còn nợ')
     await expect(page.getByTestId('payment-dialog')).toBeVisible()
     expect(reportStatus('E2E-CONF-3')).toBe('pending_review')
     await page.keyboard.press('Escape')

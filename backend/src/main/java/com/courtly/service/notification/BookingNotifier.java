@@ -53,9 +53,10 @@ public class BookingNotifier {
             return;
         }
         notifications.send(booking.getPartner().getId(), NotificationType.BOOKING_PARTNER, "Bạn được mời chơi cùng",
-                "%s đặt %s, %s lúc %s và mời bạn chơi cùng. Đang chờ chủ sân duyệt. Hãy cho %s biết bạn có tham gia không."
+                "%s đặt %s, %s lúc %s và mời bạn chơi cùng. Tiền sân %s, chia đều mỗi người %s (%s thanh toán cho chủ sân, hai bạn tự chia với nhau). Đang chờ chủ sân duyệt. Hãy cho %s biết bạn có tham gia không."
                         .formatted(booking.getUser().getFullName(), booking.getVenue().getName(), courtName(booking), when(booking),
-                                booking.getUser().getFullName()),
+                                money(booking.getPayableAmount()), money(halfShare(booking.getPayableAmount())),
+                                booking.getUser().getFullName(), booking.getUser().getFullName()),
                 "/bookings/" + booking.getId(), extra(booking));
     }
 
@@ -151,6 +152,11 @@ public class BookingNotifier {
         toPartner(booking, NotificationType.BOOKING_CANCELLED, "Booking bạn được mời đã bị hủy",
                 "%s đã hủy booking %s tại %s lúc %s.".formatted(booking.getUser().getFullName(), booking.getBookingCode(),
                         booking.getVenue().getName(), when(booking)));
+    }
+
+    /** Gop y #1 - phan moi nguoi khi chia deu hai nguoi, lam tron len theo dong (giong giao dien). */
+    static java.math.BigDecimal halfShare(java.math.BigDecimal payable) {
+        return payable == null ? java.math.BigDecimal.ZERO : payable.divide(java.math.BigDecimal.valueOf(2), 0, java.math.RoundingMode.CEILING);
     }
 
     private static String money(java.math.BigDecimal amount) {

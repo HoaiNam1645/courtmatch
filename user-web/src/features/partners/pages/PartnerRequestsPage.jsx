@@ -1,4 +1,5 @@
 import { ProfileEmptyState } from '../../profile/ProfilePages'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { ArrowLeft, ArrowRight, Check, Inbox, LoaderCircle, RefreshCw, Search, UserRound, X } from 'lucide-react'
 import { useState } from 'react'
 import { AppHeader, BottomNav } from '../../../app/AppLayout'
@@ -22,6 +23,7 @@ function PartnerRequestsPage({ user, onLogout }) {
   const [direction, setDirection] = useState('received')
   const [action, setAction] = useState({ requestId: null, kind: null, error: '' })
   const requests = usePartnerRequests(direction, filter)
+  useAutoRefresh(requests.refresh)
   const respond = async (requestId, kind) => {
     setAction({ requestId, kind, error: '' })
     try {

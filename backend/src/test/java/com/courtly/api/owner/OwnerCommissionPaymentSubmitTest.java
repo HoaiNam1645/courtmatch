@@ -64,6 +64,39 @@ class OwnerCommissionPaymentSubmitTest extends OwnerFinanceTestBase {
     }
 
     @Test
+    @DisplayName("Gop y #10 - da gui du cong no dang cho xac nhan: man cong no bao so tien cho xac nhan va khong con so tien gui duoc")
+    void pendingReportHidesPayButton() throws Exception {
+        commission(court, "due", Instant.now().plus(3, ChronoUnit.DAYS));
+        commission(court, "due", Instant.now().minus(1, ChronoUnit.DAYS));   // tong cong no 36.000
+        submit(ownerToken, body(null, "20000", today(), "FT010", null)).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/owner/commission-debt").header("Authorization", bearer(ownerToken)))
+                .andExpect(jsonPath("$.totalOutstanding").value(36000))
+                .andExpect(jsonPath("$.pendingWithoutSettlement").value(20000))
+                .andExpect(jsonPath("$.payableWithoutSettlement").value(16000));
+        submit(ownerToken, body(null, "16000", today(), "FT011", null)).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/owner/commission-debt").header("Authorization", bearer(ownerToken)))
+                .andExpect(jsonPath("$.pendingWithoutSettlement").value(36000))
+                .andExpect(jsonPath("$.payableWithoutSettlement").value(0));
+        submit(ownerToken, body(null, "16000", today(), "FT012", null)).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Gop y #10 - ky doi soat: so con gui duoc = con phai tra - dang cho xac nhan; da gui mot phan van gui duoc phan con lai")
+    void settlementPayableAmount() throws Exception {
+        LocalDate day = LocalDate.now();
+        CommissionSettlement open = settlement(owner, day.minusDays(30), day.minusDays(1), "overdue", "40000", "40000", "10000");
+        submit(ownerToken, body(open.getId().toString(), "10000", today(), "FT020", null)).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/owner/settlements/" + open.getId()).header("Authorization", bearer(ownerToken)))
+                .andExpect(jsonPath("$.settlement.remainingAmount").value(30000))
+                .andExpect(jsonPath("$.settlement.pendingAmount").value(10000))
+                .andExpect(jsonPath("$.settlement.payableAmount").value(20000))
+                .andExpect(jsonPath("$.settlement.status").value("pending_review"));
+        submit(ownerToken, body(open.getId().toString(), "20000", today(), "FT021", null)).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/owner/settlements/" + open.getId()).header("Authorization", bearer(ownerToken)))
+                .andExpect(jsonPath("$.settlement.payableAmount").value(0));
+    }
+
+    @Test
     @DisplayName("Khong co cong no thi khong gui duoc")
     void noDebt() throws Exception {
         submit(ownerToken, body(null, "1000", today(), "FT001", null))

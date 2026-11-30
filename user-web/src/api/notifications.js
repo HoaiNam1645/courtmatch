@@ -34,10 +34,12 @@ export const NOTIFICATION_TYPE_META = {
   match_scheduled: { label: 'Trận đấu', className: 'bg-lime-100 text-lime-800' },
   match_reminder: { label: 'Nhắc trận đấu', className: 'bg-amber-100 text-amber-800' },
   debt_restriction: { label: 'Công nợ', className: 'bg-red-100 text-red-700' },
+  account_update: { label: 'Tài khoản', className: 'bg-sky-100 text-sky-700' },
+  partner_connection: { label: 'Hủy kết nối', className: 'bg-stone-200 text-stone-700' },
 }
 
 export const NOTIFICATION_FILTERS = ['all', 'booking_confirmed', 'booking_cancelled', 'payment_status', 'booking_reminder', 'booking_request', 'booking_partner', 'booking_completed', 'review_received', 'venue_approval', 'commission_update', 'player_restricted', 'report_update', 'voucher_available',
-  'partner_request', 'partner_request_response', 'partner_request_expired', 'venue_review_replied', 'venue_review_hidden', 'booking_dispute_opened', 'booking_dispute_updated', 'booking_dispute_cancelled', 'booking_dispute_responded', 'booking_dispute_resolved', 'booking_dispute_reminder', 'booking_refund_updated', 'commission_restored', 'venue_suspended', 'match_scheduled', 'match_reminder', 'debt_restriction']
+  'partner_request', 'partner_request_response', 'partner_request_expired', 'venue_review_replied', 'venue_review_hidden', 'booking_dispute_opened', 'booking_dispute_updated', 'booking_dispute_cancelled', 'booking_dispute_responded', 'booking_dispute_resolved', 'booking_dispute_reminder', 'booking_refund_updated', 'commission_restored', 'venue_suspended', 'match_scheduled', 'match_reminder', 'debt_restriction', 'account_update', 'partner_connection']
 
 export function notificationTypeMeta(type) {
   return NOTIFICATION_TYPE_META[type] ?? { label: type ?? 'Thông báo', className: 'bg-stone-200 text-stone-600' }

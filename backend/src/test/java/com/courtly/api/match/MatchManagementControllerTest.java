@@ -158,7 +158,8 @@ class MatchManagementControllerTest {
                 .andExpect(jsonPath("$.team1[0].confirmed").value(true))
                 .andExpect(jsonPath("$.team2[0].confirmed").value(false))
                 .andExpect(jsonPath("$.currentUserCanConfirm").value(false))
-                .andExpect(jsonPath("$.currentUserCanDispute").value(true));
+                // Gop y #5: nguoi ghi ty so khong bao sai chinh minh, ho sua ty so neu can.
+                .andExpect(jsonPath("$.currentUserCanDispute").value(false));
 
         Match saved = matchRepository.findById(matchId).orElseThrow();
         assertThat(saved.getGames()).hasSize(3);
@@ -287,6 +288,60 @@ class MatchManagementControllerTest {
                         .header("Authorization", bearer(opponentToken)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentUserCanConfirm").value(false));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions disputeAs(String token, UUID matchId) throws Exception {
+        return mockMvc.perform(post("/api/v1/matches/{matchId}/dispute", matchId).header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Set 2 phai la 21-19\"}"));
+    }
+
+    @Test
+    @DisplayName("Gop y #5 - nguoi ghi ty so khong thay va khong goi duoc bao sai; doi thu thay; doi thu da xac nhan thi khong bao sai nua")
+    void creatorCannotDispute() throws Exception {
+        UUID matchId = createAndRecordResult();
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId).header("Authorization", bearer(creatorToken)))
+                .andExpect(jsonPath("$.currentUserCanDispute").value(false))
+                .andExpect(jsonPath("$.currentUserCanConfirm").value(false))
+                .andExpect(jsonPath("$.currentUserCanRecordResult").value(true));
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId).header("Authorization", bearer(opponentToken)))
+                .andExpect(jsonPath("$.currentUserCanDispute").value(true))
+                .andExpect(jsonPath("$.currentUserCanConfirm").value(true));
+        disputeAs(creatorToken, matchId).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Bạn là người ghi tỷ số; hãy sửa tỷ số thay vì báo sai."));
+
+        UUID confirmedId = createAndRecordResult();
+        mockMvc.perform(post("/api/v1/matches/{matchId}/confirm", confirmedId).header("Authorization", bearer(opponentToken)))
+                .andExpect(status().isOk());
+        disputeAs(opponentToken, confirmedId).andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("Gop y #6 - bi bao sai: tra han tu huy 7 ngay; nguoi tao sua ty so thi tran ve cho xac nhan, het han tu huy, doi thu xac nhan lai duoc")
+    void disputedThenFixed() throws Exception {
+        UUID matchId = createAndRecordResult();
+        disputeAs(opponentToken, matchId).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("disputed"))
+                .andExpect(jsonPath("$.disputeExpiresAt").isNotEmpty());
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId).header("Authorization", bearer(creatorToken)))
+                .andExpect(jsonPath("$.currentUserCanRecordResult").value(true))
+                .andExpect(jsonPath("$.note").value("Set 2 phai la 21-19"));
+        recordResult(matchId);
+        mockMvc.perform(get("/api/v1/matches/{matchId}", matchId).header("Authorization", bearer(opponentToken)))
+                .andExpect(jsonPath("$.status").value("scheduled"))
+                .andExpect(jsonPath("$.disputeExpiresAt").doesNotExist())
+                .andExpect(jsonPath("$.currentUserCanConfirm").value(true));
+    }
+
+    @Test
+    @DisplayName("Gop y #6 - ty so sai luat: bao ro set nao, ty so nao va luat dung")
+    void scoreErrorNamesTheSet() throws Exception {
+        UUID matchId = createSingleMatch();
+        mockMvc.perform(put("/api/v1/matches/{matchId}/result", matchId).header("Authorization", bearer(creatorToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"games\":[{\"gameNo\":1,\"team1Score\":22,\"team2Score\":18},{\"gameNo\":2,\"team1Score\":21,\"team2Score\":10}]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("Set 1: tỷ số 22-18 không đúng luật cầu lông.")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("phải hơn 2 điểm")));
     }
 
     private String singleMatchPayload(UUID team1, UUID team2) throws Exception {

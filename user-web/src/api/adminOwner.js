@@ -68,6 +68,11 @@ export async function createAdminOwnerAccount({ fullName, email, phone }) {
   return { owner: mapDetail(data.detail), temporaryPassword: data.temporaryPassword }
 }
 
+/** Góp ý #9 — sửa họ tên, email đăng nhập, số điện thoại của chủ sân; trả về hồ sơ chủ sân mới. */
+export async function updateAdminOwnerAccount({ fullName, email, phone }) {
+  return mapDetail(await request('/api/v1/admin/owner/account', { method: 'PUT', body: { fullName: fullName.trim(), email: email.trim(), phone: phone.trim() } }))
+}
+
 /** status: active | inactive | banned; reason bắt buộc khi khóa hoặc ngừng. */
 export async function changeAdminOwnerStatus({ status, reason = '' }) {
   return mapDetail(await request('/api/v1/admin/owner/account/status', { method: 'POST', body: { status, reason: reason.trim() || null } }))

@@ -8,7 +8,7 @@ export function useBookingDetail(bookingId) {
   const [error, setError] = useState(bookingId ? '' : 'Đường dẫn không hợp lệ.')
   const [notFound, setNotFound] = useState(!bookingId)
 
-  const load = useCallback(async (showSpinner = false) => {
+  const load = useCallback(async (showSpinner = false, silent = false) => {
     if (!bookingId) return
     if (showSpinner) {
       setStatus('loading')
@@ -18,6 +18,7 @@ export function useBookingDetail(bookingId) {
       setBooking(await fetchBookingDetail(bookingId))
       setStatus('success')
     } catch (loadError) {
+      if (silent) return
       // 404 là "đơn không tồn tại hoặc không phải của bạn", khác với lỗi mạng.
       setNotFound(loadError?.status === 404)
       setError(loadError?.message ?? 'Không tải được đơn đặt sân.')
@@ -31,5 +32,5 @@ export function useBookingDetail(bookingId) {
     load()
   }, [load])
 
-  return { status, booking, error, notFound, setBooking, reload: () => load(true) }
+  return { status, booking, error, notFound, setBooking, reload: () => load(true), refresh: () => load(false, true) }
 }

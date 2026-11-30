@@ -26,7 +26,9 @@ public record MatchResponse(
         boolean currentUserCanCancel,
         boolean currentUserCanConfirm,
         boolean currentUserCanDispute,
-        boolean currentUserCanWithdraw) {
+        boolean currentUserCanWithdraw,
+        /* Gop y #6: han tran dang tranh chap tu huy neu chua thong nhat; null khi khong tranh chap. */
+        Instant disputeExpiresAt) {
 
     public record Venue(UUID id, String name, String address) {
     }

@@ -1,4 +1,5 @@
 import { PARTNER_STATUS_LABEL } from '../../../api/bookings'
+import { useAutoRefresh } from '../../../hooks/useAutoRefresh'
 import { useState } from 'react'
 import { CheckCircle2, ChevronRight, Pencil, Plus, Search, Star, Trash2, X } from 'lucide-react'
 import { createVenueReview, deleteVenueReview, updateVenueReview } from '../../../api/venueReviews'
@@ -44,7 +45,9 @@ function BookingsPage({ user, onLogout }) {
   const [notice, setNotice] = useState('')
 
   // Lọc theo tab và tìm kiếm đều do server làm (2.1.32).
-  const { status, bookings, error, reload } = useBookings({ tab: activeTab, q: query })
+  const { status, bookings, error, reload, refresh } = useBookings({ tab: activeTab, q: query })
+  // Góp ý #12: trạng thái đơn tự cập nhật khi chủ sân duyệt, xác nhận thu tiền...
+  useAutoRefresh(refresh)
 
   if (!user) return <ProfileEmptyState />
 

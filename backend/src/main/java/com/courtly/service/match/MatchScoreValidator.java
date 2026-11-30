@@ -23,7 +23,7 @@ public class MatchScoreValidator {
             if (game.gameNo() != index + 1 || !gameNumbers.add(game.gameNo())) {
                 invalid("Số set phải liên tục, bắt đầu từ 1.");
             }
-            validateGame(game.team1Score(), game.team2Score());
+            validateGame(index + 1, game.team1Score(), game.team2Score());
             if (game.team1Score() > game.team2Score()) {
                 team1Wins++;
             } else {
@@ -40,14 +40,17 @@ public class MatchScoreValidator {
         return (short) (team1Wins == 2 ? 1 : 2);
     }
 
-    private void validateGame(int team1Score, int team2Score) {
+    /** Luat ghi trong thong bao loi de nguoi nhap biet sua the nao (gop y #6). */
+    static final String SCORE_RULE = "Set thắng 21 khi đối thủ tối đa 19 điểm; từ 20-20 phải hơn 2 điểm (vd 22-20, 25-23); 29-29 thì bên được 30 thắng.";
+
+    private void validateGame(int gameNo, int team1Score, int team2Score) {
         int winner = Math.max(team1Score, team2Score);
         int loser = Math.min(team1Score, team2Score);
         boolean normalWin = winner == 21 && loser <= 19;
         boolean deuceWin = winner >= 22 && winner <= 29 && winner - loser == 2;
         boolean cappedWin = winner == 30 && loser == 29;
         if (!normalWin && !deuceWin && !cappedWin) {
-            invalid("Tỷ số set không đúng luật cầu lông.");
+            invalid("Set %d: tỷ số %d-%d không đúng luật cầu lông. %s".formatted(gameNo, team1Score, team2Score, SCORE_RULE));
         }
     }
 

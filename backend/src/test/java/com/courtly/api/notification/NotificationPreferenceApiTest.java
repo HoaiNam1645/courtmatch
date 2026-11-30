@@ -153,7 +153,7 @@ class NotificationPreferenceApiTest extends OwnerApiTestBase {
     }
 
     /** So loai thong bao nguoi choi co the nhan (khong gom loai chi danh cho chu san hoac quan tri vien). */
-    private static final int PLAYER_TYPES = 19;
+    private static final int PLAYER_TYPES = 20;
 
     private java.util.Set<String> typesOf(User user) throws Exception {
         JsonNode body = objectMapper.readTree(mockMvc.perform(get(PATH).header("Authorization", bearer(loginAs(user))))

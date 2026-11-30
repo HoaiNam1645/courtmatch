@@ -134,8 +134,8 @@ test.describe.serial('2.3.61 - 2.3.62 notifications history, bell and preference
     await loginByApi(page, PLAYER)
     await page.goto('/notifications?tab=settings')
     await expect(page.getByTestId('notif-tab-settings')).toHaveAttribute('aria-selected', 'true')
-    // S11: người chơi chỉ thấy 19 loại mình có thể nhận, không thấy loại dành cho chủ sân.
-    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(19)
+    // S11: người chơi chỉ thấy 20 loại mình có thể nhận, không thấy loại dành cho chủ sân.
+    await expect(page.getByTestId('pref-list').getByRole('listitem')).toHaveCount(20)
     await expect(page.getByTestId('pref-voucher_available')).toBeVisible()
     for (const ownerOnly of ['booking_request', 'debt_restriction', 'venue_approval', 'commission_update', 'booking_dispute_opened']) {
       await expect(page.getByTestId(`pref-${ownerOnly}`)).toHaveCount(0)
@@ -258,6 +258,6 @@ test('every notification type sent by the server has a Vietnamese label in the b
     const preferences = await (await request.get('http://127.0.0.1:8080/api/v1/notifications/preferences', { headers: { Authorization: `Bearer ${token}` } })).json()
     preferences.preferences.forEach((item) => types.add(item.type))
   }
-  expect(types.size).toBe(30)
+  expect(types.size).toBe(32)
   expect([...types].filter((type) => !NOTIFICATION_TYPE_META[type])).toEqual([])
 })

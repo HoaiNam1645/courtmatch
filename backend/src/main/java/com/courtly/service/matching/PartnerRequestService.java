@@ -144,17 +144,9 @@ public class PartnerRequestService {
         request.setStatus(PartnerRequestStatus.ACCEPTED);
         request.setRespondedAt(Instant.now());
 
-        PlayerConnection forward = new PlayerConnection();
-        forward.setUser(request.getRequester());
-        forward.setPartner(request.getReceiver());
-        forward.setSourceRequest(request);
-        forward.setStatus(ConnectionStatus.ACTIVE);
-
-        PlayerConnection reverse = new PlayerConnection();
-        reverse.setUser(request.getReceiver());
-        reverse.setPartner(request.getRequester());
-        reverse.setSourceRequest(request);
-        reverse.setStatus(ConnectionStatus.ACTIVE);
+        // Gop y #2: hai nguoi tung huy ket noi thi bat lai dong cu (rang buoc plc_unique), khong tao dong moi.
+        PlayerConnection forward = reconnect(request.getRequester(), request.getReceiver(), request);
+        PlayerConnection reverse = reconnect(request.getReceiver(), request.getRequester(), request);
 
         try {
             connectionRepository.saveAllAndFlush(List.of(forward, reverse));
@@ -165,6 +157,20 @@ public class PartnerRequestService {
             throw ApiException.conflict(ErrorCode.PARTNER_ALREADY_CONNECTED,
                     "Hai bạn đã là đối tác của nhau.", Map.of());
         }
+    }
+
+    private PlayerConnection reconnect(com.courtly.domain.account.User user, com.courtly.domain.account.User partner, PartnerRequest request) {
+        PlayerConnection connection = connectionRepository.findByUserIdAndPartnerId(user.getId(), partner.getId())
+                .filter(existing -> existing.getStatus() == ConnectionStatus.REMOVED)
+                .orElseGet(PlayerConnection::new);
+        connection.setUser(user);
+        connection.setPartner(partner);
+        connection.setSourceRequest(request);
+        connection.setStatus(ConnectionStatus.ACTIVE);
+        connection.setRemovedAt(null);
+        connection.setRemovedBy(null);
+        connection.setRemovalReason(null);
+        return connection;
     }
 
     /** 2.2.34 - nguoi nhan tu choi mot yeu cau dang cho. */

@@ -1,5 +1,7 @@
 package com.courtly.api.partner;
 
+import java.util.List;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -302,6 +304,75 @@ class PartnerRequestControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Autowired private com.courtly.domain.notification.NotificationRepository notificationRepository;
+
+    private org.springframework.test.web.servlet.ResultActions removeConnection(String token, User partner, String reason) throws Exception {
+        return mockMvc.perform(post("/api/v1/partners/connections/{partnerId}/remove", partner.getId())
+                .header("Authorization", bearer(token)).contentType(MediaType.APPLICATION_JSON)
+                .content(reason == null ? "{}" : "{\"reason\":\"%s\"}".formatted(reason)));
+    }
+
+    private void connectThroughRequest() throws Exception {
+        PartnerRequest request = persistRequest(requester, receiver, PartnerRequestStatus.PENDING);
+        mockMvc.perform(post("/api/v1/partner-requests/{requestId}/accept", request.getId())
+                .header("Authorization", bearer(receiverToken))).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Gop y #2/#3 - huy ket noi: bat buoc ly do; huy ca hai chieu; nguoi con lai duoc bao kem ly do; huy lai 404")
+    void removesConnectionWithReason() throws Exception {
+        connectThroughRequest();
+        removeConnection(requesterToken, receiver, null).andExpect(status().isBadRequest()).andExpect(jsonPath("$.fieldErrors.reason").exists());
+        removeConnection(requesterToken, receiver, "abc").andExpect(status().isBadRequest());
+        removeConnection(requesterToken, receiver, "Minh chuyen sang khu vuc khac").andExpect(status().isNoContent());
+
+        for (String token : new String[] {requesterToken, receiverToken}) {
+            mockMvc.perform(get("/api/v1/partners/connections").header("Authorization", bearer(token)))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        }
+        PlayerConnection forward = connectionRepository.findByUserIdAndPartnerId(requester.getId(), receiver.getId()).orElseThrow();
+        PlayerConnection reverse = connectionRepository.findByUserIdAndPartnerId(receiver.getId(), requester.getId()).orElseThrow();
+        for (PlayerConnection connection : List.of(forward, reverse)) {
+            org.assertj.core.api.Assertions.assertThat(connection.getStatus()).isEqualTo(ConnectionStatus.REMOVED);
+            org.assertj.core.api.Assertions.assertThat(connection.getRemovalReason()).isEqualTo("Minh chuyen sang khu vuc khac");
+            org.assertj.core.api.Assertions.assertThat(connection.getRemovedAt()).isNotNull();
+        }
+        org.assertj.core.api.Assertions.assertThat(notificationRepository.findForUser(receiver.getId(), "partner_connection", false,
+                org.springframework.data.domain.PageRequest.of(0, 5)).getContent()).singleElement()
+                .satisfies(n -> org.assertj.core.api.Assertions.assertThat(n.getContent())
+                        .contains(requester.getFullName(), "Minh chuyen sang khu vuc khac"));
+        org.assertj.core.api.Assertions.assertThat(notificationRepository.findForUser(requester.getId(), "partner_connection", false,
+                org.springframework.data.domain.PageRequest.of(0, 5)).getContent()).isEmpty();
+
+        removeConnection(requesterToken, receiver, "Huy lan nua di").andExpect(status().isNotFound());
+        removeConnection(receiverToken, requester, "Huy tu phia kia").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Gop y #2 - sau khi huy, ghep cap lai duoc: ket noi cu bat lai, khong tao trung, xoa ly do huy")
+    void reconnectsAfterRemoval() throws Exception {
+        connectThroughRequest();
+        removeConnection(receiverToken, requester, "Tam thoi khong choi nua").andExpect(status().isNoContent());
+        connectThroughRequest();
+        mockMvc.perform(get("/api/v1/partners/connections").header("Authorization", bearer(requesterToken)))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        PlayerConnection forward = connectionRepository.findByUserIdAndPartnerId(requester.getId(), receiver.getId()).orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(forward.getStatus()).isEqualTo(ConnectionStatus.ACTIVE);
+        org.assertj.core.api.Assertions.assertThat(forward.getRemovalReason()).isNull();
+        org.assertj.core.api.Assertions.assertThat(connectionRepository.findAll().stream()
+                .filter(c -> c.getUser().getId().equals(requester.getId()) && c.getPartner().getId().equals(receiver.getId()))).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("Gop y #2 - khong huy duoc ket noi cua nguoi khac hoac khi chua dang nhap")
+    void removeAccessControl() throws Exception {
+        connectThroughRequest();
+        User stranger = persistPlayer("stranger");
+        removeConnection(loginAs(stranger), receiver, "Khong lien quan").andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/v1/partners/connections/{partnerId}/remove", receiver.getId())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Chua dang nhap\"}")).andExpect(status().isUnauthorized());
+    }
+
     private User persistPlayer(String prefix) {
         User user = new User();
         user.setId(UUID.randomUUID());
@@ -330,6 +401,10 @@ class PartnerRequestControllerTest {
         connection.setUser(user);
         connection.setPartner(partner);
         connection.setStatus(status);
+        if (status == ConnectionStatus.REMOVED) {
+            connection.setRemovedAt(java.time.Instant.now());
+            connection.setRemovalReason("Da huy ket noi");
+        }
         return connectionRepository.saveAndFlush(connection);
     }
 

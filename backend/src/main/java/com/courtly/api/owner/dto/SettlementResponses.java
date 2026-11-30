@@ -16,11 +16,14 @@ public final class SettlementResponses {
     /**
      * @param status          open, pending_review, partial, paid, overdue, disputed
      * @param remainingAmount con phai tra = amountDue - amountPaid (khong am)
+     * @param pendingAmount   da gui thong tin thanh toan, dang cho Courtly xac nhan
+     * @param payableAmount   con gui duoc = remainingAmount - pendingAmount (khong am); 0 thi an nut gui thanh toan
      * @param bookingCount    so booking thuoc ky
      */
     public record Summary(UUID id, LocalDate periodFrom, LocalDate periodTo, BigDecimal openingOutstanding,
                           BigDecimal commissionTotal, BigDecimal adjustmentTotal, BigDecimal amountDue,
-                          BigDecimal amountPaid, BigDecimal remainingAmount, String status, long bookingCount,
+                          BigDecimal amountPaid, BigDecimal remainingAmount, BigDecimal pendingAmount, BigDecimal payableAmount,
+                          String status, long bookingCount,
                           Instant ownerSubmittedAt, Instant reviewedAt, Instant paidAt, String note, Instant createdAt) {
     }
 
