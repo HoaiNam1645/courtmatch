@@ -567,10 +567,10 @@ public class PartnerSearchService {
     }
 
     private static String ratingLabel(BigDecimal rating) {
-        if (rating.compareTo(BigDecimal.valueOf(900)) < 0) return "Moi bat dau";
+        if (rating.compareTo(BigDecimal.valueOf(900)) < 0) return "Mới bắt đầu";
         if (rating.compareTo(BigDecimal.valueOf(1100)) < 0) return "Cơ bản";
-        if (rating.compareTo(BigDecimal.valueOf(1300)) < 0) return "Kha";
-        if (rating.compareTo(BigDecimal.valueOf(1500)) < 0) return "Tot";
+        if (rating.compareTo(BigDecimal.valueOf(1300)) < 0) return "Khá";
+        if (rating.compareTo(BigDecimal.valueOf(1500)) < 0) return "Tốt";
         return "Nâng cao";
     }
 }

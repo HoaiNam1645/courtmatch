@@ -148,16 +148,16 @@ public class PlayerPerformanceQueryService {
 
     private static String ratingLabel(BigDecimal rating) {
         if (rating.compareTo(BigDecimal.valueOf(900)) < 0) {
-            return "Moi bat dau";
+            return "Mới bắt đầu";
         }
         if (rating.compareTo(BigDecimal.valueOf(1100)) < 0) {
             return "Cơ bản";
         }
         if (rating.compareTo(BigDecimal.valueOf(1300)) < 0) {
-            return "Kha";
+            return "Khá";
         }
         if (rating.compareTo(BigDecimal.valueOf(1500)) < 0) {
-            return "Tot";
+            return "Tốt";
         }
         return "Nâng cao";
     }
