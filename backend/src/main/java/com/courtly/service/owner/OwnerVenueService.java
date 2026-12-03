@@ -219,7 +219,7 @@ public class OwnerVenueService {
         Venue venue = ownedVenueLookup.requireVenue(ownerId, venueId);
         if (venue.getCourts().size() >= VenueCatalog.MAX_COURTS) {
             throw ApiException.badRequest(ErrorCode.VALIDATION_FAILED,
-                    "Mỗi sân có tối đa " + VenueCatalog.MAX_COURTS + " san con.", Map.of());
+                    "Mỗi sân có tối đa " + VenueCatalog.MAX_COURTS + " sân con.", Map.of());
         }
         validateCourt(input, "");
         requireUniqueCourtCode(venue, input.courtCode(), null);

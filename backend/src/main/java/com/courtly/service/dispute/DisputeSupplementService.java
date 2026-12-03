@@ -56,7 +56,7 @@ public class DisputeSupplementService {
         List<Map<String, Object>> updates = dispute.getReporterUpdates() == null ? new ArrayList<>() : new ArrayList<>(dispute.getReporterUpdates());
         if (updates.size() >= DisputeQueryService.MAX_SUPPLEMENTS) {
             throw ApiException.conflict(ErrorCode.BOOKING_DISPUTE_INVALID,
-                    "Mỗi báo cáo chỉ bổ sung tối đa " + DisputeQueryService.MAX_SUPPLEMENTS + " lan.", Map.of());
+                    "Mỗi báo cáo chỉ bổ sung tối đa " + DisputeQueryService.MAX_SUPPLEMENTS + " lần.", Map.of());
         }
 
         Instant now = Instant.now();
